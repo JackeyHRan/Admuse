@@ -19,12 +19,7 @@ paper/*.lof
 paper/*.lot
 paper/*.xdv
 *.tmp
-# local diagnostics and private scanner vocabulary are never release inputs
-**/rebuild-logs/
-**/validation-logs/
-.public-scan-words*
-.launch-work/
-paper/figures/fig_*.png
+
 studio/frontend/node_modules/
 studio/frontend/dist/
 admuse-video/node/node_modules/
@@ -43,9 +38,3 @@ skills-lock.json
 qa
 
 .DS_Store
-.dsh
-# Generated technical report and local study exports
-paper/main.pdf
-paper/paper-out-*/
-paper/sources/launch/out/
-.paper-build-image

@@ -175,7 +175,7 @@ _SESSION_DIR_INDEX: dict[str, tuple[str, Path]] = {}   # sid → (SESSIONS_DIR �
                                                         #  探测兜底也回填；基路径分量让测试间目录切换后旧条目自动失效）
 _SESSION_DIR_LOCK = threading.Lock()
 
-# 删除墓碑：dop-fuse 上 rename 返回后旧路径仍可 stat 数秒（可见性滞后），
+# 删除墓碑：rename 返回后旧路径仍可 stat 数秒（文件系统可见性滞后），
 # 删除后的重探会把已删会话当成存在 → 侧栏复活。墓碑期内 sid 一律视为不存在；
 # TTL 远大于滞后窗口，显式重建（new_session_dir）即刻解除。
 _SESSION_DEL_TOMBSTONES: dict[str, float] = {}

@@ -914,7 +914,7 @@ class FsSandbox:
                 continue
             if target.is_dir() and target.is_relative_to(ROOT):
                 argv += ['--ro-bind', str(target), str(entry)]
-        # Studio 代码整目录一次只读挂载：沙箱内只用到 PATH 里的 bin/（vk、rm、ffmpeg），
+        # Studio 代码整目录一次只读挂载：沙箱内只用到 PATH 里的 bin/（vk、ffmpeg），
         # 逐文件绑定会为每次执行多出近百个挂载点，且文件被替换时整条命令失败。
         # 代码不在工作区内：server 包（含 bin/）与 videokit 源码只读挂到原路径。
         for code in (SERVER_DIR, VIDEOKIT_DIR):

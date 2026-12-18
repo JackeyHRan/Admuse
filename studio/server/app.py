@@ -1807,8 +1807,8 @@ def api_session_del(sid: str, request: Request = None):
                     shutil.rmtree(d)
                 except OSError as e:
                     raise HTTPException(500, f"删除会话失败：{e}")
-    # 墓碑代替裸 forget：dop-fuse rename 后旧路径仍可 stat 数秒，裸 forget 的重探会把
-    # 已删会话重新回填进索引 → 侧栏马上复活、点开是空壳。期内一律视为不存在。
+    # 墓碑代替裸 forget：文件系统 rename 后旧路径仍可 stat 数秒（可见性滞后），裸 forget
+    # 的重探会把已删会话重新回填进索引 → 侧栏马上复活、点开是空壳。期内一律视为不存在。
     forbid_session_dir(sid)
     with _INDEX_PATCH_LOCK:
         key = (str(SESSIONS_DIR), sid)
