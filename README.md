@@ -2,7 +2,7 @@
   <a href="https://tencent.github.io/Admuse/"><img src="assets/readme/admuse.svg" width="270" alt="AdMuse"></a>
 </p>
 
-<h3 align="center">Turn a product photo into a video ad with WorkBuddy, Claude Code or Codex.</h3>
+<h3 align="center">Turn a product image into a performance ad with WorkBuddy, Claude Code or Codex.</h3>
 
 <p align="center">
   <a href="assets/readme/wechat.png"><img height="20" alt="AdMuse WeChat user group" src="https://img.shields.io/badge/WeChat-079E59?style=flat-square&amp;logo=wechat&amp;logoColor=white"></a>
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://tencent.github.io/Admuse/?lang=en">Website</a> · <a href="ASSETS.md">Assets</a> · <a href="#quickstart">Quickstart</a> · <a href="#demo-gallery">Demos</a> · <a href="https://tencent.github.io/Admuse/assets/downloads/main.pdf">Paper</a></strong>
+  <strong><a href="https://tencent.github.io/Admuse/?lang=en">Website</a> · <a href="ASSETS.md">Assets</a> · <a href="#quickstart">Quickstart</a> · <a href="#demo-gallery">Demos</a> · <a href="https://tencent.github.io/Admuse/assets/downloads/main.pdf">Technical Report</a> · <a href="assets/readme/README.zh.md">中文</a></strong>
 </p>
 
 <p align="center">
