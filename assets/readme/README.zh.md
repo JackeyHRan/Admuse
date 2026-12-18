@@ -1,11 +1,11 @@
 <p align="center">
-  <a href="https://tencent.github.io/Admuse/"><img src="../admuse.svg" width="270" alt="AdMuse"></a>
+  <a href="https://tencent.github.io/Admuse/"><img src="admuse.svg" width="270" alt="AdMuse"></a>
 </p>
 
 <h3 align="center">用 WorkBuddy、Claude Code 或 Codex，把商品图变成跑量广告。</h3>
 
 <p align="center">
-  <a href="../wechat.png"><img height="20" alt="AdMuse 微信群" src="https://img.shields.io/badge/WeChat-079E59?style=flat-square&amp;logo=wechat&amp;logoColor=white"></a>
+  <a href="wechat.png"><img height="20" alt="AdMuse 微信群" src="https://img.shields.io/badge/WeChat-079E59?style=flat-square&amp;logo=wechat&amp;logoColor=white"></a>
   <a href="../../LICENSE"><img height="20" alt="代码基于 Apache 2.0 许可" src="https://img.shields.io/badge/Code-Apache--2.0-2878BA?style=flat-square"></a>
   <a href="https://huggingface.co/rakowang089/AdMuse-Video"><img height="20" alt="Hugging Face 上的 AdMuse Video" src="https://img.shields.io/badge/Hugging_Face-24292F?style=flat-square&amp;logo=huggingface&amp;logoColor=FFD21E"></a>
   <a href="../../admuse-video/SKILL.md"><img height="20" alt="Agent 技能" src="https://img.shields.io/badge/Agent-Skill-8455DC?style=flat-square&amp;logo=github&amp;logoColor=white"></a>
@@ -19,8 +19,8 @@
 <p align="center">
   <a href="../../ASSETS.md">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="../asset-overview.webp">
-      <img src="../ad-library.webp" width="960" alt="浏览 AdMuse 素材库。产品广告、出镜口播、字幕和特效分三行滚动展示。">
+      <source media="(prefers-reduced-motion: reduce)" srcset="asset-overview.webp">
+      <img src="ad-library.webp" width="960" alt="浏览 AdMuse 素材库。产品广告、出镜口播、字幕和特效分三行滚动展示。">
     </picture>
   </a>
 </p>
@@ -53,7 +53,7 @@ npx skills add tencent/admuse
 **换掉产品，保留演员阵容。**[在线试试替换](https://tencent.github.io/Admuse/?lang=zh#parameters)，在浏览器里修改标题或字幕。
 
 <p align="center">
-  <a href="https://tencent.github.io/Admuse/?lang=zh#parameters"><img src="../canvas.gif" width="720" alt="在网站演示中编辑画布。产品从纸巾变成吹风机，标题上移并变为紫白配色，字幕逐词高亮。"></a>
+  <a href="https://tencent.github.io/Admuse/?lang=zh#parameters"><img src="canvas.gif" width="720" alt="在网站演示中编辑画布。产品从纸巾变成吹风机，标题上移并变为紫白配色，字幕逐词高亮。"></a>
 </p>
 
 | 起点 | 用你的 Agent 试试这样写 |
@@ -224,10 +224,10 @@ npx skills add tencent/admuse
 
 ## 项目链接
 
-[官网](https://tencent.github.io/Admuse/) · [Hugging Face](https://huggingface.co/rakowang089/AdMuse-Video) · [微信](../wechat.png)
+[官网](https://tencent.github.io/Admuse/) · [Hugging Face](https://huggingface.co/rakowang089/AdMuse-Video) · [微信](wechat.png)
 
 <p>
-  <a href="../wechat.png"><img src="../wechat.png" width="224" alt="AdMuse 微信群二维码"></a><br>
+  <a href="wechat.png"><img src="wechat.png" width="224" alt="AdMuse 微信群二维码"></a><br>
   扫码加入 AdMuse 微信群
 </p>
 
