@@ -2,7 +2,7 @@
   <a href="https://tencent.github.io/Admuse/"><img src="assets/readme/admuse.svg" width="270" alt="AdMuse"></a>
 </p>
 
-<h3 align="center">Turn a product image into a performance ad with WorkBuddy, Claude Code or Codex.</h3>
+<h3 align="center">Turn a product image into a high-performing ad with WorkBuddy, Claude Code or Codex.</h3>
 
 <p align="center">
   <a href="assets/readme/wechat.png"><img height="20" alt="AdMuse WeChat user group" src="https://img.shields.io/badge/WeChat-079E59?style=flat-square&amp;logo=wechat&amp;logoColor=white"></a>
