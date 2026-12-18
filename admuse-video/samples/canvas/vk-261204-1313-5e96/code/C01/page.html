@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>C01 · 新季企划 · 方版促销页</title>
+<style>
+  @font-face{font-family:HeiHeavy;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf');font-weight:900;font-style:normal}
+  @font-face{font-family:NotoBold;src:url('../../assets/fonts/NotoSansSC-Bold.otf');font-weight:700;font-style:normal}
+  @font-face{font-family:Anton;src:url('../../assets/fonts/Anton-Regular.ttf');font-weight:400;font-style:normal}
+  html,body{margin:0;padding:0;background:#000;overflow:hidden}
+  #stage{position:relative;width:1080px;height:1080px;background:#b9b666}
+  canvas{display:block;width:1080px;height:1080px}
+  video{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<script src="media.js"></script>
+<div id="stage">
+  <video id="plate" src="bg.mp4" muted playsinline preload="auto"></video>
+  <canvas id="c" width="1080" height="1080"></canvas>
+</div>
+<script>
+'use strict';
+const W = 1080, H = 1080, FPS = 24, DUR = 10.0, TOTAL = Math.round(DUR * FPS);
+window.DEMO = {width: W, height: H, fps: FPS, duration: DUR};
+window.__ready = false;
+
+const cv = document.getElementById('c');
+const g = cv.getContext('2d');
+const plate = document.getElementById('plate');
+
+// 离屏层：标题、徽章、整帧快照（撕裂用）
+function makeOff() {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  return {c: c, g: c.getContext('2d')};
+}
+const oTitle = makeOff(), oBadge = makeOff(), oSnap = makeOff(), oType = makeOff();
+
+const INK = '#0b0b09';
+const MUSTARD = '#ede209';
+const KHAKI = '#cdca79';
+
+// ---- 确定性随机 ----------------------------------------------------------
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rand = (seed) => mulberry32(seed >>> 0);
+
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+const seg = (f, a, b) => clamp((f - a) / (b - a), 0, 1);
+const easeOutExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+
+// ---- 片子的时间表（帧号，24fps） -----------------------------------------
+// 0–38 标题缩放落版；38–100 停驻；100–109 被故障吃掉
+// 130–146 徽章故障显影；146–226 停驻；226–239 高密度故障收尾
+const F_TITLE_LAND = 23, F_TITLE_SETTLE = 38, F_TITLE_OUT = 100, F_TITLE_END = 109;
+const F_BADGE_IN = 130, F_BADGE_SETTLE = 156, F_OUTRO = 226;
+
+// 爆发窗口与撕裂帧（按 breakdown.json 的实测帧差簇）
+const BURSTS = [[0, 36], [106, 156], [226, 239]];
+const TEARS = [10, 17, 27, 34, 62, 79, 94, 106, 112, 128, 134, 141, 147, 152,
+               168, 190, 205, 214, 226, 229, 232, 235, 237, 239];
+
+// ---- 文案（全部重写，不出现原片任何字样） --------------------------------
+const T_TITLE = ['新季上新', '焕新开抢'];
+const T_SUB = '全场焕新 即刻开启';
+const T_BADGE = ['新季', '企划', '上新'];
+const T_BADGE_EN = 'NEW SEASON';
+
+// ---- 层的固定排版 --------------------------------------------------------
+const TITLE_FONT = '900 196px HeiHeavy';
+const TITLE_BASE = [408, 678];          // 两行基线：0.208–0.389 / 0.458–0.639（1080 换算）
+const SUB_FONT = '700 44px NotoBold';
+const SUB_BASE = 790;
+const SUB_TRACK = 14;                   // 副行字距
+
+const BADGE_C = [540, 510];             // 徽章中心 0.5 / 0.472
+const BADGE_R = 208;                    // 停驻半径，直径≈416（原片 0.417 的画面宽）
+const BADGE_STROKE = 34;
+const BADGE_FONT = '900 96px HeiHeavy';
+const BADGE_LINES = [88, 0, -88];       // 三行相对圆心的基线偏移
+const BADGE_EN_FONT = '400 27px Anton';
+const BADGE_EN_Y = 152;
+
+// ---- 静态层绘制（初始化一次，逐帧只做变换与切片） -----------------------
+function drawTitleLayer() {
+  const t = oTitle.g;
+  t.setTransform(1, 0, 0, 1, 0, 0);
+  t.clearRect(0, 0, W, H);
+  t.textAlign = 'center';
+  t.textBaseline = 'alphabetic';
+  t.fillStyle = INK;
+  t.font = TITLE_FONT;
+  t.fillText(T_TITLE[0], W / 2, TITLE_BASE[0]);
+  t.fillText(T_TITLE[1], W / 2, TITLE_BASE[1]);
+  t.font = SUB_FONT;
+  const chars = [...T_SUB];
+  const widths = chars.map((ch) => t.measureText(ch).width + SUB_TRACK);
+  const total = widths.reduce((a, b) => a + b, 0) - SUB_TRACK;
+  let x = W / 2 - total / 2;
+  for (let i = 0; i < chars.length; i++) {
+    t.textAlign = 'left';
+    t.fillText(chars[i], x, SUB_BASE);
+    x += widths[i];
+  }
+}
+
+function drawRoughRing(ctx, cx, cy, r, lineWidth, seed) {
+  const R = mulberry32(seed);
+  ctx.strokeStyle = INK;
+  ctx.lineCap = 'round';
+  // 三圈略微错位的粗笔触，做出手绘的不规则厚度
+  for (let k = 0; k < 3; k++) {
+    const rk = r * (1 + (k - 1) * 0.012);
+    const lw = lineWidth * (k === 1 ? 1.0 : 0.72);
+    ctx.beginPath();
+    const N = 150;
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const wob = 1
+        + 0.028 * Math.sin(a * 3.0 + k * 1.7)
+        + 0.016 * Math.sin(a * 7.0 + k * 0.6)
+        + 0.012 * (R() - 0.5);
+      const x = cx + Math.cos(a) * rk * wob;
+      const y = cy + Math.sin(a) * rk * wob;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  }
+  // 笔触毛边：只在环外侧向外甩，不压到环内的字
+  for (let k = 0; k < 90; k++) {
+    const a = R() * Math.PI * 2;
+    const rr = r * (1.03 + R() * 0.12);
+    const w = 2 + R() * 5;
+    ctx.beginPath();
+    ctx.lineWidth = w;
+    ctx.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+    ctx.lineTo(cx + Math.cos(a + 0.045) * rr, cy + Math.sin(a + 0.045) * rr);
+    ctx.stroke();
+  }
+}
+
+function drawBadgeLayer() {
+  const b = oBadge.g;
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  b.clearRect(0, 0, W, H);
+  drawRoughRing(b, BADGE_C[0], BADGE_C[1], BADGE_R, BADGE_STROKE, 20240418);
+  // 环内一层薄薄的纸色，字压在人物剪影上也读得清（像盖在画面上的印戳）
+  b.fillStyle = 'rgba(240,236,190,0.45)';
+  b.beginPath();
+  b.arc(BADGE_C[0], BADGE_C[1], BADGE_R - 18, 0, Math.PI * 2);
+  b.fill();
+  b.fillStyle = INK;
+  b.textAlign = 'center';
+  b.textBaseline = 'alphabetic';
+  b.font = BADGE_FONT;
+  for (let i = 0; i < T_BADGE.length; i++) {
+    b.fillText(T_BADGE[i], BADGE_C[0], BADGE_C[1] + BADGE_LINES[T_BADGE.length - 1 - i]);
+  }
+  b.font = BADGE_EN_FONT;
+  const chars = [...T_BADGE_EN];
+  const track = 7;
+  const w = chars.map((ch) => b.measureText(ch).width + track).reduce((a, c) => a + c, 0) - track;
+  let x = BADGE_C[0] - w / 2;
+  b.textAlign = 'left';
+  for (let i = 0; i < chars.length; i++) {
+    b.fillText(chars[i], x, BADGE_C[1] + BADGE_EN_Y);
+    x += b.measureText(chars[i]).width + track;
+  }
+}
+
+// ---- 逐帧动作 ------------------------------------------------------------
+// 缩放关键帧：0–9 帧几乎不动（字面只剩局部），10 帧起急速缩进，23 帧到略大，38 帧落定
+function titleScale(f) {
+  if (f <= 9) return 3.6 + (3.4 - 3.6) * (f / 9);
+  if (f <= 16) return 2.9 + (1.9 - 2.9) * easeOutCubic(seg(f, 10, 16));
+  if (f <= F_TITLE_LAND) return 1.9 + (1.14 - 1.9) * easeOutCubic(seg(f, 16, F_TITLE_LAND));
+  if (f <= F_TITLE_SETTLE) return 1.14 + (1.0 - 1.14) * easeOutCubic(seg(f, F_TITLE_LAND, F_TITLE_SETTLE));
+  return 1.0;
+}
+
+function badgeScale(f) {
+  return 2.9 + (1.0 - 2.9) * easeOutCubic(seg(f, F_BADGE_IN, F_BADGE_SETTLE));
+}
+
+// 把离屏层按 scale / alpha 贴到主画布，并按横条错位切开
+function blitLayer(layer, f, scale, alpha, bands, amp, seed) {
+  const t = oType.g;
+  t.setTransform(1, 0, 0, 1, 0, 0);
+  t.clearRect(0, 0, W, H);
+  // 标题围绕版位中心缩放；徽章围绕圆心缩放
+  const cx = layer === oBadge ? BADGE_C[0] : W / 2;
+  const cy = layer === oBadge ? BADGE_C[1] : H * 0.45;
+  t.save();
+  t.translate(cx, cy);
+  t.scale(scale, scale);
+  t.translate(-cx, -cy);
+  t.globalAlpha = 1;
+  t.drawImage(layer.c, 0, 0);
+  t.restore();
+
+  g.save();
+  g.globalAlpha = alpha;
+  if (bands <= 1 || amp < 0.5) {
+    g.drawImage(oType.c, 0, 0);
+  } else {
+    const R = rand(seed);
+    let y = 0;
+    const hs = [];
+    let rest = H;
+    for (let i = 0; i < bands - 1; i++) {
+      const h = Math.max(18, Math.round(rest * (0.3 + R() * 0.5) / (bands - i)));
+      hs.push(h);
+      rest -= h;
+    }
+    hs.push(rest);
+    for (const h of hs) {
+      const dx = Math.round((R() - 0.5) * 2 * amp);
+      g.drawImage(oType.c, 0, y, W, h, dx, y, W, h);
+      y += h;
+    }
+  }
+  g.restore();
+}
+
+function blockCount(f) {
+  for (const [a, b] of BURSTS) {
+    if (f >= a && f <= b) return 10 + Math.floor(rand(f * 7 + 1)() * 12);
+  }
+  if (f > F_OUTRO) return 26;
+  return 3 + Math.floor(rand(f * 13 + 5)() * 5);
+}
+
+function drawBlocks(f) {
+  const n = blockCount(f);
+  for (let i = 0; i < n; i++) {
+    const R = rand(f * 131 + i * 7919 + 17);
+    const w = Math.round((0.02 + R() * 0.23) * W);
+    const h = Math.round((0.006 + R() * 0.058) * H);
+    const x = Math.round(R() * (W - w));
+    const y = Math.round(R() * (H - h));
+    const pick = R();
+    g.fillStyle = pick < 0.55 ? INK : (pick < 0.92 ? MUSTARD : KHAKI);
+    g.fillRect(x, y, w, h);
+    if (R() < 0.18) {                     // 少量块带一条细描边，像信号残留
+      g.fillStyle = pick < 0.55 ? MUSTARD : INK;
+      g.fillRect(x, y + h - 3, w, 3);
+    }
+  }
+}
+
+function drawTear(f) {
+  if (!TEARS.includes(f)) return;
+  const R = rand(f * 31 + 3);
+  oSnap.g.setTransform(1, 0, 0, 1, 0, 0);
+  oSnap.g.clearRect(0, 0, W, H);
+  oSnap.g.drawImage(cv, 0, 0);
+  const bands = 5 + Math.floor(R() * 5);
+  g.save();
+  g.clearRect(0, 0, W, H);
+  let y = 0;
+  let rest = H;
+  for (let i = 0; i < bands; i++) {
+    const h = i === bands - 1 ? rest : Math.round(rest * (0.3 + R() * 0.5) / (bands - i));
+    rest -= h;
+    const dx = Math.round((R() - 0.5) * 2 * (0.02 + R() * 0.10) * W);
+    g.drawImage(oSnap.c, 0, y, W, h, dx, y, W, h);
+    y += h;
+  }
+  g.restore();
+}
+
+// ---- 主渲染：只依赖 t ----------------------------------------------------
+window.renderAt = async (t) => {
+  const f = clamp(Math.round(t * FPS), 0, TOTAL - 1);
+
+  await VKMedia.seekVideo(plate, f / FPS, {fps: FPS});
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = 1;
+  g.filter = 'contrast(1.18) saturate(1.2)';
+  g.drawImage(plate, 0, 0, W, H);
+  g.filter = 'none';
+  // 统一到橄榄绿—芥末黄的双色调，像原片那样压成两个家族色
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = 'rgba(205,202,121,0.42)';
+  g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over';
+
+  // 标题：0–109 帧
+  if (f <= F_TITLE_END) {
+    const s = titleScale(f);
+    let bands = 1, amp = 0, alpha = 1;
+    const seed = f * 977 + 11;
+    if (f <= F_TITLE_SETTLE) {
+      bands = 9; amp = 52 * (1 - 0.7 * seg(f, F_TITLE_LAND, F_TITLE_SETTLE));
+    } else if (f < F_TITLE_OUT) {
+      if (f % 5 === 0) { bands = 3; amp = 9; }
+    } else {
+      bands = 11; amp = 92;
+      alpha = 1 - seg(f, F_TITLE_OUT + 3, F_TITLE_END + 1);
+    }
+    blitLayer(oTitle, f, s, clamp(alpha, 0, 1), bands, amp, seed);
+  }
+
+  // 徽章：130–239 帧
+  if (f >= F_BADGE_IN) {
+    const s = badgeScale(f);
+    const alpha = clamp(seg(f, F_BADGE_IN, F_BADGE_IN + 8), 0, 1);
+    let bands = 1, amp = 0;
+    const seed = f * 613 + 29;
+    if (f <= F_BADGE_SETTLE) { bands = 7; amp = 44 * (1 - 0.6 * seg(f, F_BADGE_IN, F_BADGE_SETTLE)); }
+    else if (f >= F_OUTRO) { bands = 9; amp = 70; }
+    else if (f % 6 === 0) { bands = 3; amp = 8; }
+    blitLayer(oBadge, f, s, alpha, bands, amp, seed);
+    if (f <= F_BADGE_SETTLE) {           // 显影时补几块碎片，让徽章像被噪声拼出来
+      const R = rand(f * 57 + 3);
+      for (let i = 0; i < 10; i++) {
+        const w = Math.round((0.03 + R() * 0.12) * W);
+        const h = Math.round((0.01 + R() * 0.05) * H);
+        g.fillStyle = R() < 0.6 ? INK : MUSTARD;
+        g.fillRect(Math.round(BADGE_C[0] - 240 + R() * 480), Math.round(BADGE_C[1] - 240 + R() * 480), w, h);
+      }
+    }
+  }
+
+  // 最上层：故障块与整帧撕裂
+  drawBlocks(f);
+  drawTear(f);
+};
+
+// ---- 初始化 --------------------------------------------------------------
+(function () {
+  drawTitleLayer();
+  drawBadgeLayer();
+  (async () => {
+    await document.fonts.load('900 226px HeiHeavy', '新季上新焕新开抢');
+    await document.fonts.load('700 48px NotoBold', '全场焕新即刻开启');
+    await document.fonts.load('400 30px Anton', 'NEWSEASON');
+    await document.fonts.ready;
+    drawTitleLayer();     // 字体真正到位后重画静态层
+    drawBadgeLayer();
+    await VKMedia.readyVideo(plate);
+    await window.renderAt(0);
+    window.__ready = true;
+  })().catch((error) => { window.__error = String(error); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1258-4361",
+ "job": "",
+ "note": "中秋怎么过传送带循环转场广告",
+ "created": "2026-12-07",
+ "name_en": "Mid-Autumn conveyor loop",
+ "tags_en": ["Food and beverage", "Model-only generation", "Model-only prompt", "Portrait", "Mid-Autumn loop"],
+ "tags": [
+  "食品饮料",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "中秋传送带"
+ ],
+ "code": "samples/canvas/vk-261204-1258-4361/vk-261204-1258-4361.py"
+}

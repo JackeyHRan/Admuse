@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>C02</title>
+<style>
+@font-face{font-family:Heavy;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf)}
+@font-face{font-family:HeiB;src:url(../../assets/fonts/NotoSansSC-Bold.otf)}
+html,body{margin:0;background:#000;overflow:hidden}
+</style></head>
+<body>
+<script src="../media.js"></script>
+<script src="../page.js"></script>
+<script>const PAGECFG = {
+ "width": 1920,
+ "height": 1080,
+ "fps": 24,
+ "duration": 4.542,
+ "layers": [
+  {
+   "type": "solid",
+   "color": "#2b6bd8",
+   "colorKeys": [
+    [
+     0,
+     "#2b6bd8"
+    ],
+    [
+     2.043,
+     "#e8262a"
+    ]
+   ]
+  },
+  {
+   "type": "marquee",
+   "text": "开场片头",
+   "y": 560,
+   "size": 620,
+   "color": "#e8262a",
+   "x0": 1000,
+   "speed": -1500,
+   "from": 0,
+   "to": 2.043,
+   "repeat": 3,
+   "gap": 80,
+   "tracking": 8
+  },
+  {
+   "type": "marquee",
+   "text": "标题",
+   "y": 560,
+   "size": 660,
+   "color": "#16205e",
+   "x0": 900,
+   "speed": -720,
+   "from": 3.008,
+   "to": 4.542,
+   "repeat": 3,
+   "gap": 90,
+   "tracking": 6
+  },
+  {
+   "type": "video",
+   "video": "bg.mp4",
+   "blend": "multiply",
+   "contrast": 1.35,
+   "brightness": 1.02,
+   "gray": 1
+  },
+  {
+   "type": "text",
+   "text": "开场",
+   "font": "Heavy",
+   "size": 300,
+   "color": "#ffffff",
+   "stroke": "#ffffff",
+   "strokeW": 7,
+   "style": "outline",
+   "states": [
+    [
+     0.333,
+     "outline"
+    ],
+    [
+     0.62,
+     "solid"
+    ],
+    [
+     0.88,
+     "hatch"
+    ],
+    [
+     1.25,
+     "solid"
+    ]
+   ],
+   "trackKeys": [
+    [
+     0.333,
+     86
+    ],
+    [
+     0.66,
+     12
+    ]
+   ],
+   "center": true,
+   "x": 760,
+   "y": 520,
+   "from": 0.333,
+   "to": 2.043
+  },
+  {
+   "type": "stripes",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "colors": [
+    "#e8262a",
+    "#16205e"
+   ],
+   "w": 80,
+   "angle": 45,
+   "speed": 90,
+   "xKeys": [
+    [
+     1.838,
+     -1920
+    ],
+    [
+     2.043,
+     0
+    ]
+   ],
+   "from": 1.838,
+   "to": 2.043
+  },
+  {
+   "type": "stripes",
+   "colors": [
+    "#16205e",
+    "#e8262a"
+   ],
+   "w": 84,
+   "angle": 45,
+   "speed": 120,
+   "from": 2.508,
+   "to": 2.963
+  },
+  {
+   "type": "text",
+   "text": "标题",
+   "font": "Heavy",
+   "size": 300,
+   "color": "#ffffff",
+   "style": "solid",
+   "center": true,
+   "x": 900,
+   "y": 520,
+   "from": 3.038,
+   "to": 4.542
+  },
+  {
+   "type": "text",
+   "text": "标题",
+   "font": "Heavy",
+   "size": 900,
+   "color": "#16205e",
+   "style": "solid",
+   "xKeys": [
+    [
+     4.378,
+     2500
+    ],
+    [
+     4.542,
+     -380
+    ]
+   ],
+   "y": 90,
+   "from": 4.378,
+   "to": 4.542
+  }
+ ]
+};</script>
+</body></html>
+<script>
+VKPage.boot(PAGECFG).then(()=>{window.__ready=true}).catch(e=>{window.__error=String(e)});
+</script>

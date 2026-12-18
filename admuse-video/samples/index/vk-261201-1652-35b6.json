@@ -1,0 +1,19 @@
+{
+ "id": "vk-261201-1652-35b6",
+ "job": "",
+ "note": "UGC手持商品片",
+ "created": "2026-12-07",
+ "name_en": "Handheld tumbler demo",
+ "tags_en": ["Home and everyday goods", "Skill demo", "phone-ugc-ad", "UGC", "Handheld product", "International", "Portrait", "Handheld UGC"],
+ "tags": [
+  "家居日用",
+  "技能样片",
+  "phone-ugc-ad",
+  "UGC",
+  "手持商品",
+  "海外",
+  "竖屏",
+  "手持种草"
+ ],
+ "code": "samples/canvas/vk-261201-1652-35b6/vk-261201-1652-35b6.py"
+}

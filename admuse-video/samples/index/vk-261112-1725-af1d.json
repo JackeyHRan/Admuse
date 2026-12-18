@@ -1,0 +1,17 @@
+{
+ "id": "vk-261112-1725-af1d",
+ "job": "",
+ "note": "游戏前贴广告",
+ "created": "2026-12-07",
+ "name_en": "Mobile game pre-roll",
+ "tags_en": ["Gaming", "Skill demo", "preroll-remix-game", "Mobile game pre-roll", "Scripted scene", "Portrait"],
+ "tags": [
+  "游戏",
+  "技能样片",
+  "preroll-remix-game",
+  "游戏前贴",
+  "情景剧",
+  "竖屏"
+ ],
+ "code": "samples/canvas/vk-261112-1725-af1d/vk-261112-1725-af1d.py"
+}

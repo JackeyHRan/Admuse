@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1222-a8ac",
+ "job": "",
+ "note": "晾晒模特",
+ "created": "2026-12-07",
+ "name_en": "Clothesline fashion",
+ "tags_en": ["Fashion and accessories", "Model-only generation", "Model-only prompt", "Portrait", "Clothesline fashion"],
+ "tags": [
+  "服饰鞋包",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "晾晒模特"
+ ],
+ "code": "samples/canvas/vk-261204-1222-a8ac/vk-261204-1222-a8ac.py"
+}

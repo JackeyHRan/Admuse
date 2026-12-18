@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-0114-5a0e",
+ "job": "",
+ "note": "照片转3D资产渲染台特效片",
+ "created": "2026-12-07",
+ "name_en": "Photo to 3D turntable",
+ "tags_en": ["General", "Visual effects", "Portrait", "Photo to 3D"],
+ "tags": [
+  "通用",
+  "视觉特效",
+  "竖屏",
+  "照片变立体"
+ ],
+ "code": "samples/canvas/vk-261204-0114-5a0e/vk-261204-0114-5a0e.py"
+}

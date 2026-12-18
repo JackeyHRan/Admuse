@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1253-9bdd",
+ "job": "",
+ "note": "超逼真的电影级3D商业广告",
+ "created": "2026-12-07",
+ "name_en": "Cinematic snack commercial",
+ "tags_en": ["Food and beverage", "Model-only generation", "Model-only prompt", "Landscape", "3D snack ad"],
+ "tags": [
+  "食品饮料",
+  "裸生成",
+  "裸生成提示词",
+  "横屏",
+  "三维零食"
+ ],
+ "code": "samples/canvas/vk-261204-1253-9bdd/vk-261204-1253-9bdd.py"
+}

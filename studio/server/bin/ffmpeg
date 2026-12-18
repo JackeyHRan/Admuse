@@ -1,0 +1,5 @@
+#!/bin/sh
+# 生产参数与线程策略由 videokit 维护，这里只转交原生 FFmpeg。
+BIN_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+VK_HOME="${VK_HOME:-$BIN_DIR/../../../admuse-video}"
+exec "${VK_PY:-python3}" -I "$VK_HOME/videokit/process.py" "$BIN_DIR" "$@"

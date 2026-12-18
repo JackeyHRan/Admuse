@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1258-9799",
+ "job": "",
+ "note": "斯皮尔伯格运镜",
+ "created": "2026-12-07",
+ "name_en": "Dramatic camera moves",
+ "tags_en": ["General", "Model-only generation", "Model-only prompt", "Landscape", "Dramatic camera move"],
+ "tags": [
+  "通用",
+  "裸生成",
+  "裸生成提示词",
+  "横屏",
+  "情绪运镜"
+ ],
+ "code": "samples/canvas/vk-261204-1258-9799/vk-261204-1258-9799.py"
+}

@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1222-306c",
+ "job": "",
+ "note": "POV视角双十一开箱时刻",
+ "created": "2026-12-07",
+ "name_en": "POV unboxing",
+ "tags_en": ["Beauty and personal care", "Model-only generation", "Model-only prompt", "Portrait", "POV unboxing"],
+ "tags": [
+  "美妆个护",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "第一视角"
+ ],
+ "code": "samples/canvas/vk-261204-1222-306c/vk-261204-1222-306c.py"
+}

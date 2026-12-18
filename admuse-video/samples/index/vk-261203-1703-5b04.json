@@ -1,0 +1,15 @@
+{
+ "id": "vk-261203-1703-5b04",
+ "job": "",
+ "note": "粗体字动画片头短片",
+ "created": "2026-12-07",
+ "name_en": "Bold title sequence",
+ "tags_en": ["General", "Titles and end cards", "Landscape", "Bold title opener"],
+ "tags": [
+  "通用",
+  "片头片尾",
+  "横屏",
+  "粗字片头"
+ ],
+ "code": "samples/canvas/vk-261203-1703-5b04/vk-261203-1703-5b04.py"
+}

@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-0210-43fb",
+ "job": "",
+ "note": "贴纸撕下真人特效片",
+ "created": "2026-12-07",
+ "name_en": "Peel a sticker to reveal a person",
+ "tags_en": ["General", "Visual effects", "Portrait", "Sticker peel reveal"],
+ "tags": [
+  "通用",
+  "视觉特效",
+  "竖屏",
+  "撕贴纸变人"
+ ],
+ "code": "samples/canvas/vk-261204-0210-43fb/vk-261204-0210-43fb.py"
+}

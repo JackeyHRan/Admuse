@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1342-f845",
+ "job": "",
+ "note": "社媒推广快拍",
+ "created": "2026-12-07",
+ "name_en": "Promotional story",
+ "tags_en": ["Sports and fitness", "Social promo", "Portrait", "Promo story"],
+ "tags": [
+  "体育健身",
+  "社媒促销视频",
+  "竖屏",
+  "社媒快拍"
+ ],
+ "code": "samples/canvas/vk-261204-1342-f845/vk-261204-1342-f845.py"
+}

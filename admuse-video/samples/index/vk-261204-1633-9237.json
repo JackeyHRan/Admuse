@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1633-9237",
+ "job": "",
+ "note": "极简滑动文字视频",
+ "created": "2026-12-07",
+ "name_en": "Sliding type",
+ "tags_en": ["General", "Social promo", "Square", "Sliding type"],
+ "tags": [
+  "通用",
+  "社媒促销视频",
+  "方图",
+  "滑字视频"
+ ],
+ "code": "samples/canvas/vk-261204-1633-9237/vk-261204-1633-9237.py"
+}

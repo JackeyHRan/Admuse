@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1105-78a5",
+ "job": "",
+ "note": "微距场景特效片",
+ "created": "2026-12-07",
+ "name_en": "Macro scene",
+ "tags_en": ["Food and beverage", "Ad effects", "Landscape", "Macro scene"],
+ "tags": [
+  "食品饮料",
+  "广告特效",
+  "横屏",
+  "微距场景"
+ ],
+ "code": "samples/canvas/vk-261204-1105-78a5/vk-261204-1105-78a5.py"
+}

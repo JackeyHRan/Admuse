@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C02 · 三角标牌与斜线</title>
+<style>
+@font-face{font-family:HanHeavy;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf')}
+@font-face{font-family:Puhui;src:url('../../assets/fonts/AlibabaPuHuiTi-3-55-RegularL3.ttf')}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#220b31}
+#bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+#vec{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#badge{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#copyG{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:960px 448px}
+.copy1{position:absolute;left:0;width:1920px;text-align:center;top:212px;font-family:HanHeavy;font-size:82px;
+       letter-spacing:12px;color:#fff}
+.copy2{position:absolute;left:0;width:1920px;text-align:center;top:340px;font-family:Puhui;font-size:66px;
+       letter-spacing:14px;color:#fff}
+</style>
+<div id="stage">
+  <video id="bg" src="bg.mp4" muted playsinline preload="auto"></video>
+  <svg id="vec" viewBox="0 0 1920 1080">
+    <g id="rules" fill="none" stroke="#ffffff" stroke-width="2.2">
+      <g id="r1" stroke-opacity=".5">
+        <path d="M-120 760 L 300 460"/><path d="M-120 800 L 260 470"/><path d="M-120 840 L 220 480"/>
+        <path d="M-120 880 L 300 560"/><path d="M-120 920 L 340 590"/>
+      </g>
+      <g id="r2" stroke-opacity=".42">
+        <path d="M1180 980 L 1700 620"/><path d="M1220 1010 L 1760 610"/><path d="M1290 1030 L 1820 600"/>
+        <path d="M1360 1050 L 1880 590"/>
+      </g>
+      <g id="r3" stroke-opacity=".46">
+        <path d="M1400 -40 L 1980 380"/><path d="M1450 -40 L 1990 330"/><path d="M1500 -40 L 1990 270"/>
+        <path d="M1550 -40 L 1990 210"/>
+      </g>
+    </g>
+    <g id="dots" fill="#ffffff">
+      <g id="d1"></g><g id="d2"></g>
+    </g>
+  </svg>
+  <svg id="badge" viewBox="0 0 1920 1080">
+    <g id="badgeG">
+      <path id="tri" d="M384 96 L 1536 96 L 960 800 Z" fill="#eb69ca"/>
+    </g>
+  </svg>
+  <div id="copyG">
+    <div class="copy1" id="c1">节拍 落地</div>
+    <div class="copy2" id="c2">人群 抬头</div>
+  </div>
+</div>
+<script src="anim.js"></script>
+<script src="media.js"></script>
+<script>
+const FPS=24, DUR=118/FPS;
+window.DEMO={width:1920,height:1080,fps:FPS,duration:DUR};
+window.__ready=false;
+const {seg,ease,clamp}=VKAnim;
+const bg=document.getElementById('bg');
+const rules=document.getElementById('rules');
+const r1=document.getElementById('r1'), r2=document.getElementById('r2'), r3=document.getElementById('r3');
+const badgeG=document.getElementById('badgeG');
+const copyG=document.getElementById('copyG');
+
+(function(){
+  const mk=(host,y,n,x0,step,r)=>{let s='';for(let i=0;i<n;i++)s+=`<circle cx="${x0+i*step}" cy="${y}" r="${r}"/>`;host.innerHTML=s;};
+  mk(document.getElementById('d1'),700,22,60,72,3.2);
+  mk(document.getElementById('d2'),300,20,1000,64,2.8);
+})();
+
+// 斜线组：沿自身方向匀速横移，0.083 秒起一直在动
+function drift(el,t,dx,dy){
+  el.setAttribute('transform',`translate(${dx.toFixed(1)},${dy.toFixed(1)})`);
+}
+
+window.renderAt=async t=>{
+  await VKMedia.seekVideo(bg,t,{fps:FPS});
+  // c02-rules：三组斜线按各自速度横掠（0.083 起持续）
+  const s0=clamp((t-0.083)/DUR);
+  drift(r1,t,s0*520,s0*40);
+  drift(r2,t,-s0*430,s0*30);
+  drift(r3,t,-s0*300,0);
+  rules.setAttribute('opacity',t<0.083?0:1);
+
+  // c02-badge：0.433–1.183 弹到定版 → 静止 → 4.483 起放大并转出画
+  const pop=ease.outBack(seg(t,0.433,1.183));
+  const out=ease.in(seg(t,4.45,DUR));
+  const scale=(0.42+0.58*pop)*(1+4.2*out);
+  const rot=out*96;
+  const xf=`rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+  badgeG.setAttribute('transform',`translate(960 448) rotate(${rot.toFixed(2)}) scale(${scale.toFixed(4)}) translate(-960 -448)`);
+  badgeG.setAttribute('opacity',t<0.433?0:1);
+  // 两行字是标牌的内部编排，跟着一起缩放、一起出画
+  copyG.style.transform=xf;
+  copyG.style.opacity=ease.out(seg(t,0.5,0.95));
+};
+(async()=>{
+  await document.fonts.ready;
+  await VKMedia.readyVideo(bg);
+  await renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</html>

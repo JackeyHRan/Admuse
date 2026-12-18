@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1502-6d70",
+ "job": "",
+ "note": "极简文字动画幻灯片",
+ "created": "2026-12-07",
+ "name_en": "Minimal animated copy",
+ "tags_en": ["General", "Product slideshow", "Landscape", "Minimal type"],
+ "tags": [
+  "通用",
+  "商品幻灯片",
+  "横屏",
+  "极简文字"
+ ],
+ "code": "samples/canvas/vk-261204-1502-6d70/vk-261204-1502-6d70.py"
+}

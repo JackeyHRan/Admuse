@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1237-31e5",
+ "job": "",
+ "note": "美漫风特效片",
+ "created": "2026-12-07",
+ "name_en": "Comic book commercial",
+ "tags_en": ["General", "Popular effect template", "Portrait", "Comic book ad"],
+ "tags": [
+  "通用",
+  "热门特效模版",
+  "竖屏",
+  "美漫广告"
+ ],
+ "code": "samples/canvas/vk-261204-1237-31e5/vk-261204-1237-31e5.py"
+}

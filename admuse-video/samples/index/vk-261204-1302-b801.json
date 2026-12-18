@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1302-b801",
+ "job": "",
+ "note": "现代极简幻灯片",
+ "created": "2026-12-07",
+ "name_en": "Minimal slideshow",
+ "tags_en": ["General", "Product slideshow", "Landscape", "Minimal slideshow"],
+ "tags": [
+  "通用",
+  "商品幻灯片",
+  "横屏",
+  "极简幻灯"
+ ],
+ "code": "samples/canvas/vk-261204-1302-b801/vk-261204-1302-b801.py"
+}

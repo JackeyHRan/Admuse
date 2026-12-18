@@ -1,0 +1,12 @@
+# Admuse Studio server (Python 3.12+). Install the engine with pip install -e ../admuse-video.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+anyio>=4
+starlette>=0.37
+python-multipart>=0.0.9
+requests>=2.32
+Pillow>=10.2
+PyYAML>=6
+playwright>=1.44   # effect previews; run `playwright install chromium` once
+pyinstrument>=4.6  # optional: /api/perf profiling

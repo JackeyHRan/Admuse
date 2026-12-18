@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C01 光效片头 1080x1080</title>
+<style>
+@font-face{font-family:'TitleBold';src:url(../../assets/fonts/NotoSansSC-Bold.otf);font-weight:700;font-display:block}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1080px;overflow:hidden;background:#000}
+canvas{display:block;width:1080px;height:1080px}
+</style>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script src="anim.js"></script>
+<script>
+window.DEMO = {width:1080, height:1080, fps:24, duration:8};
+window.__ready = false;
+
+const {seg, ease, rand, clamp, lerp} = VKAnim;
+const W = 1080, H = 1080, CX = 540, CY = 514;
+const TITLE = '点亮此刻 光启新章';
+const TITLE_SIZE = 76, TITLE_TRACK = 30, TITLE_X = 111, TITLE_BASE = 966;
+
+const cv = document.getElementById('c');
+const g = cv.getContext('2d');
+
+/* ---------- 预渲染发光贴图 ---------- */
+function radial(size, stops){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d');
+  const gr = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  for (const [p, col] of stops) gr.addColorStop(p, col);
+  x.fillStyle = gr; x.fillRect(0, 0, size, size);
+  return c;
+}
+function starSprite(size){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d'); const m = size / 2;
+  x.globalCompositeOperation = 'lighter';
+  const core = x.createRadialGradient(m, m, 0, m, m, size * 0.22);
+  core.addColorStop(0, 'rgba(255,255,255,1)');
+  core.addColorStop(0.28, 'rgba(232,246,255,0.66)');
+  core.addColorStop(1, 'rgba(180,215,255,0)');
+  x.fillStyle = core; x.fillRect(0, 0, size, size);
+  for (const axis of ['v', 'h']){
+    const gr = axis === 'v' ? x.createLinearGradient(0, 0, 0, size) : x.createLinearGradient(0, 0, size, 0);
+    gr.addColorStop(0, 'rgba(200,228,255,0)');
+    gr.addColorStop(0.5, 'rgba(255,255,255,0.95)');
+    gr.addColorStop(1, 'rgba(200,228,255,0)');
+    x.fillStyle = gr;
+    const w = size * 0.05;
+    x.beginPath();
+    if (axis === 'v'){ x.moveTo(m, 0); x.lineTo(m + w, m); x.lineTo(m, size); x.lineTo(m - w, m); }
+    else { x.moveTo(0, m); x.lineTo(m, m + w); x.lineTo(size, m); x.lineTo(m, m - w); }
+    x.closePath(); x.fill();
+  }
+  return c;
+}
+const GLOW_VIOLET = radial(256, [[0, 'rgba(184,150,255,0.80)'], [0.20, 'rgba(139,92,255,0.52)'],
+                                 [0.50, 'rgba(96,52,228,0.22)'], [1, 'rgba(58,22,150,0)']]);
+const GLOW_CYAN = radial(256, [[0, 'rgba(220,252,255,0.85)'], [0.24, 'rgba(127,232,255,0.44)'],
+                               [0.55, 'rgba(64,190,235,0.15)'], [1, 'rgba(30,120,190,0)']]);
+const GLOW_WHITE = radial(256, [[0, 'rgba(255,255,255,1)'], [0.18, 'rgba(248,246,255,0.74)'],
+                                [0.46, 'rgba(214,206,255,0.26)'], [1, 'rgba(170,160,255,0)']]);
+const STAR = starSprite(128);
+
+function stamp(img, x, y, r, alpha, rot = 0){
+  if (alpha <= 0.002 || r <= 0) return;
+  const prev = g.globalAlpha;
+  g.globalAlpha = Math.min(1, alpha);
+  if (rot){ g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(img, -r, -r, 2 * r, 2 * r); g.restore(); }
+  else g.drawImage(img, x - r, y - r, 2 * r, 2 * r);
+  g.globalAlpha = prev;
+}
+
+/* 离屏图层：先画进 SC，再按不同模糊半径叠加回主画面 */
+const SC = document.createElement('canvas'); SC.width = W; SC.height = H;
+const SG = SC.getContext('2d');
+function sReset(){
+  SG.setTransform(1, 0, 0, 1, 0, 0);
+  SG.globalAlpha = 1;
+  SG.globalCompositeOperation = 'source-over';
+  SG.clearRect(0, 0, W, H);
+  SG.globalCompositeOperation = 'lighter';
+  SG.lineCap = 'round';
+  SG.lineJoin = 'round';
+}
+function sBlend(blur, alpha){
+  if (alpha <= 0.003) return;
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  g.filter = 'blur(' + blur + 'px)';
+  g.globalAlpha = Math.min(1, alpha);
+  g.drawImage(SC, 0, 0);
+  g.restore();
+}
+function sStamp(img, x, y, r, alpha){
+  if (alpha <= 0.003 || r <= 0) return;
+  SG.globalAlpha = Math.min(1, alpha);
+  SG.drawImage(img, x - r, y - r, 2 * r, 2 * r);
+  SG.globalAlpha = 1;
+}
+
+/* ---------- 粒子 ---------- */
+const STARS = [];
+for (let i = 0; i < 170; i++){
+  const a = rand(i * 11 + 1), b = rand(i * 11 + 2), c = rand(i * 11 + 3);
+  const d = rand(i * 11 + 4), e = rand(i * 11 + 5);
+  STARS.push({x: a * W, y: b * H, s: (0.0035 + 0.040 * c * c * c) * H * (0.8 + 0.4 * e),
+              f: 0.40 + 1.4 * d, ph: a * 6.28 + b * 3.14, t0: 1.28 + 1.2 * e, amp: 0.45 + 0.55 * c});
+}
+const SPRAY = [];
+for (let i = 0; i < 340; i++){
+  const u = rand(3000 + i * 9);
+  const j = rand(3000 + i * 9 + 1) - 0.5;
+  const k = rand(3000 + i * 9 + 2);
+  const w = rand(3000 + i * 9 + 3);
+  const rr = 1.06 + 0.52 * Math.pow(u, 0.65) + 0.10 * j;
+  SPRAY.push({ang: u * 6.28 * 3.0 + j * 0.9, rr, s: (0.0035 + 0.013 * k * k) * H, ph: w * 6.28});
+}
+
+/* ---------- 笔画工具 ---------- */
+function spiralBand(ctx, r0, r1, th0, sweep, w0, w1, style, alpha, segs){
+  const n = segs || 30;
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = style;
+  for (let i = 0; i < n; i++){
+    const p0 = i / n, p1 = (i + 1) / n;
+    const a0 = th0 + sweep * p0, a1 = th0 + sweep * p1;
+    const ra = r0 + (r1 - r0) * p0, rb = r0 + (r1 - r0) * p1;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a0) * ra, Math.sin(a0) * ra);
+    ctx.lineTo(Math.cos(a1) * rb, Math.sin(a1) * rb);
+    ctx.lineWidth = w0 + (w1 - w0) * p0;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+function rayBeam(ang, len, wid, alpha, stops){
+  g.save(); g.globalCompositeOperation = 'lighter';
+  g.translate(CX, CY); g.rotate(ang);
+  const gr = g.createLinearGradient(0, 0, len, 0);
+  for (const [p, col] of stops) gr.addColorStop(p, col);
+  g.fillStyle = gr; g.globalAlpha = alpha;
+  g.beginPath();
+  g.moveTo(0, -wid / 2); g.lineTo(len, -wid * 0.07); g.lineTo(len, wid * 0.07); g.lineTo(0, wid / 2);
+  g.closePath(); g.fill();
+  g.restore(); g.globalAlpha = 1;
+}
+
+/* ---------- 中央徽记：白色圆牌 + 抽象三叶旋光图形，不含任何文字 ---------- */
+function emblemGlyph(cx, cy, r, p, t){
+  const gy = r * 0.66;
+  g.save();
+  g.beginPath(); g.arc(cx, cy, r * 0.93, 0, 6.2832); g.clip();
+  g.translate(cx, cy);
+  g.rotate(0.45 + 0.12 * (t - 2.0));
+  const grd = g.createLinearGradient(-gy, -gy, gy, gy);
+  grd.addColorStop(0, '#7c4bff'); grd.addColorStop(0.55, '#5326d8'); grd.addColorStop(1, '#35cbe8');
+  const a = clamp((p - 0.30) / 0.55);
+  for (let k = 0; k < 3; k++){
+    spiralBand(g, gy * 0.94, gy * 0.16, k * 2.0944, 2.0, r * 0.125, r * 0.035, grd, a, 24);
+  }
+  g.restore();
+}
+function emblem(t, p){
+  const R = lerp(0.108, 0.1725, p) * H;
+  const breath = 1 + 0.012 * Math.sin((t - 2.45) * 1.5);
+  const r = R * breath;
+
+  g.save(); g.globalCompositeOperation = 'lighter';
+  stamp(GLOW_VIOLET, CX, CY, r * 3.0, 0.24 + 0.10 * p);
+  stamp(GLOW_CYAN, CX, CY, r * 1.8, 0.10 * p);
+
+  // 白色描边环（入场时先只有这一圈）
+  g.beginPath(); g.arc(CX, CY, r * 0.97, 0, 6.2832);
+  g.lineWidth = lerp(0.010, 0.022, p) * H;
+  g.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.65 * p) + ')';
+  g.stroke();
+  g.restore();
+
+  // 实心白盘
+  if (p > 0.02){
+    g.save();
+    g.globalAlpha = clamp(p * 1.7);
+    const rg = g.createRadialGradient(CX - r * 0.20, CY - r * 0.24, r * 0.08, CX, CY, r);
+    rg.addColorStop(0, '#ffffff');
+    rg.addColorStop(0.60, '#f8f5ff');
+    rg.addColorStop(1, '#e4daf9');
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(CX, CY, r * 0.95, 0, 6.2832); g.fill();
+    g.restore();
+    emblemGlyph(CX, CY, r, p, t);
+  }
+  return r;
+}
+
+/* ---------- 一帧 ---------- */
+window.renderAt = async t => {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 1;
+  g.filter = 'none';
+  g.fillStyle = '#04030a';
+  g.fillRect(0, 0, W, H);
+
+  // 全片环境辉光
+  const amb = seg(t, 0.10, 1.20) * 0.42 + seg(t, 1.20, 2.55) * 0.30
+            + 0.085 * seg(t, 2.6, 6.6) + 0.040 * seg(t, 2.6, 6.6) * Math.sin((t - 3.0) * 0.85);
+  g.globalCompositeOperation = 'lighter';
+  stamp(GLOW_VIOLET, CX, CY, H * 1.05, 0.60 * amb);
+  stamp(GLOW_CYAN, CX, CY, H * 0.60, 0.20 * amb);
+  // 侧翼星云：让暗底有层次，缓慢漂移
+  const neb = 0.34 * seg(t, 1.20, 2.60) + 0.16 * seg(t, 2.6, 6.8);
+  if (neb > 0.004){
+    const dx = 46 * Math.sin(t * 0.33), dy = 38 * Math.cos(t * 0.27);
+    stamp(GLOW_VIOLET, W * 0.24 + dx, H * 0.30 + dy, H * 0.62, 0.55 * neb);
+    stamp(GLOW_VIOLET, W * 0.78 - dx * 0.8, H * 0.76 - dy, H * 0.55, 0.45 * neb);
+    stamp(GLOW_CYAN, W * 0.62 + dx * 0.5, H * 0.16, H * 0.36, 0.22 * neb);
+  }
+  g.globalCompositeOperation = 'source-over';
+
+  /* ---------- 星空 ---------- */
+  g.globalCompositeOperation = 'lighter';
+  for (const s of STARS){
+    const fin = seg(t, s.t0, s.t0 + 0.85);
+    if (fin <= 0) continue;
+    const tw = 0.30 + 0.70 * Math.abs(Math.sin(6.2832 * (t * s.f * 0.5 + s.ph)));
+    const out = 1 - seg(t, 7.34, 7.58);
+    const a = fin * tw * s.amp * 0.92 * out;
+    if (a <= 0.004) continue;
+    stamp(STAR, s.x, s.y, s.s * (0.9 + 0.35 * tw), a);
+  }
+  g.globalCompositeOperation = 'source-over';
+
+  /* ---------- 蓄能漩涡 0.125–1.35 ---------- */
+  const vIn = seg(t, 0.125, 0.90);
+  if (vIn > 0 && t < 1.40){
+    const grow = ease.out(seg(t, 0.125, 0.80));
+    const converge = ease.inOut(seg(t, 0.80, 1.25));
+    const scale = lerp(0.045, 1.0, grow) * lerp(1, 0.34, converge);
+    const base = 0.315 * H * scale;
+    const spin = 9.6 * t + 0.6;
+    const pose = 1 - 0.90 * converge;
+    sReset();
+    SG.setTransform(1, 0, 0, 1, 0, 0);
+    SG.translate(CX, CY);
+    sStamp(GLOW_VIOLET, 0, 0, base * 2.2, 0.50 * pose);
+    for (let k = 0; k < 3; k++){
+      const th = spin + k * 2.0944;
+      spiralBand(SG, base * 1.00, base * 0.24, th, 2.50, base * 0.345, base * 0.100,
+                 'rgba(112,68,246,0.50)', 0.80 * pose, 28);
+      spiralBand(SG, base * 0.99, base * 0.23, th + 0.05, 2.32, base * 0.200, base * 0.062,
+                 'rgba(168,124,255,0.60)', 0.85 * pose, 28);
+      spiralBand(SG, base * 0.96, base * 0.21, th + 0.10, 2.06, base * 0.055, base * 0.020,
+                 'rgba(212,186,255,0.38)', 0.50 * pose, 28);
+    }
+    sBlend(24, 0.80 * pose);
+    sBlend(8, 0.42 * pose);
+    sBlend(2, 0.12 * pose);
+  }
+
+  /* 发光环 + 白色亮核 0.70–1.9（收束段） */
+  const ringIn = seg(t, 0.72, 1.02);
+  const coreIn = seg(t, 0.84, 1.16);
+  if (ringIn > 0 && t < 1.9){
+    const ringOut = 1 - seg(t, 1.42, 1.88);
+    const rr = lerp(0.10, 0.185, ease.out(ringIn)) * H;
+    sReset();
+    SG.setTransform(1, 0, 0, 1, 0, 0);
+    SG.translate(CX, CY);
+    SG.beginPath(); SG.arc(0, 0, rr, 0, 6.2832);
+    SG.lineWidth = 0.105 * H; SG.strokeStyle = 'rgba(126,80,246,0.50)'; SG.stroke();
+    SG.beginPath(); SG.arc(0, 0, rr, 0, 6.2832);
+    SG.lineWidth = 0.055 * H; SG.strokeStyle = 'rgba(176,136,255,0.62)'; SG.stroke();
+    SG.beginPath(); SG.arc(0, 0, rr, 0, 6.2832);
+    SG.lineWidth = 0.018 * H; SG.strokeStyle = 'rgba(234,240,255,0.75)'; SG.stroke();
+    sStamp(GLOW_VIOLET, 0, 0, rr * 2.3, 0.80);
+    sBlend(20, 0.90 * ringIn * ringOut);
+    sBlend(4, 0.70 * ringIn * ringOut);
+    g.globalCompositeOperation = 'lighter';
+    stamp(GLOW_VIOLET, CX, CY, lerp(0.06, 0.30, ease.out(coreIn)) * H, 0.55 * coreIn * ringOut);
+    stamp(GLOW_WHITE, CX, CY, lerp(0.012, 0.105, ease.out(coreIn)) * H, coreIn * ringOut);
+    stamp(GLOW_CYAN, CX, CY, lerp(0.04, 0.20, ease.out(coreIn)) * H, 0.35 * coreIn * ringOut);
+    g.globalCompositeOperation = 'source-over';
+  }
+
+  /* ---------- 爆闪 1.25–1.80 ---------- */
+  const bIn = seg(t, 1.25, 1.55);
+  const bOut = 1 - seg(t, 1.56, 1.80);
+  if (bIn > 0 && bOut > 0){
+    const peak = ease.out(bIn);
+    const len = lerp(0.30, 1.35, peak) * H;
+    const wid = lerp(0.03, 0.30, peak) * H;
+    const rot = 0.10 * t;
+    g.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 4; k++){
+      rayBeam(0.7854 + k * 1.5708 + rot, len * 1.2, wid * 0.55, 0.80 * bOut, [
+        [0, 'rgba(255,255,255,0.92)'], [0.40, 'rgba(214,236,255,0.34)'], [1, 'rgba(198,224,255,0)']]);
+    }
+    for (let k = 0; k < 2; k++){
+      rayBeam(k * 1.5708, len * 0.95, wid * 1.1, 0.45 * bOut, [
+        [0, 'rgba(255,255,255,0.75)'], [0.5, 'rgba(190,214,255,0.24)'], [1, 'rgba(180,210,255,0)']]);
+    }
+    stamp(GLOW_WHITE, CX, CY, lerp(0.16, 0.78, peak) * H, 0.98 * bOut);
+    stamp(GLOW_WHITE, CX, CY, lerp(0.30, 1.15, peak) * H, 0.55 * bOut);
+    stamp(GLOW_CYAN, CX, CY, lerp(0.25, 1.10, peak) * H, 0.40 * bOut);
+    const wash = 0.90 * seg(t, 1.28, 1.52) * (1 - seg(t, 1.54, 1.79));
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = 'rgba(255,253,255,' + wash.toFixed(4) + ')';
+    g.fillRect(0, 0, W, H);
+  }
+
+  /* ---------- 紫色螺旋光环 1.78–7.55 ---------- */
+  const hIn = seg(t, 1.78, 2.35);
+  const hOut = 1 - seg(t, 7.26, 7.52);
+  let eR = 0.1667 * H;
+  if (hIn > 0 && hOut > 0){
+    const grow = ease.out(hIn);
+    const rot = 0.26 * (t - 1.78);
+    const pulse = 0.85 + 0.15 * Math.sin((t - 2.4) * 1.1);
+    sReset();
+    SG.setTransform(1, 0, 0, 1, 0, 0);
+    SG.translate(CX, CY);
+    const R = 0.1667 * H;
+    sStamp(GLOW_VIOLET, 0, 0, lerp(0.16, 0.52, grow) * H, 0.62);
+    const rBase = lerp(0.34, 1.0, grow);
+    for (let k = 0; k < 3; k++){
+      spiralBand(SG, R * 1.02 * rBase, R * 1.52 * rBase, k * 2.0944 + rot, 2.45,
+                 R * 0.22 * rBase, R * 0.06 * rBase, 'rgba(96,32,232,0.52)', 0.85, 34);
+      spiralBand(SG, R * 1.08 * rBase, R * 1.42 * rBase, k * 2.0944 + rot + 0.5, 2.2,
+                 R * 0.10 * rBase, R * 0.03 * rBase, 'rgba(150,80,250,0.55)', 0.80, 30);
+    }
+    for (const p of SPRAY){
+      const rr = R * p.rr * rBase;
+      const tw = 0.45 + 0.55 * Math.abs(Math.sin(6.2832 * (t * 0.6 + p.ph)));
+      const a = (0.10 + 0.30 * tw) * (0.35 + 0.65 * p.rr / 1.6);
+      sStamp(tw > 0.95 ? GLOW_CYAN : GLOW_VIOLET,
+             Math.cos(p.ang + rot * 1.4) * rr, Math.sin(p.ang + rot * 1.4) * rr,
+             p.s * 3.4, a);
+    }
+    sBlend(20, 0.70 * hIn * hOut * pulse);
+    sBlend(6, 0.34 * hIn * hOut);
+  }
+
+  /* ---------- 中央徽记 1.70–7.6 ---------- */
+  const eIn = seg(t, 1.70, 2.45);
+  if (eIn > 0 && t < 7.62){
+    eR = emblem(t, ease.out(eIn));
+    const sIn = seg(t, 1.75, 2.30);
+    if (sIn > 0){
+      const sx = CX + eR * 1.03, sy = CY - eR * 1.06;
+      const sz = lerp(0.010, 0.046, ease.out(sIn)) * H;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      stamp(GLOW_CYAN, sx, sy, sz * 3.2, 0.34);
+      stamp(GLOW_WHITE, sx, sy, sz * 1.9, 0.55);
+      g.globalAlpha = 1;
+      g.drawImage(STAR, sx - sz, sy - sz, sz * 2, sz * 2);
+      g.restore();
+    }
+  }
+
+  /* ---------- 底部标题 2.70–7.58 ---------- */
+  const tx = seg(t, 2.70, 3.20);
+  if (tx > 0 && t < 7.58){
+    const p = ease.out(tx);
+    g.save();
+    g.font = '700 ' + TITLE_SIZE + 'px TitleBold';
+    g.letterSpacing = TITLE_TRACK + 'px';
+    g.textBaseline = 'alphabetic';
+    const tw = g.measureText(TITLE).width;
+    const x = (TITLE_X - tw - 260) + p * (tw + 260);
+    const alpha = clamp(tx * 3.0) * (1 - seg(t, 7.30, 7.56));
+    const glow = lerp(36, 15, p);
+    g.globalAlpha = alpha;
+    g.globalCompositeOperation = 'lighter';
+    g.shadowColor = 'rgba(206,232,255,0.95)';
+    g.shadowBlur = glow;
+    g.fillStyle = 'rgba(206,232,255,0.45)';
+    g.fillText(TITLE, x, TITLE_BASE);
+    g.globalCompositeOperation = 'source-over';
+    g.shadowColor = 'rgba(150,195,255,0.80)';
+    g.shadowBlur = glow * 0.5;
+    g.fillStyle = '#ffffff';
+    g.fillText(TITLE, x, TITLE_BASE);
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  /* ---------- 白场收尾 7.37–8.0 ---------- */
+  const wIn = seg(t, 7.37, 7.60);
+  if (wIn > 0){
+    const p = ease.smooth(wIn);
+    const len = lerp(0.22, 1.35, p) * H;
+    g.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 4; k++){
+      rayBeam(0.7854 + k * 1.5708 + 0.06, len * 1.15, lerp(0.03, 0.22, p) * H, 0.62 * p, [
+        [0, 'rgba(255,255,255,0.95)'], [0.5, 'rgba(226,240,255,0.30)'], [1, 'rgba(210,230,255,0)']]);
+    }
+    stamp(GLOW_WHITE, CX, CY, lerp(0.18, 1.00, p) * H, 1.0);
+    stamp(GLOW_WHITE, CX, CY, lerp(0.35, 1.45, p) * H, 0.75);
+    stamp(GLOW_CYAN, CX, CY, lerp(0.30, 1.35, p) * H, 0.40);
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = 'rgba(255,255,255,' + (0.955 * p).toFixed(4) + ')';
+    g.fillRect(0, 0, W, H);
+  }
+  if (t >= 7.58){
+    const vg = g.createRadialGradient(CX, CY, H * 0.34, CX, CY, H * 0.82);
+    vg.addColorStop(0, 'rgba(255,255,255,0)');
+    vg.addColorStop(1, 'rgba(206,200,220,0.42)');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  }
+};
+
+(async () => {
+  await document.fonts.load('700 ' + TITLE_SIZE + 'px TitleBold', TITLE);
+  await document.fonts.ready;
+  await window.renderAt(0);
+  window.__ready = true;
+})().catch(error => { window.__error = String(error); });
+</script>
+</html>

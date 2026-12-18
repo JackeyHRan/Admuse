@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>c064 纸感拼贴循环</title>
+<style>
+  html, body {margin: 0; padding: 0; background: #16110b; overflow: hidden;}
+  #stage {position: relative; width: 1080px; height: 1440px; overflow: hidden; background: #16110b;}
+  #clip {position: absolute; left: 0; top: 0; width: 1080px; height: 1440px; display: block;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="clip" src="assets/conformed/S01.mp4" muted playsinline preload="auto"></video>
+</div>
+<script src="media.js"></script>
+<script>
+  // 3:4 竖版成片容器：画面来自本单采用的原速素材（assets/conformed/S01.mp4，122 帧）。
+  window.DEMO = {width: 1080, height: 1440, fps: 24, duration: 122 / 24};
+  window.__ready = false;
+  const clip = document.getElementById('clip');
+  window.renderAt = async t => {
+    await VKMedia.seekVideo(clip, t, {fps: window.DEMO.fps});
+  };
+  (async () => {
+    await document.fonts.ready;
+    await VKMedia.readyVideo(clip);
+    await window.renderAt(0);
+    window.__ready = true;
+  })().catch(error => { window.__error = String(error); });
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C02 咖啡馆照片 + 三行标题</title>
+<style>
+  @font-face{font-family:SHeavy;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype')}
+  @font-face{font-family:PHBold;src:url('../../assets/fonts/AlibabaPuHuiTi-3-85-Bold.ttf') format('truetype')}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0;overflow:hidden;background:#101416}
+  #photo{position:absolute;inset:0;overflow:hidden}
+  #bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;transform-origin:64% 42%}
+  /* 右缘浅青色带：开场 21% 收起，片尾再长回一点，接下一镜整屏擦除 */
+  #band{position:absolute;top:0;right:0;height:1080px;background:#33aca9}
+  /* 左三行超粗标题 */
+  #title{position:absolute;left:86px;top:74px;font-family:SHeavy;line-height:1}
+  .ln{position:relative;display:block;height:167px;overflow:hidden}
+  .ln span{display:block;font-size:150px;line-height:167px;white-space:nowrap;letter-spacing:.02em;will-change:transform}
+  #l1 span{color:#33aca9}
+  #l2 span{color:#ffffff}
+  #l3 span{color:#33aca9}
+  /* 标题下短青色条 */
+  #bar{position:absolute;right:0;top:842px;width:0;height:70px;background:#33aca9}
+  #mark{position:absolute;right:77px;bottom:34px;text-align:right;font-family:PHBold;color:rgba(255,255,255,.34);line-height:1}
+  #mark .sm{font-size:24px;letter-spacing:.22em}
+  #mark .bg{font-size:66px;font-style:italic;margin-top:6px}
+</style>
+<div id="stage">
+  <div id="photo"><video id="bg" src="bg.mp4" muted playsinline preload="auto"></video></div>
+  <div id="band"></div>
+  <div id="title">
+    <div class="ln" id="l1"><span>米白</span></div>
+    <div class="ln" id="l2"><span>纯棉</span></div>
+    <div class="ln" id="l3"><span>系列</span></div>
+  </div>
+  <div id="bar"></div>
+  <div id="mark"><div class="sm">初白</div><div class="bg">服饰</div></div>
+</div>
+<script src="../../assets/anim.js"></script>
+<script src="../../assets/media.js"></script>
+<script>
+const {seg, ease, keys} = VKAnim;
+const FRAMES = 103, FPS = 24, W = 1920;
+window.DEMO = {width:1920, height:1080, fps:FPS, duration: FRAMES / FPS};
+window.__ready = false;
+const bg = document.querySelector('#bg');
+const band = document.querySelector('#band');
+const bar = document.querySelector('#bar');
+const lines = [document.querySelector('#l1 span'), document.querySelector('#l2 span'), document.querySelector('#l3 span')];
+
+window.renderAt = async t => {
+  await VKMedia.seekVideo(bg, t, {fps:FPS});
+
+  /* 照片缓慢推近 1.00 → 1.12 */
+  const z = 1 + 0.12 * ease.out(seg(t, 0, FRAMES / FPS));
+  bg.style.transform = `scale(${z.toFixed(4)})`;
+
+  /* 右缘浅青色带 */
+  const w = keys([[0, 0.21], [0.62, 0.0], [3.97, 0.0], [4.29, 0.105]])(t);
+  band.style.width = (w * W) + 'px';
+  band.style.display = w < 0.002 ? 'none' : 'block';
+
+  /* 三行标题从左向右拉出 */
+  const starts = [0.05, 0.16, 0.27];
+  lines.forEach((el, i) => {
+    const p = ease.out(seg(t, starts[i], starts[i] + 0.22));
+    el.style.clipPath = `inset(0 ${((1 - p) * 100).toFixed(2)}% 0 0)`;
+    el.style.transform = `translateX(${((1 - p) * -60).toFixed(1)}px)`;
+  });
+
+  /* 标题下短条：1.05s 起从右向左长到 24% 宽 */
+  const bp = ease.out(seg(t, 0.72, 0.95));
+  bar.style.width = (0.244 * W * bp) + 'px';
+};
+(async () => {
+  await document.fonts.ready;
+  await VKMedia.readyVideo(bg);
+  await window.renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>

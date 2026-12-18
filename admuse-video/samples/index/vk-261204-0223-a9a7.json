@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-0223-a9a7",
+ "job": "",
+ "note": "分身来自拍特效片",
+ "created": "2026-12-07",
+ "name_en": "Selfie with a double",
+ "tags_en": ["General", "Visual effects", "Landscape", "Double selfie"],
+ "tags": [
+  "通用",
+  "视觉特效",
+  "横屏",
+  "分身自拍"
+ ],
+ "code": "samples/canvas/vk-261204-0223-a9a7/vk-261204-0223-a9a7.py"
+}

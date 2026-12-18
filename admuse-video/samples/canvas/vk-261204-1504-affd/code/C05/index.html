@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'H';src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#fff}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#fff;overflow:hidden}
+#mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+      font-family:'H';font-size:170px;color:#e4e4e4;letter-spacing:.30em;text-indent:.30em;white-space:nowrap}
+</style></head>
+<body><div id="stage"><div id="mark">街头人像</div></div>
+<script>
+const DEMO={width:1920,height:1080,fps:24,duration:0.4583333};
+window.DEMO=DEMO;
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const mark=document.getElementById('mark');
+window.renderAt=async t=>{
+  const o=clamp((0.30-t)/0.16);
+  mark.style.opacity=(0.62*o).toFixed(4);
+  mark.style.transform='translate(-50%,-50%) scale('+(1+0.02*(1-o)).toFixed(4)+')';
+};
+(async()=>{
+  await document.fonts.load('170px H','街头人像');
+  await document.fonts.ready;
+  await window.renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>C05</title>
+<style>
+@font-face{font-family:Heavy;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf)}
+@font-face{font-family:HeiB;src:url(../../assets/fonts/NotoSansSC-Bold.otf)}
+html,body{margin:0;background:#000;overflow:hidden}
+</style></head>
+<body>
+<script src="../media.js"></script>
+<script src="../page.js"></script>
+<script>const PAGECFG = {
+ "width": 1920,
+ "height": 1080,
+ "fps": 24,
+ "duration": 0.125,
+ "layers": [
+  {
+   "type": "solid",
+   "color": "#e8262a"
+  },
+  {
+   "type": "rect",
+   "x": 0,
+   "y": 0,
+   "w": 720,
+   "h": 1080,
+   "color": "#16205e"
+  },
+  {
+   "type": "text",
+   "text": "哇",
+   "font": "Heavy",
+   "size": 840,
+   "color": "#e8262a",
+   "style": "solid",
+   "center": true,
+   "x": 380,
+   "y": 540,
+   "from": 0,
+   "to": 1
+  },
+  {
+   "type": "rect",
+   "x": 1560,
+   "y": 0,
+   "w": 10,
+   "h": 1080,
+   "color": "#16205e"
+  }
+ ]
+};</script>
+</body></html>
+<script>
+VKPage.boot(PAGECFG).then(()=>{window.__ready=true}).catch(e=>{window.__error=String(e)});
+</script>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>C01</title>
+<style>
+@font-face{font-family:Heavy;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf)}
+@font-face{font-family:HeiB;src:url(../../assets/fonts/NotoSansSC-Bold.otf)}
+html,body{margin:0;background:#000;overflow:hidden}
+</style></head>
+<body>
+<script src="../media.js"></script>
+<script src="../page.js"></script>
+<script>const PAGECFG = {
+ "width": 1920,
+ "height": 1080,
+ "fps": 24,
+ "duration": 0.041666666666666664,
+ "layers": [
+  {
+   "type": "solid",
+   "color": "#16205e"
+  },
+  {
+   "type": "marquee",
+   "text": "开场片头",
+   "y": 560,
+   "size": 640,
+   "color": "#e8262a",
+   "x0": -280,
+   "speed": 0,
+   "from": 0,
+   "to": 1,
+   "repeat": 3,
+   "gap": 80,
+   "tracking": 10
+  }
+ ]
+};</script>
+</body></html>
+<script>
+VKPage.boot(PAGECFG).then(()=>{window.__ready=true}).catch(e=>{window.__error=String(e)});
+</script>

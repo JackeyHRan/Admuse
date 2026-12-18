@@ -1,0 +1,14 @@
+{
+  "id": "vk-261202-1010-f001",
+  "job": "",
+  "note": "疯抢前贴接下沉硬广：原技能的 60–70 秒不生图模板",
+  "name_en": "Crowd cold open and direct pitch",
+  "tags_en": ["Retail and e-commerce", "Ad", "crowd-frenzy-preroll-hardad-v1", "Crowd opener"],
+  "tags": [
+    "零售电商",
+    "广告",
+    "crowd-frenzy-preroll-hardad-v1",
+    "疯抢前贴"
+ ],
+  "code": "samples/canvas/vk-261202-1010-f001/vk-261202-1010-f001.py"
+}

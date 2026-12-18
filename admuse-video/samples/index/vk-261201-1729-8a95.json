@@ -1,0 +1,18 @@
+{
+ "id": "vk-261201-1729-8a95",
+ "job": "",
+ "note": "3D商品展示片",
+ "created": "2026-12-07",
+ "name_en": "Headphone teardown",
+ "tags_en": ["Consumer electronics", "Remake", "3D product animation", "Product showcase", "Music only", "Landscape", "Headphone teardown"],
+ "tags": [
+  "消费电子",
+  "复刻",
+  "三维产品动画",
+  "商品展示",
+  "纯BGM",
+  "横屏",
+  "耳机拆解"
+ ],
+ "code": "samples/canvas/vk-261201-1729-8a95/vk-261201-1729-8a95.py"
+}

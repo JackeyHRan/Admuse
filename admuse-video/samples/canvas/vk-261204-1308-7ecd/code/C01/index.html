@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C01 · 开场斜带与标题</title>
+<style>
+@font-face{font-family:HanHeavy;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf')}
+@font-face{font-family:Puhui;src:url('../../assets/fonts/AlibabaPuHuiTi-3-55-RegularL3.ttf')}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#220b31}
+#bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+#vec{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.line1{position:absolute;left:352px;top:372px;font-family:HanHeavy;font-size:122px;letter-spacing:18px;color:#fff;
+       text-shadow:0 4px 22px rgba(20,4,28,.55)}
+.line2{position:absolute;left:404px;top:548px;font-family:Puhui;font-size:90px;letter-spacing:22px;color:#fff;
+       text-shadow:0 3px 18px rgba(20,4,28,.5)}
+</style>
+<div id="stage">
+  <video id="bg" src="bg.mp4" muted playsinline preload="auto"></video>
+  <svg id="vec" viewBox="0 0 1920 1080">
+    <!-- c01-band：左下角斜放的深品红半透明色带（两条硬边细线是它的边界） -->
+    <g id="band">
+      <g transform="rotate(-21 960 540)">
+        <rect x="-900" y="318" width="3720" height="452" fill="rgba(45,11,58,.62)"/>
+        <rect x="-900" y="316" width="3720" height="2.4" fill="rgba(255,255,255,.30)"/>
+        <rect x="-900" y="770" width="3720" height="2.4" fill="rgba(255,255,255,.22)"/>
+      </g>
+    </g>
+    <!-- c01-rules：左上与右下的细白斜线、圆点串与两个实心小三角 -->
+    <g id="rules">
+      <g transform="rotate(-21 960 540)" opacity=".85">
+        <g id="hatchTL" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-opacity=".55">
+          <path d="M-40 96 L 300 96"/><path d="M-40 128 L 236 128"/><path d="M-40 160 L 172 160"/>
+          <path d="M-40 192 L 108 192"/><path d="M-40 224 L 44 224"/>
+        </g>
+        <g id="hatchBR" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-opacity=".5">
+          <path d="M1620 812 L 1960 812"/><path d="M1684 844 L 1960 844"/><path d="M1748 876 L 1960 876"/>
+          <path d="M1812 908 L 1960 908"/><path d="M1876 940 L 1960 940"/>
+        </g>
+        <g id="dots" fill="#ffffff">
+          <g id="dotrow1"></g><g id="dotrow2"></g>
+        </g>
+      </g>
+      <g fill="#ffffff" fill-opacity=".92">
+        <path id="tri1" d="M126 452 L 176 480 L 126 508 Z"/>
+        <path id="tri2" d="M104 566 L 140 586 L 104 606 Z" fill-opacity=".8"/>
+      </g>
+    </g>
+  </svg>
+  <div class="line1" id="t1">今夜 灯亮</div>
+  <div class="line2" id="t2">一起 开麦</div>
+</div>
+<script src="anim.js"></script>
+<script src="media.js"></script>
+<script>
+const FPS=24, DUR=118/FPS;
+window.DEMO={width:1920,height:1080,fps:FPS,duration:DUR};
+window.__ready=false;
+const {seg,ease}=VKAnim;
+const bg=document.getElementById('bg');
+const band=document.getElementById('band');
+const rules=document.getElementById('rules');
+const t1=document.getElementById('t1'), t2=document.getElementById('t2');
+
+// 圆点串：沿斜带边界的两条点线，按编号生成，位置固定
+(function(){
+  const mk=(host,y,n,x0,step,r)=>{
+    let s='';
+    for(let i=0;i<n;i++) s+=`<circle cx="${x0+i*step}" cy="${y}" r="${r}"/>`;
+    host.innerHTML=s;
+  };
+  mk(document.getElementById('dotrow1'),262,26,120,58,3.4);
+  mk(document.getElementById('dotrow2'),824,20,900,62,2.8);
+})();
+
+window.renderAt=async t=>{
+  await VKMedia.seekVideo(bg,t,{fps:FPS});
+  // 斜带 0.45–0.90 从左下角扫入后静止
+  const p=ease.out(seg(t,0.45,0.90));
+  band.setAttribute('transform',`translate(${(-780*(1-p)).toFixed(2)},${(430*(1-p)).toFixed(2)})`);
+  band.setAttribute('opacity',t<0.45?0:1);
+  // 装饰线 0.45–0.58 就地出现，之后位置不变
+  rules.setAttribute('opacity',t<0.45?0:ease.out(seg(t,0.45,0.58)));
+  // 两行标题 0.60–1.00 淡入到位
+  const q=ease.out(seg(t,0.60,1.00));
+  t1.style.opacity=q; t2.style.opacity=q;
+  const dy=(1-q)*18;
+  t1.style.transform=`translateY(${dy.toFixed(2)}px)`;
+  t2.style.transform=`translateY(${dy.toFixed(2)}px)`;
+};
+(async()=>{
+  await document.fonts.ready;
+  await VKMedia.readyVideo(bg);
+  await renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</html>

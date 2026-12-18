@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C04 · 双色面板与标题</title>
+<style>
+@font-face{font-family:HanHeavy;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf')}
+@font-face{font-family:Puhui;src:url('../../assets/fonts/AlibabaPuHuiTi-3-55-RegularL3.ttf')}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#080f1d}
+.half{position:absolute;top:0;height:1080px;overflow:hidden}
+#left{left:0;width:864px}
+#right{left:864px;width:1056px}
+.half video{position:absolute;top:0;width:1920px;height:1080px;object-fit:cover}
+#right video{left:-864px}
+#bgL{filter:grayscale(1) sepia(1) hue-rotate(184deg) saturate(2.6) brightness(.92) contrast(1.08)}
+#bgR{filter:grayscale(1) sepia(1) hue-rotate(278deg) saturate(2.9) brightness(1.08) contrast(1.02)}
+#vec{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.line1{position:absolute;left:224px;top:392px;font-family:HanHeavy;font-size:92px;letter-spacing:14px;color:#fff;
+       text-shadow:0 4px 20px rgba(6,8,18,.6)}
+.line2{position:absolute;left:268px;top:536px;font-family:Puhui;font-size:76px;letter-spacing:16px;color:#fff;
+       text-shadow:0 3px 16px rgba(6,8,18,.55)}
+#veil{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#150a1f;opacity:0}
+</style>
+<div id="stage">
+  <div class="half" id="left"><video id="bgL" src="bg.mp4" muted playsinline preload="auto"></video></div>
+  <div class="half" id="right"><video id="bgR" src="bg.mp4" muted playsinline preload="auto"></video></div>
+  <svg id="vec" viewBox="0 0 1920 1080">
+    <g id="rules" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-opacity=".6">
+      <path d="M1740 60 L 1930 -60"/><path d="M1790 100 L 1950 -10"/><path d="M1840 140 L 1950 60"/>
+      <path d="M1780 980 L 1950 870"/><path d="M1830 1020 L 1950 940"/>
+    </g>
+    <g id="dots" fill="#ffffff" fill-opacity=".9"></g>
+  </svg>
+  <div class="line1" id="t1">换一种 光</div>
+  <div class="line2" id="t2">换一种 夜</div>
+  <div id="veil"></div>
+</div>
+<script src="anim.js"></script>
+<script src="media.js"></script>
+<script>
+const FPS=24, DUR=104/FPS;
+window.DEMO={width:1920,height:1080,fps:FPS,duration:DUR};
+window.__ready=false;
+const {seg,ease}=VKAnim;
+const bgL=document.getElementById('bgL'), bgR=document.getElementById('bgR');
+const veil=document.getElementById('veil');
+const t1=document.getElementById('t1'), t2=document.getElementById('t2');
+
+(function(){
+  let s='';
+  for(let i=0;i<16;i++){
+    const x=1806+((i*41)%112), y=40+i*64;
+    s+='<circle cx="'+x+'" cy="'+y+'" r="3.1"/>';
+  }
+  document.getElementById('dots').innerHTML=s;
+})();
+
+window.renderAt=async t=>{
+  await Promise.all([
+    VKMedia.seekVideo(bgL,t,{fps:FPS}),
+    VKMedia.seekVideo(bgR,t,{fps:FPS}),
+  ]);
+  // c04-title：0.058 第一行到位，0.458 第二行淡入，之后不动
+  t1.style.opacity=ease.out(seg(t,0.058,0.30));
+  t2.style.opacity=ease.out(seg(t,0.458,0.78));
+  // c04-veil：3.908 起整幅压暗到切点
+  veil.style.opacity=(0.88*ease.in(seg(t,3.908,DUR))).toFixed(4);
+};
+(async()=>{
+  await document.fonts.ready;
+  await VKMedia.readyVideo(bgL);
+  await VKMedia.readyVideo(bgR);
+  await renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</html>

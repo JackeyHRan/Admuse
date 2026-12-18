@@ -1,0 +1,10 @@
+{
+ "id": "vk-261030-2328-4f15",
+ "job": "",
+ "note": "表情包科普带货·零图版：107s，旁白 TTS + 真人 native 混排，纸卡/表情包卡/用药笔记",
+ "created": "2026-10-30",
+ "name_en": "Narrated meme explainer",
+ "tags_en": ["Health and wellness", "Explainer", "Memes", "Product pitch", "Narrated explainer"],
+ "tags": ["健康保健", "科普", "表情包", "带货", "零图科普"],
+ "code": "samples/canvas/vk-261030-2328-4f15/vk-261030-2328-4f15.py"
+}

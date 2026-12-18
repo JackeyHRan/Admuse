@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C03 第三张版式（20.01–29.80）</title>
+<style>
+@font-face{font-family:'HST';src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype');font-weight:900;font-display:block}
+@font-face{font-family:'NSC';src:url('../../assets/fonts/NotoSansSC.ttf') format('truetype');font-weight:400;font-display:block}
+html,body{margin:0;padding:0;background:#000;overflow:hidden}
+#stage{display:block;width:1920px;height:1080px}
+</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script>
+<script>
+const K = window.KIT;
+const W = 1920, H = 1080, FPS = 24, FRAMES = 235, END = 9.792;
+window.DEMO = {width: W, height: H, fps: FPS, duration: (FRAMES - 0.02) / FPS};
+
+const stage = document.getElementById('stage');
+const ctx = stage.getContext('2d');
+const off = document.createElement('canvas'); off.width = W; off.height = H;
+const octx = off.getContext('2d');
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+const bctx = bg.getContext('2d');
+const small = document.createElement('canvas'); small.width = W / 2; small.height = H / 2;
+const smctx = small.getContext('2d');
+
+/* 第三张版式：极暗的紫灰色雾面底，只有柔和明暗在缓慢起伏 */
+const HAZE = [
+  {x: 0.30, y: 0.30, r: 0.62, color: [86, 74, 108], a: 0.55, dx: 0.0006, dy: -0.0004, tw: 0.30, ph: 0.4},
+  {x: 0.72, y: 0.62, r: 0.70, color: [58, 62, 92], a: 0.5, dx: -0.0005, dy: 0.0005, tw: 0.26, ph: 1.9},
+  {x: 0.16, y: 0.86, r: 0.55, color: [78, 66, 74], a: 0.4, dx: 0.0004, dy: -0.0006, tw: 0.34, ph: 3.0},
+  {x: 0.88, y: 0.10, r: 0.48, color: [46, 54, 82], a: 0.4, dx: -0.0006, dy: 0.0004, tw: 0.28, ph: 2.2},
+  {x: 0.50, y: 0.46, r: 0.30, color: [126, 118, 146], a: 0.22, dx: 0.0003, dy: 0.0003, tw: 0.36, ph: 0.9}
+];
+
+const TXT = {
+  x: W / 2,
+  title1: {text: '想放哪儿', size: 82, base: 400},
+  title2: {text: '就放哪儿', size: 82, base: 500},
+  sub1: {text: '标题位置随手拖到任意角落', size: 42, base: 664},
+  sub2: {text: '版面怎么排，你说了算', size: 42, base: 726}
+};
+
+function drawText(c, t) {
+  K.line(c, {text: TXT.title1.text, x: TXT.x, baselineY: TXT.title1.base, size: TXT.title1.size,
+    family: 'HST', weight: 900, color: '#ffffff', align: 'center',
+    tracking: K.lerp(96, 8, K.ease.out2(K.seg(t, 0.85, 1.85))),
+    charAlpha: K.reveal(t, 0.85, 4, 0.10, 0.26).charAlpha});
+  K.line(c, {text: TXT.title2.text, x: TXT.x, baselineY: TXT.title2.base, size: TXT.title2.size,
+    family: 'HST', weight: 900, color: '#f0ded0', align: 'center',
+    tracking: K.lerp(96, 8, K.ease.out2(K.seg(t, 1.00, 2.00))),
+    charAlpha: K.reveal(t, 1.00, 4, 0.10, 0.26).charAlpha});
+  K.line(c, {text: TXT.sub1.text, x: TXT.x, baselineY: TXT.sub1.base, size: TXT.sub1.size,
+    family: 'NSC', weight: 400, color: '#ffffff', alpha: 0.84, align: 'center',
+    tracking: K.lerp(64, 16, K.ease.out2(K.seg(t, 1.30, 2.30))),
+    charAlpha: K.reveal(t, 1.30, 12, 0.028, 0.24).charAlpha});
+  K.line(c, {text: TXT.sub2.text, x: TXT.x, baselineY: TXT.sub2.base, size: TXT.sub2.size,
+    family: 'NSC', weight: 400, color: '#ffffff', alpha: 0.84, align: 'center',
+    tracking: K.lerp(64, 16, K.ease.out2(K.seg(t, 1.42, 2.42))),
+    charAlpha: K.reveal(t, 1.42, 10, 0.028, 0.24).charAlpha});
+}
+
+function scene(t) {
+  const p = K.clamp(t / END, 0, 1);
+  const scale = K.lerp(1.02, 1.10, K.ease.smooth(p));
+  const bright = K.lerp(0.35, 1.0, K.ease.out(K.clamp(t / 0.75, 0, 1)));
+
+  bctx.setTransform(1, 0, 0, 1, 0, 0);
+  bctx.clearRect(0, 0, W, H);
+  const vg = bctx.createLinearGradient(0, 0, 0, H);
+  vg.addColorStop(0, '#12111c');
+  vg.addColorStop(0.5, '#0d0c16');
+  vg.addColorStop(1, '#090810');
+  bctx.fillStyle = vg;
+  bctx.fillRect(0, 0, W, H);
+  K.bokehLayer(bctx, W, H, HAZE, t, {scale, bright});
+
+  smctx.clearRect(0, 0, small.width, small.height);
+  smctx.drawImage(bg, 0, 0, small.width, small.height);
+
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.globalCompositeOperation = 'source-over';
+  octx.globalAlpha = 1;
+  octx.filter = 'none';
+  octx.clearRect(0, 0, W, H);
+  octx.drawImage(bg, 0, 0);
+  octx.save();
+  octx.globalCompositeOperation = 'lighter';
+  octx.globalAlpha = 0.30;
+  octx.filter = 'blur(26px)';
+  octx.drawImage(small, 0, 0, W, H);
+  octx.restore();
+  K.vignette(octx, W, H, 0.62);
+  drawText(octx, t);
+}
+
+window.renderAt = async t => {
+  scene(t);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.filter = 'none';
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(off, 0, 0);
+  const out = K.ease.in(K.seg(t, 9.52, END));
+  if (out > 0.002) {
+    K.smear(ctx, off, W, H, {
+      amount: out, dx: 1, dy: -0.62, dist: 1050, zoom: 0.36,
+      gain: 0.95, flash: 0.0, blur: 13, copies: 22, background: '#0a0912'
+    });
+  }
+};
+
+(async () => {
+  await document.fonts.load('900 82px HST', '想放哪儿就放哪儿');
+  await document.fonts.load('400 42px NSC', '标题位置随手拖到任意角落版面怎么排你说了算');
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>

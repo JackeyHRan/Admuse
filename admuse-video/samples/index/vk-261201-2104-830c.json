@@ -1,0 +1,19 @@
+{
+ "id": "vk-261201-2104-830c",
+ "job": "",
+ "note": "奢侈品风产品广告",
+ "created": "2026-12-07",
+ "name_en": "Luxury haircare reveal",
+ "tags_en": ["Beauty and personal care", "Skill demo", "product-montage", "Luxury style", "Montage", "Music only", "Portrait", "Luxury reveal"],
+ "tags": [
+  "美妆个护",
+  "技能样片",
+  "product-montage",
+  "奢侈品风",
+  "蒙太奇",
+  "纯BGM",
+  "竖屏",
+  "奢华广告"
+ ],
+ "code": "samples/canvas/vk-261201-2104-830c/vk-261201-2104-830c.py"
+}

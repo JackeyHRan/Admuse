@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1215-069d",
+ "job": "",
+ "note": "大屏模特商品交互",
+ "created": "2026-12-07",
+ "name_en": "Interactive billboard",
+ "tags_en": ["Beauty and personal care", "Model-only generation", "Model-only prompt", "Portrait", "Billboard interaction"],
+ "tags": [
+  "美妆个护",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "大屏交互"
+ ],
+ "code": "samples/canvas/vk-261204-1215-069d/vk-261204-1215-069d.py"
+}

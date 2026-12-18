@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C00 · 前段字卡层</title>
+<style>
+@font-face{font-family:Heavy;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf')}
+@font-face{font-family:Brush;src:url('../../assets/fonts/MaShanZheng-Regular.ttf')}
+@font-face{font-family:NotoB;src:url('../../assets/fonts/NotoSansSC-Bold.otf')}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#06171c}
+#bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+#sq{position:absolute;left:420px;top:0;width:1080px;height:1080px;overflow:hidden}
+#deco{position:absolute;inset:0;width:1080px;height:1080px}
+#title{position:absolute;left:0;width:1080px;text-align:center;top:400px;transform:translateY(-50%);
+  font-family:Heavy;font-size:112px;line-height:1;color:#fff;letter-spacing:.14em;text-indent:.14em;
+  text-shadow:0 4px 26px rgba(0,20,26,.45)}
+#sub{position:absolute;left:0;width:1080px;text-align:center;top:551px;transform:translateY(-50%);
+  font-family:Brush;font-size:96px;line-height:1;color:#fff;letter-spacing:.04em;
+  text-shadow:0 4px 22px rgba(0,20,26,.45)}
+#btn{position:absolute;left:522px;top:682px;width:366px;height:92px;margin:-46px 0 0 -183px;
+  border-radius:46px;background:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:NotoB;font-size:48px;color:#0E3A44;letter-spacing:.06em;text-indent:.06em;
+  box-shadow:0 10px 30px rgba(0,18,24,.35)}
+#mark{position:absolute;left:0;width:1080px;text-align:center;top:1004px;transform:translateY(-50%);
+  font-family:NotoB;font-size:26px;color:#fff;opacity:.42;letter-spacing:.2em;text-indent:.2em}
+#wash{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;
+  background:radial-gradient(circle at 50% 46%,#ffffff 0%,#fdf4ff 46%,#ffe6f4 78%,#ffe0f0 100%)}
+</style>
+<video id="bg" muted playsinline preload="auto" src="bg.mp4"></video>
+<div id="sq">
+  <svg id="deco" viewBox="0 0 1080 1080" xmlns="http://www.w3.org/2000/svg">
+    <g id="decoTL" opacity="0">
+      <polygon points="0,0 700,0 0,700" fill="#ffffff" opacity="0.13"/>
+      <g fill="#ffffff" opacity="0.92">
+        <rect x="96" y="86" width="150" height="28" rx="14"/>
+        <rect x="96" y="138" width="232" height="28" rx="14"/>
+        <rect x="60" y="190" width="300" height="28" rx="14"/>
+        <rect x="96" y="248" width="62" height="26" rx="13"/>
+        <rect x="172" y="248" width="62" height="26" rx="13"/>
+        <rect x="248" y="248" width="62" height="26" rx="13"/>
+        <circle cx="74" cy="300" r="13"/>
+      </g>
+      <path d="M96 322 q22 -18 44 0 t44 0 t44 0" fill="none" stroke="#ffffff" stroke-opacity="0.92"
+            stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <g id="decoBR" opacity="0" transform="rotate(180 540 540)">
+      <polygon points="0,0 700,0 0,700" fill="#ffffff" opacity="0.13"/>
+      <g fill="#ffffff" opacity="0.92">
+        <rect x="96" y="86" width="150" height="28" rx="14"/>
+        <rect x="96" y="138" width="232" height="28" rx="14"/>
+        <rect x="60" y="190" width="300" height="28" rx="14"/>
+        <rect x="96" y="248" width="62" height="26" rx="13"/>
+        <rect x="172" y="248" width="62" height="26" rx="13"/>
+        <rect x="248" y="248" width="62" height="26" rx="13"/>
+        <circle cx="74" cy="300" r="13"/>
+      </g>
+      <path d="M96 322 q22 -18 44 0 t44 0 t44 0" fill="none" stroke="#ffffff" stroke-opacity="0.92"
+            stroke-width="9" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div id="title">夏夜开唱</div>
+  <div id="sub">门票开售</div>
+  <div id="btn">立即预约</div>
+  <div id="mark">夏夜开唱 · 现场演出</div>
+</div>
+<div id="wash"></div>
+<script src="anim.js"></script>
+<script src="media.js"></script>
+<script>
+window.DEMO = {width:1920, height:1080, fps:24, duration:10};
+window.__ready = false;
+
+const {clamp, lerp, seg, ease} = VKAnim;
+const bg = document.querySelector('#bg');
+const decoTL = document.querySelector('#decoTL');
+const decoBR = document.querySelector('#decoBR');
+const title = document.querySelector('#title');
+const sub = document.querySelector('#sub');
+const btn = document.querySelector('#btn');
+const mark = document.querySelector('#mark');
+const wash = document.querySelector('#wash');
+
+// 0.4–1.0 两条斜向装饰带从左上、右下掠入
+function decoAt(t) {
+  const p = ease.out(seg(t, 0.4, 1.0));
+  const off = lerp(190, 0, p);
+  decoTL.setAttribute('opacity', (0.95 * p).toFixed(3));
+  decoTL.setAttribute('transform', `translate(${-off},${-off}) scale(0.8)`);
+  decoBR.setAttribute('opacity', (0.95 * p).toFixed(3));
+  decoBR.setAttribute('transform', `rotate(180 540 540) translate(${-off},${-off}) scale(0.8)`);
+}
+
+// 1.25–1.95 主标题淡入、字距由宽收紧
+function titleAt(t) {
+  const p = ease.out(seg(t, 1.25, 1.95));
+  title.style.opacity = p.toFixed(3);
+  const ls = lerp(0.42, 0.14, p);
+  title.style.letterSpacing = ls.toFixed(4) + 'em';
+  title.style.textIndent = ls.toFixed(4) + 'em';
+  title.style.transform = `translateY(calc(-50% + ${lerp(14, 0, p)}px))`;
+}
+
+// 2.0–2.5 副标淡入并微微上浮
+function subAt(t) {
+  const p = ease.out(seg(t, 2.0, 2.5));
+  sub.style.opacity = p.toFixed(3);
+  sub.style.transform = `translateY(calc(-50% + ${lerp(20, 0, p)}px))`;
+}
+
+// 3.25–3.7 白胶囊从 0.9 倍放大入场
+function btnAt(t) {
+  const p = ease.out(seg(t, 3.25, 3.7));
+  btn.style.opacity = p.toFixed(3);
+  const s = lerp(0.9, 1, p);
+  btn.style.transform = `scale(${s.toFixed(4)})`;
+}
+
+// 4.3–4.875 冲亮，4.875–5.7 退净
+function washAt(t) {
+  let a;
+  if (t < 4.3) a = 0;
+  else if (t < 4.875) a = 0.93 * ease.in(seg(t, 4.3, 4.875));
+  else a = 0.93 * (1 - ease.out(seg(t, 4.875, 5.7)));
+  wash.style.opacity = a.toFixed(3);
+}
+
+window.renderAt = async t => {
+  decoAt(t); titleAt(t); subAt(t); btnAt(t); washAt(t);
+  mark.style.opacity = '0.42';
+  await VKMedia.seekVideo(bg, t, {fps: DEMO.fps, loop: false});
+};
+
+(async () => {
+  await document.fonts.load('112px Heavy', '夏夜开唱');
+  await document.fonts.load('96px Brush', '门票开售');
+  await document.fonts.load('48px NotoB', '立即预约');
+  await document.fonts.ready;
+  await VKMedia.readyVideo(bg);
+  await window.renderAt(0);
+  window.__ready = true;
+})().catch(e => { window.__error = String(e); });
+</script>
+</html>

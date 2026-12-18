@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-0907-9b1b",
+ "job": "",
+ "note": "翻转镜头短片",
+ "created": "2026-12-07",
+ "name_en": "Flip the camera",
+ "tags_en": ["Sports and fitness", "Hook template", "Scroll-stopping opener", "Portrait", "Flip the camera"],
+ "tags": [
+  "体育健身",
+  "钩子模板",
+  "强打断开场",
+  "竖屏",
+  "翻转镜头"
+ ],
+ "code": "samples/canvas/vk-261204-0907-9b1b/vk-261204-0907-9b1b.py"
+}

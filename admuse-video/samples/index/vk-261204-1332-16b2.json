@@ -1,0 +1,18 @@
+{
+ "id": "vk-261204-1332-16b2",
+ "job": "",
+ "note": "音乐混剪／全曲音乐MV",
+ "created": "2026-12-07",
+ "name_en": "Music video and lip sync",
+ "tags_en": ["Fashion and accessories", "Skill demo", "music-remix-ad-v2-fast", "cool-music-video-hybrid", "Music video", "Lip-sync music video", "Portrait"],
+ "tags": [
+  "服饰鞋包",
+  "技能样片",
+  "music-remix-ad-v2-fast",
+  "cool-music-video-hybrid",
+  "音乐MV",
+  "对口型",
+  "竖屏"
+ ],
+ "code": "samples/canvas/vk-261204-1332-16b2/vk-261204-1332-16b2.py"
+}

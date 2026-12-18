@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1440-3a2d",
+ "job": "",
+ "note": "音乐活动预告快拍",
+ "created": "2026-12-07",
+ "name_en": "Music event teaser",
+ "tags_en": ["Entertainment and media", "Social promo", "Portrait", "Music event teaser"],
+ "tags": [
+  "文娱传媒",
+  "社媒促销视频",
+  "竖屏",
+  "音乐活动"
+ ],
+ "code": "samples/canvas/vk-261204-1440-3a2d/vk-261204-1440-3a2d.py"
+}

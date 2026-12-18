@@ -1,0 +1,15 @@
+{
+ "id": "vk-261203-1706-daa4",
+ "job": "",
+ "note": "旋转动画片头动态幻灯片",
+ "created": "2026-12-07",
+ "name_en": "Rotating slideshow opener",
+ "tags_en": ["General", "Social promo", "Square", "Rotating slideshow"],
+ "tags": [
+  "通用",
+  "社媒促销视频",
+  "方图",
+  "旋转片头"
+ ],
+ "code": "samples/canvas/vk-261203-1706-daa4/vk-261203-1706-daa4.py"
+}

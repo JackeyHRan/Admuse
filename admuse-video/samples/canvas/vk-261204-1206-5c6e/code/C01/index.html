@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>c195 poster overlay · C01</title>
+<style>
+  @font-face{font-family:'Dela';src:url('../../assets/fonts/DelaGothicOne-Regular.ttf') format('truetype');}
+  @font-face{font-family:'KuaiLe';src:url('../../assets/fonts/ZCOOLKuaiLe-Regular.ttf') format('truetype');}
+  @font-face{font-family:'PHB';src:url('../../assets/fonts/AlibabaPuHuiTi-3-85-Bold.ttf') format('truetype');}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#ec1178}
+  #stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#ec1178}
+  #bg{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+  /* 版心 1080x1480：成片居中裁切后可见的区域，字体只放这里面 */
+  #band{position:absolute;left:0;top:220px;width:1080px;height:1480px}
+  .el{position:absolute;will-change:transform}
+  /* 巨幅描边标题：白外描边 → 黑描边 → 金色渐变字，三层同一个字形 */
+  .title{font-family:'Dela';font-size:186px;line-height:1;white-space:nowrap;letter-spacing:-8px;font-weight:400}
+  .title span{position:absolute;left:0;top:0;white-space:nowrap}
+  .t-white{-webkit-text-stroke:30px #ffffff;color:#ffffff}
+  .t-black{-webkit-text-stroke:16px #111111;color:#111111}
+  .t-gold{background:linear-gradient(177deg,#fff6bf 0%,#ffe066 38%,#f7a63c 62%,#ffe98a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .burstwrap{filter:drop-shadow(0 10px 0 rgba(0,0,0,.22))}
+  /* 全片半调网点：让平涂贴纸和底片共享同一种印刷颗粒 */
+  #dots{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.10;
+    background-image:radial-gradient(circle at 3px 3px, #4a0026 1.15px, transparent 1.35px);
+    background-size:6px 6px}
+  .txt{position:absolute;text-align:center;font-family:'KuaiLe';color:#111;line-height:1.02}
+  .paint{position:relative;display:block}
+  .paint i{font-style:normal;position:absolute;left:0;top:0;width:100%}
+</style>
+<div id="stage">
+  <video id="bg" src="bg.mp4" muted playsinline preload="auto"></video>
+  <div id="band">
+
+  <!-- 顶部巨幅标题 -->
+  <div class="el title" id="titleTop" style="left:-10px;top:24px">
+    <span class="t-white">MATSURI</span><span class="t-black">MATSURI</span><span class="t-gold">MATSURI</span>
+  </div>
+
+  <!-- 底部第二行标题，被画幅下缘切住 -->
+  <div class="el title" id="titleBottom" style="left:-10px;top:1296px">
+    <span class="t-white">MATSURI</span><span class="t-black">MATSURI</span><span class="t-gold">MATSURI</span>
+  </div>
+
+  <!-- 标题右上角斜贴胶囊贴纸 -->
+  <div class="el" id="pillTR" style="left:812px;top:8px;width:270px;height:112px;transform:rotate(-13deg)">
+    <svg width="270" height="112" viewBox="0 0 270 112">
+      <rect x="8" y="8" width="254" height="96" rx="48" fill="#ffffff" stroke="#111" stroke-width="7"/>
+    </svg>
+    <div class="txt" style="left:0;top:26px;width:270px;font-size:52px;letter-spacing:2px">开场！</div>
+  </div>
+
+  <!-- 左中白色云朵气泡 -->
+  <div class="el" id="bubbleTM" style="left:128px;top:132px;width:330px;height:230px">
+    <svg width="330" height="230" viewBox="0 0 330 230">
+      <path d="M78 44 C120 12 210 10 252 40 C300 74 300 132 250 158 C214 176 150 180 108 164 C60 146 44 92 78 44 Z"
+            fill="#ffffff" stroke="#111" stroke-width="7"/>
+      <path d="M126 168 L96 216 L162 176 Z" fill="#ffffff" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+    </svg>
+    <div class="txt" style="left:36px;top:64px;width:258px;font-size:74px;letter-spacing:1px">出发！</div>
+  </div>
+
+  <!-- 右上锯齿爆炸框 -->
+  <div class="el burstwrap" id="burstTR" style="left:706px;top:246px;width:340px;height:250px">
+    <svg width="340" height="250" viewBox="0 0 340 250">
+      <path d="M170 6 L196 48 L238 20 L246 68 L300 54 L288 104 L338 118 L300 156 L332 196 L278 196 L276 244 L228 218 L206 250 L170 214 L132 246 L110 210 L60 238 L60 190 L10 190 L44 148 L6 112 L56 96 L44 48 L98 60 L108 14 L150 46 Z"
+            fill="#ffe14d" stroke="#111" stroke-width="8" stroke-linejoin="round"/>
+    </svg>
+    <div class="txt" style="left:76px;top:78px;width:190px;font-size:64px;color:#e8123f;letter-spacing:1px">一起去<br>玩吧</div>
+  </div>
+
+  <!-- 左上小圆角标签 -->
+  <div class="el" id="labelL" style="left:26px;top:330px;transform:rotate(-8deg)">
+    <svg width="230" height="72" viewBox="0 0 230 72" style="position:absolute;left:0;top:0">
+      <rect x="4" y="4" width="222" height="64" rx="16" fill="#ffffff" stroke="#111" stroke-width="6"/>
+    </svg>
+    <div class="txt" style="left:0;top:14px;width:230px;font-size:40px">夜市开张</div>
+  </div>
+
+  <!-- 左中粉色云朵气泡 -->
+  <div class="el" id="burstML" style="left:120px;top:944px;width:350px;height:222px">
+    <svg width="350" height="222" viewBox="0 0 350 222" style="filter:drop-shadow(0 9px 0 rgba(0,0,0,.2))">
+      <path d="M66 62 C104 18 236 10 284 52 C330 92 322 158 268 180 C218 200 116 200 76 172 C34 142 34 98 66 62 Z"
+            fill="#ffffff" stroke="#111" stroke-width="7"/>
+      <path d="M120 176 L74 214 L162 184 Z" fill="#ffffff" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+    </svg>
+    <div class="txt" style="left:56px;top:62px;width:250px;font-size:78px;color:#ec1178;letter-spacing:2px">走起！</div>
+  </div>
+
+  <!-- 主角腰部黑横条 -->
+  <div class="el" id="bandWaist" style="left:212px;top:706px;width:590px;height:126px;transform:rotate(-4deg)">
+    <svg width="590" height="126" viewBox="0 0 590 126" style="position:absolute;left:0;top:0">
+      <rect x="6" y="6" width="578" height="114" fill="#111111" stroke="#111" stroke-width="6"/>
+    </svg>
+    <div class="txt" style="left:0;top:14px;width:590px;font-size:52px;color:#ff4fa3;letter-spacing:3px;font-family:'PHB'">夏日祭 一起来</div>
+  </div>
+
+  <!-- 右侧小圆角贴纸 -->
+  <div class="el" id="labelR" style="left:742px;top:838px;transform:rotate(9deg)">
+    <svg width="230" height="120" viewBox="0 0 230 120" style="position:absolute;left:0;top:0">
+      <rect x="5" y="5" width="220" height="110" rx="18" fill="#e8123f" stroke="#111" stroke-width="6"/>
+      <rect x="16" y="16" width="198" height="88" rx="12" fill="#ffffff" stroke="#111" stroke-width="4"/>
+    </svg>
+    <div class="txt" style="left:0;top:28px;width:230px;font-size:38px;color:#e8123f;font-family:'PHB'">街头风格</div>
+  </div>
+
+  <!-- 右下黄色锯齿小爆炸框 -->
+  <div class="el burstwrap" id="burstBR" style="left:716px;top:986px;width:300px;height:210px">
+    <svg width="300" height="210" viewBox="0 0 300 210">
+      <path d="M150 4 L174 40 L212 16 L218 58 L266 46 L256 90 L298 102 L264 134 L292 170 L246 170 L244 208 L202 186 L182 210 L150 182 L116 208 L96 184 L54 206 L54 166 L8 166 L38 130 L6 96 L50 82 L40 42 L90 52 L98 12 L134 38 Z"
+            fill="#ffe14d" stroke="#111" stroke-width="8" stroke-linejoin="round"/>
+    </svg>
+    <div class="txt" style="left:70px;top:66px;width:170px;font-size:62px;color:#ec1178">好想去</div>
+  </div>
+
+  <!-- 左下角黄色斜贴纸 -->
+  <div class="el" id="stickerBL" style="left:30px;top:1150px;transform:rotate(-9deg)">
+    <svg width="330" height="190" viewBox="0 0 330 190" style="position:absolute;left:0;top:0">
+      <rect x="6" y="6" width="318" height="178" rx="10" fill="#ffe14d" stroke="#111" stroke-width="7"/>
+      <rect x="22" y="22" width="286" height="146" rx="6" fill="none" stroke="#111" stroke-width="4"/>
+    </svg>
+    <div class="txt" style="left:0;top:34px;width:330px;font-size:66px;color:#f4721a;letter-spacing:2px">夏日<br>限定</div>
+  </div>
+
+  <!-- 底部中间粉色云朵气泡 -->
+  <div class="el" id="bubbleBM" style="left:392px;top:1120px;width:300px;height:200px">
+    <svg width="300" height="200" viewBox="0 0 300 200" style="filter:drop-shadow(0 8px 0 rgba(0,0,0,.2))">
+      <path d="M54 54 C86 18 200 10 242 44 C282 78 274 138 228 158 C186 176 100 176 66 154 C30 128 30 88 54 54 Z"
+            fill="#ff5fae" stroke="#111" stroke-width="7"/>
+      <path d="M100 156 L60 190 L140 162 Z" fill="#ff5fae" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+    </svg>
+    <div class="txt" style="left:40px;top:52px;width:220px;font-size:66px;color:#ffffff;letter-spacing:1px">冲啊！</div>
+  </div>
+  </div>
+  <div id="dots"></div>
+</div>
+<script src="anim.js"></script>
+<script src="media.js"></script>
+<script>
+window.DEMO = {width:1080, height:1920, fps:24, duration:5.875};
+window.__ready = false;
+const {seg, ease} = VKAnim;
+const bg = document.querySelector('#bg');
+const D = DEMO.duration;
+
+// 每个贴片的缓慢漂浮：原片元素各自微幅漂移，不做入场/退场
+const FLOAT = {
+  pillTR:   {ax:5,  ay:7,  T:3.1, ph:0.10, rot:2.0},
+  bubbleTM: {ax:7,  ay:6,  T:3.7, ph:0.55, rot:-1.4},
+  burstTR:  {ax:6,  ay:8,  T:4.3, ph:0.30, rot:1.6},
+  labelL:   {ax:5,  ay:5,  T:3.4, ph:0.80, rot:2.4},
+  burstML:  {ax:8,  ay:7,  T:4.7, ph:0.20, rot:-2.0},
+  bandWaist:{ax:6,  ay:5,  T:5.1, ph:0.65, rot:1.2},
+  labelR:   {ax:6,  ay:6,  T:3.9, ph:0.45, rot:-2.6},
+  burstBR:  {ax:7,  ay:6,  T:4.1, ph:0.05, rot:1.8},
+  stickerBL:{ax:6,  ay:7,  T:4.5, ph:0.72, rot:-1.6},
+  bubbleBM: {ax:7,  ay:5,  T:3.6, ph:0.35, rot:2.2},
+};
+const BASE_ROT = {pillTR:-13, labelL:-8, bandWaist:-4, labelR:9, stickerBL:-9};
+
+window.renderAt = async t => {
+  await VKMedia.seekVideo(bg, t, {fps: DEMO.fps});
+  for (const [id, f] of Object.entries(FLOAT)) {
+    const el = document.getElementById(id);
+    const w = 2 * Math.PI * (t / f.T + f.ph);
+    const dx = f.ax * Math.sin(w);
+    const dy = f.ay * Math.sin(w * 0.77 + 1.1);
+    const rot = (BASE_ROT[id] || 0) + f.rot * Math.sin(w * 0.61 + 0.4);
+    el.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${rot.toFixed(3)}deg)`;
+  }
+  // 标题是静止印在版面上的：只做极轻微的呼吸，保持字形不动
+  const br = 1 + 0.004 * Math.sin(2 * Math.PI * t / 6.2);
+  for (const id of ['titleTop', 'titleBottom']) {
+    document.getElementById(id).style.transform = `scale(${br.toFixed(4)})`;
+  }
+};
+
+(async () => {
+  await document.fonts.ready;
+  await VKMedia.readyVideo(bg);
+  await renderAt(0);
+  window.__ready = true;
+})().catch(error => {window.__error = String(error)});
+</script>
+</html>

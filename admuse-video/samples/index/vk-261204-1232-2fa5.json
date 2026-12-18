@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1232-2fa5",
+ "job": "",
+ "note": "街机接物游戏拼贴手作风",
+ "created": "2026-12-07",
+ "name_en": "Arcade collage",
+ "tags_en": ["General", "Model-only generation", "Model-only prompt", "Portrait", "Arcade collage"],
+ "tags": [
+  "通用",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "街机接物"
+ ],
+ "code": "samples/canvas/vk-261204-1232-2fa5/vk-261204-1232-2fa5.py"
+}

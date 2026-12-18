@@ -1,0 +1,18 @@
+{
+ "id": "vk-261204-1316-681e",
+ "job": "",
+ "note": "科普表情包带货",
+ "created": "2026-12-07",
+ "name_en": "Meme-led product explainer",
+ "tags_en": ["Fashion and accessories", "Skill demo", "science-meme-ad", "Product explainer", "Memes", "Portrait", "Meme-led ad"],
+ "tags": [
+  "服饰鞋包",
+  "技能样片",
+  "science-meme-ad",
+  "科普带货",
+  "表情包",
+  "竖屏",
+  "表情包带货"
+ ],
+ "code": "samples/canvas/vk-261204-1316-681e/vk-261204-1316-681e.py"
+}

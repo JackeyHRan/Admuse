@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>动态字卡 · 夜色第一束光</title>
+<style>
+@font-face{font-family:'PHB';src:url('../../assets/fonts/AlibabaPuHuiTi-3-85-Bold.ttf') format('truetype');font-weight:400;font-style:normal}
+@font-face{font-family:'PHR';src:url('../../assets/fonts/AlibabaPuHuiTi-3-55-RegularL3.ttf') format('truetype');font-weight:400;font-style:normal}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#141B2E}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden}
+.plate{position:absolute;inset:0;background:#141B2E}
+canvas.panel{position:absolute;inset:0;width:1920px;height:1080px;display:block}
+.tb{position:absolute;left:12.5%;top:0;height:1080px;display:flex;flex-direction:column;justify-content:center;transform-origin:12% 50%;white-space:nowrap}
+.tb .line{display:block;transform-origin:0% 50%}
+.tb .b{font-family:'PHB',sans-serif;font-size:250px;line-height:0.94;letter-spacing:.01em;transform-origin:0% 50%}
+.tb .l{font-family:'PHR',sans-serif;font-size:134px;line-height:1.04;letter-spacing:.06em;transform-origin:0% 50%}
+.tb .row{display:flex;align-items:center;gap:30px;transform-origin:0% 50%}
+.dia{width:92px;height:92px;transform:rotate(45deg);flex:0 0 auto}
+#confetti{position:absolute;inset:0;pointer-events:none}
+.sp{position:absolute;left:0;top:0;will-change:transform,opacity}
+</style>
+<div id="stage">
+  <div class="plate" id="base" style="z-index:190;background:#141B2E"></div>
+  <div class="plate" id="p1" style="z-index:195;background:#F2A65A"></div>
+  <div class="tb" id="t1" style="z-index:205"></div>
+  <canvas class="panel" id="c1" style="z-index:210"></canvas>
+  <div class="tb" id="t2" style="z-index:215"></div>
+  <div class="plate" id="p2" style="z-index:220"></div>
+  <div class="plate" id="p3" style="z-index:230;background:#F2A65A"></div>
+  <div class="tb" id="t3" style="z-index:235"></div>
+  <div class="plate" id="p4" style="z-index:240"></div>
+  <div class="tb" id="t4" style="z-index:245"></div>
+  <canvas class="panel" id="c2" style="z-index:250"></canvas>
+  <div class="tb" id="t5" style="z-index:255"></div>
+  <div class="plate" id="p5" style="z-index:260"></div>
+  <div class="tb" id="t6" style="z-index:275"></div>
+  <div class="plate" id="p6" style="z-index:280;background:#F2A65A"></div>
+  <div class="plate" id="p7" style="z-index:282"></div>
+  <div class="tb" id="t7" style="z-index:285"></div>
+  <canvas class="panel" id="c3" style="z-index:290"></canvas>
+  <div class="tb" id="t8" style="z-index:295"></div>
+  <div class="plate" id="p8" style="z-index:300"></div>
+  <div class="plate" id="p9" style="z-index:305;background:#F2A65A"></div>
+  <div class="tb" id="t9" style="z-index:315"></div>
+  <div id="confetti" style="z-index:320"></div>
+</div>
+<script src="anim.js"></script>
+<script>
+const W = 1920, H = 1080;
+window.DEMO = {width: W, height: H, fps: 24, duration: 15.125};
+window.__ready = false;
+const {seg, ease, keys, rand, clamp, lerp} = VKAnim;
+
+const INK = '#141B2E', APRICOT = '#F2A65A', CREAM = '#F7F1E3';
+
+/* ---------- 半平面遮罩：prog 0=完全没盖住，1=铺满 ---------- */
+const CORNERS = [[0, 0], [W, 0], [0, H], [W, H]];
+function halfPlane(nx, ny, prog) {
+  const len = Math.hypot(nx, ny); nx /= len; ny /= len;
+  const d = CORNERS.map(c => nx * c[0] + ny * c[1]);
+  const dmax = Math.max(...d), dmin = Math.min(...d);
+  const pad = 3;
+  const o = (dmax + pad) + ((dmin - pad) - (dmax + pad)) * prog;
+  const insects = [];
+  for (const [x, y] of CORNERS) if (nx * x + ny * y >= o) insects.push([x, y]);
+  for (let i = 0; i < 4; i++) {
+    const a = CORNERS[i], b = CORNERS[(i + 1) % 4];
+    const da = nx * a[0] + ny * a[1] - o, db = nx * b[0] + ny * b[1] - o;
+    if ((da > 0) !== (db > 0)) {
+      const u = da / (da - db);
+      insects.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]);
+    }
+  }
+  if (insects.length < 3) return 'polygon(0 0,0 0,0 0)';
+  const cx = insects.reduce((s, p) => s + p[0], 0) / insects.length;
+  const cy = insects.reduce((s, p) => s + p[1], 0) / insects.length;
+  insects.sort((p, q) => Math.atan2(p[1] - cy, p[0] - cx) - Math.atan2(q[1] - cy, q[0] - cx));
+  return 'polygon(' + insects.map(p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(',') + ')';
+}
+/* 阶梯矩形：从下往上推，上边缘分段高度 */
+function steppedRise(prog, xs, offs) {
+  const yBase = H + 6 - (H + 12) * prog;
+  const pts = [];
+  for (let i = 0; i < xs.length - 1; i++) {
+    const y = Math.min(H + 6, yBase + offs[i]);
+    pts.push(`${xs[i]}px ${y.toFixed(1)}px`, `${xs[i + 1]}px ${y.toFixed(1)}px`);
+  }
+  return `polygon(${pts.join(',')},${W + 6}px ${H + 6}px,-6px ${H + 6}px)`;
+}
+function setClip(el, poly) { el.style.clipPath = poly === null ? 'none' : poly; }
+
+/* ---------- 程序化面板着色器 ---------- */
+const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const BEADS_FRAG = `
+precision highp float;
+uniform vec2 uRes;uniform float uT;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec2 hash2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+/* 一层圆点（散景）：返回该像素的亮度贡献 */
+vec3 layer(vec2 uv,float scale,float seed,float soften,vec3 ca,vec3 cb,float t){
+  vec2 g=uv*scale;vec2 id=floor(g);vec2 f=fract(g)-0.5;
+  vec3 acc=vec3(0.);
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+    vec2 o=vec2(float(x),float(y));
+    vec2 h=hash2(id+o+seed);
+    vec2 c=o+ (h-0.5)*0.85 + 0.16*vec2(sin(t*0.5+h.x*6.28),cos(t*0.42+h.y*6.28));
+    float r=0.16+0.30*hash(id+o+seed*3.7);
+    float d=length(f-c);
+    float m=smoothstep(r,r*(1.0-soften),d);
+    vec3 col=mix(ca,cb,hash(id+o+seed*9.1));
+    col=mix(col,vec3(1.0),0.55*pow(m,2.0)*hash(id+o+seed*5.3));
+    acc+=col*m;
+  }
+  return acc;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes;
+  vec2 p=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
+  vec3 base=mix(vec3(0.085,0.115,0.20),vec3(0.06,0.24,0.25),smoothstep(-0.55,0.62,p.x+p.y*0.6));
+  base+=0.10*vec3(0.28,0.10,0.22)*smoothstep(0.25,1.1,length(p-vec2(0.35,0.18)));
+  vec3 col=base;
+  col+=0.40*layer(uv,10.0,11.0,0.55,vec3(0.98,0.66,0.36),vec3(0.62,0.82,0.70),uT);
+  col+=0.62*layer(uv,5.5,31.0,0.88,vec3(0.96,0.74,0.48),vec3(0.42,0.72,0.70),uT*0.8);
+  col+=0.20*layer(uv,18.0,71.0,0.30,vec3(1.0,0.84,0.62),vec3(0.90,0.95,0.86),uT*1.3);
+  col*=0.72;
+  gl_FragColor=vec4(col,1.0);
+}`;
+const SILK_FRAG = `
+precision highp float;
+uniform vec2 uRes;uniform float uT;uniform vec3 uA;uniform vec3 uB;uniform vec3 uC;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.0-2.0*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y);
+}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p*=2.05;a*=.5;}return s;}
+void main(){
+  vec2 p=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
+  float ca=cos(0.46),sa=sin(0.46);
+  vec2 q=vec2(ca*p.x-sa*p.y, sa*p.x+ca*p.y);
+  float t=uT*0.18;
+  float warp=fbm(vec2(q.x*0.9+t, q.y*1.5-t*0.7))*1.5-0.75;
+  float u=q.x*2.1+warp*1.7+q.y*0.30;
+  float bands=sin(u*6.2832*1.05+t*1.1);
+  float shade=0.5+0.5*bands;
+  float fine=0.5+0.5*sin(u*6.2832*2.3+warp*3.0+t*1.7);
+  shade=mix(shade,fine,0.30);
+  float spec=pow(shade,13.0);
+  float mid=pow(shade,2.6);
+  vec3 col=mix(uC,uA,mid*0.88);
+  col=mix(col,uB,spec*0.80);
+  float fiber=fbm(vec2(q.x*5.0+u*1.8, q.y*26.0+t*0.5));
+  col*=0.88+0.24*fiber;
+  float vig=smoothstep(1.75,0.15,length(p*vec2(0.9,1.0)));
+  col*=0.55+0.45*vig;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const PANELS = [
+  {canvas: 'c1', frag: BEADS_FRAG, uni: () => ({uT: 0}), t0: 1.50, t1: 2.12, tHide: 3.60, kind: 'wedgeBR'},
+  {canvas: 'c2', frag: SILK_FRAG, uni: () => ({uT: 0, uA: [0.94, 0.54, 0.30], uB: [0.92, 0.83, 0.66], uC: [0.15, 0.09, 0.18]}),
+   t0: 6.40, t1: 7.22, tHide: 8.42, kind: 'riseBR'},
+  {canvas: 'c3', frag: SILK_FRAG, uni: () => ({uT: 0, uA: [0.98, 0.72, 0.66], uB: [0.98, 0.86, 0.72], uC: [0.20, 0.13, 0.22]}),
+   t0: 11.40, t1: 12.08, tHide: 13.58, kind: 'wedgeUL'},
+];
+const gl = {};
+async function initGL() {
+  for (const panel of PANELS) {
+    const canvas = document.getElementById(panel.canvas);
+    canvas.width = 960; canvas.height = 540;
+    const ctx = canvas.getContext('webgl', {antialias: false, preserveDrawingBuffer: true, alpha: false});
+    if (!ctx) throw new Error('WebGL 不可用：' + panel.canvas);
+    const vs = ctx.createShader(ctx.VERTEX_SHADER);
+    ctx.shaderSource(vs, VERT); ctx.compileShader(vs);
+    const fs = ctx.createShader(ctx.FRAGMENT_SHADER);
+    ctx.shaderSource(fs, panel.frag); ctx.compileShader(fs);
+    if (!ctx.getShaderParameter(fs, ctx.COMPILE_STATUS)) throw new Error(ctx.getShaderInfoLog(fs));
+    const prog = ctx.createProgram();
+    ctx.attachShader(prog, vs); ctx.attachShader(prog, fs); ctx.linkProgram(prog);
+    if (!ctx.getProgramParameter(prog, ctx.LINK_STATUS)) throw new Error(ctx.getProgramInfoLog(prog));
+    ctx.useProgram(prog);
+    const buf = ctx.createBuffer();
+    ctx.bindBuffer(ctx.ARRAY_BUFFER, buf);
+    ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), ctx.STATIC_DRAW);
+    const loc = ctx.getAttribLocation(prog, 'p');
+    ctx.enableVertexAttribArray(loc);
+    ctx.vertexAttribPointer(loc, 2, ctx.FLOAT, false, 0, 0);
+    gl[panel.canvas] = {
+      ctx, prog, res: ctx.getUniformLocation(prog, 'uRes'),
+      uT: ctx.getUniformLocation(prog, 'uT'),
+      uA: ctx.getUniformLocation(prog, 'uA'),
+      uB: ctx.getUniformLocation(prog, 'uB'),
+      uC: ctx.getUniformLocation(prog, 'uC'),
+    };
+  }
+}
+function drawPanel(panel, t) {
+  const g = gl[panel.canvas], ctx = g.ctx;
+  ctx.useProgram(g.prog);
+  ctx.uniform2f(g.res, 960, 540);
+  ctx.uniform1f(g.uT, t - panel.t0);
+  for (const [k, v] of Object.entries(panel.uni())) {
+    if (k === 'uT') continue;
+    const l = g[k]; if (l) ctx.uniform3f(l, v[0], v[1], v[2]);
+  }
+  ctx.drawArrays(ctx.TRIANGLES, 0, 3);
+}
+
+/* ---------- 色板 ---------- */
+const PLATES = [
+  {id: 'p1', color: APRICOT, t0: 0.16, t1: 0.92, kind: 'cornerTL'},
+  {id: 'p2', color: INK, t0: 3.20, t1: 3.56, kind: 'left'},
+  {id: 'p3', color: APRICOT, t0: 3.96, t1: 4.34, kind: 'left'},
+  {id: 'p4', color: INK, t0: 5.16, t1: 5.92, kind: 'riseStep'},
+  {id: 'p5', color: INK, t0: 8.10, t1: 8.40, kind: 'left'},
+  {id: 'p6', color: APRICOT, t0: 10.02, t1: 10.26, kind: 'right'},
+  {id: 'p7', color: INK, t0: 10.28, t1: 10.68, kind: 'wedgeUL'},
+  {id: 'p8', color: INK, t0: 13.20, t1: 13.55, kind: 'left'},
+  {id: 'p9', color: APRICOT, t0: 13.98, t1: 14.26, kind: 'right'},
+];
+const RISE_XS = [0, 700, 1180, 1600, 1920];
+const RISE_OFFS = [56, 16, 44, 8];
+
+function cornerTri(q) {
+  const len = 24 + 900 * q;
+  return `polygon(0px 0px,${len.toFixed(1)}px 0px,0px ${(len * 0.94).toFixed(1)}px)`;
+}
+function plateClip(kind, p) {
+  if (p <= 0) return 'polygon(0px 0px,0px 0px,0px 0px)';
+  if (p >= 1) return kind === 'cornerTL' ? cornerTri(1) : null;
+  const q = ease.out(p);
+  if (kind === 'wedgeBR') return halfPlane(0.72, 0.70, q);
+  if (kind === 'wedgeUL') return halfPlane(-0.72, -0.70, q);
+  if (kind === 'left') return halfPlane(-1, 0, q);
+  if (kind === 'right') return halfPlane(1, 0, q);
+  if (kind === 'riseStep') return steppedRise(q, RISE_XS, RISE_OFFS);
+  if (kind === 'cornerTL') return cornerTri(q);
+  if (kind === 'riseBR') return steppedRise(q, [0, 720, 1280, 1920], [120, 16, -48]);
+  return halfPlane(-1, 0, q);
+}
+
+/* ---------- 字组 ---------- */
+const TITLES = [
+  {id: 't1', lines: [['b', '第一束光'], ['l', '夜里的']], color: CREAM,
+   k: {op: [[0.26, 0], [0.50, 1], [1.18, 1], [1.34, 0]],
+       sc: [[0.26, 0.62], [0.50, 1.0], [1.00, 1.46], [1.34, 1.86]],
+       sx: [[0.26, 1], [0.50, 1.04], [1.00, 1.62], [1.34, 2.45]],
+       tx: [[0.26, 0], [1.00, 0], [1.34, -1500]],
+       ty: [[0.26, 0], [1.34, -20]]}},
+  {id: 't2', lines: [['l', '每一帧'], ['b', '都在动']], color: CREAM, split: true,
+   k: {op: [[1.72, 0], [1.96, 1], [3.30, 1], [3.48, 0]],
+       sc: [[1.72, 0.56], [1.98, 1.0], [3.48, 1.0]],
+       sx: [[1.72, 1], [1.98, 1], [3.48, 1]],
+       tx: [[1.72, 0], [3.48, 0]], ty: [[1.72, 0], [3.48, 0]]},
+   l2: {op: [[1.96, 0], [2.20, 1], [3.30, 1], [3.48, 0]], sc: [[1.96, 0.56], [2.22, 1.0], [3.48, 1.0]]}},
+  {id: 't3', lines: [['l', '放慢一点'], ['b', '看清楚']], color: CREAM, colorAt: [4.08, INK], split: true,
+   k: {op: [[3.56, 0], [3.76, 1], [5.02, 1], [5.38, 0]],
+       sc: [[3.56, 0.92], [3.80, 1.0], [5.02, 1.0], [5.38, 0.12]],
+       sx: [[3.56, 1], [5.38, 1]], tx: [[3.56, 0], [5.38, 0]], ty: [[3.56, 0], [5.02, 0], [5.38, -46]]},
+   l2: {op: [[3.76, 0], [3.98, 1], [5.02, 1], [5.38, 0]], sc: [[3.76, 0.86], [4.00, 1.0], [5.02, 1.0], [5.38, 0.12]]}},
+  {id: 't4', lines: [['b', '换个角度'], ['l', '重新排列']], color: INK, colorAt: [5.62, CREAM],
+   k: {op: [[5.24, 0], [5.50, 1], [6.04, 1], [6.42, 0]],
+       sc: [[5.24, 0.52], [5.56, 1.0], [6.04, 1.0], [6.42, 5.4]],
+       sx: [[5.24, 1], [6.42, 1.2]], tx: [[5.24, 0], [6.42, 0]], ty: [[5.24, 0], [6.42, 0]]}},
+  {id: 't5', lines: [['b', '颜色在走', 'dia'], ['l', '跟着光变']], color: CREAM, split: true,
+   k: {op: [[6.68, 0], [6.94, 1], [8.12, 1], [8.34, 0]],
+       sc: [[6.68, 0.62], [6.96, 1.0], [8.12, 1.0], [8.34, 6.6]],
+       sx: [[6.68, 1], [8.34, 1.15]], tx: [[6.68, 0], [8.34, 0]], ty: [[6.68, 0], [8.34, 0]]},
+   l2: {op: [[6.96, 0], [7.20, 1], [8.12, 1], [8.34, 0]], sc: [[6.96, 0.62], [7.22, 1.0], [8.12, 1.0], [8.34, 6.6]]}},
+  {id: 't6', lines: [['l', '别停'], ['b', '继续']], color: CREAM, split: true,
+   k: {op: [[8.48, 0], [8.74, 1], [9.98, 1], [10.10, 0]],
+       sc: [[8.48, 0.6], [8.78, 1.0], [10.10, 1.0]],
+       sx: [[8.48, 1], [10.10, 1]], tx: [[8.48, 0], [10.10, 0]], ty: [[8.48, 0], [10.10, 0]]},
+   l2: {op: [[8.88, 0], [9.10, 1], [9.98, 1], [10.10, 0]], sc: [[8.88, 0.6], [9.14, 1.0], [10.10, 1.0]]}},
+  {id: 't7', lines: [['b', '第一束光'], ['l', '夜里的']], color: CREAM,
+   k: {op: [[10.32, 0], [10.62, 1], [11.18, 1], [11.34, 0]],
+       sc: [[10.32, 0.6], [10.66, 1.0], [11.00, 1.0], [11.34, 1.72]],
+       sx: [[10.32, 1], [11.00, 1.0], [11.34, 2.9]],
+       tx: [[10.32, 0], [11.34, 60]], ty: [[10.32, 0], [11.34, 0]]}},
+  {id: 't8', lines: [['l', '每一帧'], ['b', '都在动']], color: CREAM, split: true,
+   k: {op: [[11.76, 0], [12.00, 1], [13.16, 1], [13.34, 0]],
+       sc: [[11.76, 0.58], [12.02, 1.0], [13.34, 1.0]],
+       sx: [[11.76, 1], [13.34, 1]], tx: [[11.76, 0], [13.34, 0]], ty: [[11.76, 0], [13.34, 0]]},
+   l2: {op: [[12.02, 0], [12.28, 1], [13.16, 1], [13.34, 0]], sc: [[12.02, 0.58], [12.30, 1.0], [13.34, 1.0]]}},
+  {id: 't9', lines: [['l', '放慢一点'], ['b', '看清楚']], color: CREAM, colorAt: [14.05, INK], split: true,
+   k: {op: [[13.38, 0], [13.62, 1], [15.2, 1]],
+       sc: [[13.38, 0.9], [13.68, 1.0], [15.2, 1.0]],
+       sx: [[13.38, 1], [15.2, 1]], tx: [[13.38, 0], [15.2, 0]], ty: [[13.38, 0], [15.2, 0]]},
+   l2: {op: [[13.66, 0], [13.90, 1], [15.2, 1]], sc: [[13.66, 0.86], [13.94, 1.0], [15.2, 1.0]]}},
+];
+
+/* ---------- 漂浮小色块 ---------- */
+const CLUSTERS = [
+  {t0: 0.18, t1: 1.10, n: 5, set: ['sq', 'dash'], color: INK},
+  {t0: 1.50, t1: 2.40, n: 4, set: ['dash', 'sq'], color: CREAM},
+  {t0: 1.90, t1: 2.44, n: 3, set: ['dash'], color: APRICOT},
+  {t0: 3.28, t1: 4.16, n: 4, set: ['dash', 'sq'], color: CREAM},
+  {t0: 5.02, t1: 5.70, n: 9, set: ['sq', 'dia'], color: INK},
+  {t0: 6.34, t1: 8.30, n: 9, set: ['dash', 'sq'], color: CREAM},
+  {t0: 8.30, t1: 9.24, n: 6, set: ['sq', 'dash'], color: APRICOT},
+  {t0: 9.26, t1: 10.06, n: 5, set: ['sq', 'dash'], color: INK},
+  {t0: 10.12, t1: 10.72, n: 7, set: ['tri'], color: APRICOT},
+  {t0: 10.74, t1: 11.32, n: 3, set: ['dash', 'tri'], color: APRICOT},
+  {t0: 11.36, t1: 11.70, n: 2, set: ['dash'], color: APRICOT},
+  {t0: 11.74, t1: 13.32, n: 7, set: ['tri'], color: APRICOT},
+  {t0: 13.36, t1: 14.26, n: 5, set: ['tri', 'sq'], color: APRICOT},
+  {t0: 14.30, t1: 15.13, n: 3, set: ['sq', 'dia'], color: INK},
+];
+const SHAPES = [];
+function buildConfetti() {
+  const host = document.getElementById('confetti');
+  let seed = 1;
+  for (const cl of CLUSTERS) {
+    for (let i = 0; i < cl.n; i++) {
+      seed += 1;
+      const kind = cl.set[Math.floor(rand(seed * 2.1) * cl.set.length)];
+      const el = document.createElement('div');
+      el.className = 'sp';
+      const size = 46 + rand(seed * 3.3) * 52;
+      let w = size, h = size, clip = '';
+      if (kind === 'dash') { w = 130 + rand(seed * 4.1) * 80; h = 15; }
+      if (kind === 'tri') { w = size * 1.15; h = size; clip = 'polygon(0% 0%,100% 50%,0% 100%)'; }
+      el.style.width = w + 'px'; el.style.height = h + 'px';
+      el.style.background = cl.color;
+      el.style.transformOrigin = '50% 50%';
+      if (clip) el.style.clipPath = clip;
+      if (kind === 'dia') el.style.borderRadius = '0px';
+      host.appendChild(el);
+      const side = Math.floor(rand(seed * 5.7) * 4);
+      const startX = side === 1 ? W + 90 : side === 3 ? -90 : rand(seed * 6.3) * W;
+      const startY = side === 0 ? -90 : side === 2 ? H + 90 : rand(seed * 7.1) * H;
+      const endX = clamp(startX + (rand(seed * 8.9) - 0.5) * 1250, -140, W + 140);
+      const endY = clamp(startY + (rand(seed * 9.7) - 0.5) * 760 + 190, -140, H + 140);
+      SHAPES.push({
+        el, kind, t0: cl.t0 + rand(seed * 11.3) * 0.22, t1: cl.t1 - rand(seed * 12.7) * 0.12,
+        x0: startX, y0: startY, x1: endX, y1: endY,
+        rot0: (rand(seed * 13.1) - 0.5) * 70, rot1: (rand(seed * 14.3) - 0.5) * 150,
+        dia: kind === 'dia' ? 45 : 0,
+      });
+    }
+  }
+}
+
+function num(list, t) { return keys(list)(t); }
+
+function layoutTitle(def, t) {
+  const host = document.getElementById(def.id);
+  const tx = num(def.k.tx, t), ty = num(def.k.ty, t);
+  const blockOp = def.split ? 1 : num(def.k.op, t);
+  if (blockOp <= 0.002) { host.style.visibility = 'hidden'; return; }
+  host.style.visibility = 'visible';
+  host.style.opacity = String(blockOp);
+  if (def.split) {
+    host.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
+  } else {
+    const sc = num(def.k.sc, t), sx = num(def.k.sx, t);
+    host.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${(sc * sx).toFixed(4)}, ${sc.toFixed(4)})`;
+  }
+  let color = def.color;
+  if (def.colorAt && t >= def.colorAt[0]) color = def.colorAt[1];
+  const kids = host.children;
+  const lineKeys = def.split
+    ? [{op: def.k.op, sc: def.k.sc}, {op: def.l2.op, sc: def.l2.sc}]
+    : [{op: null, sc: null}, {op: null, sc: null}];
+  for (let i = 0; i < kids.length; i++) {
+    const kid = kids[i];
+    kid.style.color = color;
+    kid.style.transformOrigin = '0% 50%';
+    const lk = lineKeys[i];
+    if (!lk || lk.op === null) { kid.style.opacity = '1'; kid.style.transform = 'none'; continue; }
+    const o = num(lk.op, t), s = num(lk.sc, t);
+    kid.style.opacity = String(o);
+    kid.style.transform = `scale(${s.toFixed(4)})`;
+  }
+}
+
+function initDOM() {
+  for (const def of TITLES) {
+    const host = document.getElementById(def.id);
+    for (const line of def.lines) {
+      const wrap = document.createElement('div');
+      if (line[2] === 'dia') {
+        wrap.className = 'row';
+        const sp = document.createElement('span');
+        sp.className = 'line ' + line[0];
+        sp.textContent = line[1];
+        const dia = document.createElement('div');
+        dia.className = 'dia';
+        dia.style.background = APRICOT;
+        wrap.appendChild(sp);
+        wrap.appendChild(dia);
+      } else {
+        const sp = document.createElement('span');
+        sp.className = 'line ' + line[0];
+        sp.textContent = line[1];
+        wrap.appendChild(sp);
+      }
+      host.appendChild(wrap);
+    }
+  }
+}
+
+window.renderAt = async t => {
+  document.getElementById('base').style.background = INK;
+  for (const p of PLATES) {
+    const el = document.getElementById(p.id);
+    const prog = seg(t, p.t0, p.t1);
+    setClip(el, plateClip(p.kind, prog));
+  }
+  for (const panel of PANELS) {
+    const canvas = document.getElementById(panel.canvas);
+    const prog = seg(t, panel.t0, panel.t1);
+    if (prog <= 0 || t > (panel.tHide || panel.t1) + 0.02) { canvas.style.visibility = 'hidden'; continue; }
+    canvas.style.visibility = 'visible';
+    setClip(canvas, plateClip(panel.kind, prog));
+    drawPanel(panel, t);
+  }
+  for (const def of TITLES) layoutTitle(def, t);
+  for (const s of SHAPES) {
+    if (t < s.t0 || t > s.t1) { s.el.style.opacity = '0'; continue; }
+    const p = (t - s.t0) / (s.t1 - s.t0);
+    const x = lerp(s.x0, s.x1, p), y = lerp(s.y0, s.y1, p);
+    const rot = lerp(s.rot0, s.rot1, p) + s.dia;
+    const fade = Math.min(1, p / 0.12, (1 - p) / 0.18);
+    s.el.style.opacity = String(clamp(fade) * 0.98);
+    s.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+  }
+};
+
+(async () => {
+  await document.fonts.load('250px PHB', '第一束光夜里的每一帧都在动放慢一点看清楚换个角度重新排列颜色在走跟着光变别停继续');
+  await document.fonts.load('134px PHR', '第一束光夜里的每一帧都在动放慢一点看清楚换个角度重新排列颜色在走跟着光变别停继续');
+  await document.fonts.ready;
+  initDOM();
+  buildConfetti();
+  await initGL();
+  await renderAt(0);
+  window.__ready = true;
+})().catch(error => { window.__error = String(error); });
+</script>
+</html>

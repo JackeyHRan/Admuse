@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C03 整屏色块擦除</title>
+<style>
+  @font-face{font-family:PHBold;src:url('../../assets/fonts/AlibabaPuHuiTi-3-85-Bold.ttf') format('truetype')}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#297777}
+  #stage{position:absolute;inset:0;background:#297777;overflow:hidden}
+  #prev{position:absolute;inset:0;overflow:hidden;background:#20242a}
+  #prev img{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+  #light{position:absolute;top:0;height:1080px;background:#33aca9}
+  #dark{position:absolute;top:0;height:1080px;background:#297777}
+  #mark{position:absolute;right:77px;bottom:32px;text-align:right;font-family:PHBold;color:rgba(255,255,255,.30);line-height:1;z-index:5}
+  #mark .sm{font-size:24px;letter-spacing:.22em}
+  #mark .bg{font-size:66px;font-style:italic;margin-top:6px}
+</style>
+<div id="stage">
+  <div id="prev"><img id="pImg" src="prev_edge.jpg" alt=""></div>
+  <div id="light"></div>
+  <div id="dark"></div>
+  <div id="mark"><div class="sm">初白</div><div class="bg">服饰</div></div>
+</div>
+<script src="../../assets/anim.js"></script>
+<script>
+const {seg, ease} = VKAnim;
+const FRAMES = 12, FPS = 24, W = 1920;
+window.DEMO = {width:1920, height:1080, fps:FPS, duration: FRAMES / FPS};
+window.__ready = false;
+const prev = document.querySelector('#prev');
+const light = document.querySelector('#light');
+const dark = document.querySelector('#dark');
+const DUR = FRAMES / FPS;
+
+window.renderAt = async t => {
+  // 浅青块左边界从 10% 收到 0（上一镜残留被盖掉）
+  const L = 0.10 * (1 - ease.out(seg(t, 0, 0.18)));
+  // 深青块从右缘进来，左边界 100% → 0
+  const D = 1 - ease.inOut(seg(t, 0, 0.30));
+  const a = Math.min(L, D), b = Math.max(L, D);
+  light.style.left = (a * W) + 'px';
+  light.style.width = Math.max(0, (b - a) * W) + 'px';
+  dark.style.left = (b * W) + 'px';
+  dark.style.width = Math.max(0, (1 - b) * W) + 'px';
+  prev.style.width = (a * W) + 'px';
+  prev.style.display = a > 0.004 ? 'block' : 'none';
+};
+(async () => {
+  await document.fonts.ready;
+  const img = document.querySelector('#pImg');
+  await new Promise(r => { if (img.complete) return r(); img.onload = img.onerror = r; });
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>

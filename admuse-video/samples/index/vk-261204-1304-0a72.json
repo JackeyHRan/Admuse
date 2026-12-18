@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1304-0a72",
+ "job": "",
+ "note": "TV新闻播报小短片",
+ "created": "2026-12-07",
+ "name_en": "News broadcast parody",
+ "tags_en": ["Entertainment and media", "Model-only generation", "Model-only prompt", "Landscape", "News parody"],
+ "tags": [
+  "文娱传媒",
+  "裸生成",
+  "裸生成提示词",
+  "横屏",
+  "新闻播报"
+ ],
+ "code": "samples/canvas/vk-261204-1304-0a72/vk-261204-1304-0a72.py"
+}

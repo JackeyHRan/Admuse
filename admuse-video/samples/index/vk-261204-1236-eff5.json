@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1236-eff5",
+ "job": "",
+ "note": "商品pow视角",
+ "created": "2026-12-07",
+ "name_en": "Product point of view",
+ "tags_en": ["Food and beverage", "Model-only generation", "Model-only prompt", "Portrait", "Product POV"],
+ "tags": [
+  "食品饮料",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "商品视角"
+ ],
+ "code": "samples/canvas/vk-261204-1236-eff5/vk-261204-1236-eff5.py"
+}

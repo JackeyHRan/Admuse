@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1449-583f",
+ "job": "",
+ "note": "照片动画幻灯片",
+ "created": "2026-12-07",
+ "name_en": "Animated photo slideshow",
+ "tags_en": ["General", "Product slideshow", "Landscape", "Photo slideshow"],
+ "tags": [
+  "通用",
+  "商品幻灯片",
+  "横屏",
+  "照片幻灯"
+ ],
+ "code": "samples/canvas/vk-261204-1449-583f/vk-261204-1449-583f.py"
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>P3 · aura ss26</title>
+<style>
+@font-face{font-family:TKAnton;src:url(fonts/Anton-Regular.ttf) format('truetype');font-weight:400}
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#f8f1f9}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#clip{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<video id="clip" src="bg.mp4" muted playsinline preload="auto"></video>
+<script src="anim.js"></script>
+<script src="media.js"></script>
+<script src="render.js"></script>
+<script>
+window.DEMO={width:1920,height:1080,fps:24,duration:4.708333333333333};
+window.__ready=false;
+window.renderAt=async t=>{await VKStage.render(Math.max(0,Math.min(t,DEMO.duration-1/DEMO.fps)));};
+(async()=>{
+  await document.fonts.ready;
+  await VKStage.init();
+  await renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e);});
+</script>
+</html>

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>C01 手持ちスマホでキッチンクロスのセール案内</title>
+<style>
+@font-face{font-family:TKDela;src:url('../../assets/fonts/DelaGothicOne-Regular.ttf') format('truetype');font-display:block}
+@font-face{font-family:VKSans;src:url('../../assets/fonts/NotoSansSC.ttf') format('truetype');font-display:block}
+@font-face{font-family:VKHeavy;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype');font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0d0f0e}
+/* 720×1280 作者空间，整层放大到 1080×1920（字体矢量、图片按大尺寸生成，放大后依然清晰） */
+#frame{position:absolute;left:0;top:0;width:720px;height:1280px;transform:scale(1.5);transform-origin:0 0}
+#stage{position:absolute;inset:0;overflow:hidden;background:#cfd2cf}
+
+/* ---------- 手持手机底板（本单生成，非参考片素材） ---------- */
+#hand{position:absolute;left:0;top:0;width:720px;height:1280px;transform-origin:50% 50%}
+#plate{position:absolute;left:0;top:0;width:1536px;height:1536px;transform-origin:0 0;
+  transform:translate(-367.31px,-385.44px) rotate(10.8deg) scale(1.179)}
+/* 机身边框：贴在底板屏幕四角，盖住页面边缘与机身之间的缝 */
+#bezel{position:absolute;left:0;top:0;width:511px;height:1179px;transform-origin:0 0;
+  transform:matrix3d(0.996777,0.009219,0,0.000014,-0.011023,0.974439,0,-0.000023,0,0,1,0,113.1479,53.9696,0,1);
+  border:20px solid #0a0a0a;border-radius:26px;background:transparent}
+#screen{position:absolute;left:0;top:0;width:511px;height:1179px;overflow:hidden;background:#fff;
+  transform-origin:0 0;
+  transform:matrix3d(0.972974,0.009210,0,0.000014,-0.010956,0.950701,0,-0.000023,0,0,1,0,119.1683,68.1544,0,1);
+  border-radius:19px;
+  box-shadow:inset 0 0 16px rgba(0,0,0,.18), inset 0 0 0 1px rgba(0,0,0,.10)}
+#cam{position:absolute;left:248px;top:16px;width:15px;height:15px;border-radius:50%;
+  background:#0a0a0a;box-shadow:0 0 0 2px rgba(70,70,70,.5) inset;z-index:9}
+
+/* ---------- App 界面（511×1179） ---------- */
+#app{position:absolute;inset:0;background:#fff;color:#1b1b1b;font-family:VKSans,sans-serif;overflow:hidden}
+.statusbar{position:absolute;left:0;top:0;width:100%;height:36px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 20px;font-size:19px;font-weight:700;color:#111}
+.statusbar .sb-r{font-size:13px;letter-spacing:2px;color:#333}
+.header{position:absolute;left:0;top:36px;width:100%;height:58px;display:flex;align-items:center;
+  gap:14px;padding:0 17px;border-bottom:1px solid #ececec;background:#fff}
+.header .x{font-size:23px;color:#333;font-weight:400}
+.header .logo{font-size:23px;font-weight:800;letter-spacing:1.2px;color:#25302c}
+.header .hicons{margin-left:auto;display:flex;gap:16px;font-size:21px;color:#2b2b2b}
+
+#scroller{position:absolute;left:0;top:94px;width:100%;bottom:92px;overflow:hidden}
+#hero{position:relative;width:100%;height:393px;overflow:hidden;background:#efeae2}
+#heroimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.herotext{position:absolute;left:20px;top:24px;color:#2f3230;font-family:TKDela}
+.herotext p{line-height:1.18}
+.herotext .t1{font-size:19px;color:#4d5350}
+.herotext .t2{font-size:21px;color:#3d4340;margin-top:2px}
+.herotext .t3{font-size:27px;margin-top:6px;color:#1f2320;letter-spacing:.5px}
+.herotext .t4{font-size:37px;color:#1f2320}
+.badge{position:absolute;right:20px;top:22px;width:95px;height:95px;border-radius:50%;
+  background:rgba(255,255,255,.87);border:2px solid rgba(58,96,80,.5);color:#2f4a3f;
+  font-family:TKDela;font-size:18px;line-height:1.2;display:flex;align-items:center;
+  justify-content:center;text-align:center;transform:rotate(-8deg)}
+.hicons2{position:absolute;right:15px;top:137px;display:flex;flex-direction:column;gap:20px;align-items:center}
+.hicons2 div{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.9);
+  border:1px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:#4a5a53;text-align:center;line-height:1.05;font-weight:600}
+.sizechip{position:absolute;left:20px;top:274px;background:rgba(255,255,255,.92);color:#2b2b2b;
+  font-size:17px;font-weight:700;padding:5px 13px;border-radius:6px}
+.searchbar{position:absolute;left:0;bottom:60px;width:100%;height:51px;background:rgba(255,255,255,.93);
+  display:flex;align-items:center;padding:0 18px;gap:9px;font-size:17px;color:#555;border-top:1px solid #eee}
+.thumbs{position:absolute;left:0;bottom:0;width:100%;height:60px;background:#fff;display:flex;
+  align-items:center;gap:7px;padding:0 13px;border-top:1px solid #eee}
+.thumbs img{width:44px;height:44px;object-fit:cover;border-radius:4px}
+.thumbs .more{margin-left:auto;font-size:15px;color:#777}
+
+#price{position:relative;width:100%;background:#fff;padding:13px 18px 22px}
+.offer{display:inline-block;background:#fde8ef;color:#c2185b;font-size:17px;font-weight:800;
+  padding:5px 13px;border-radius:6px}
+.prow{display:flex;align-items:flex-end;gap:6px;margin-top:9px}
+.prow .big{font-family:VKHeavy;font-size:57px;line-height:.95;color:#111;letter-spacing:-1px}
+.prow .yen{font-size:27px;font-weight:800;color:#111;margin-bottom:6px}
+.prow .tax{font-size:14px;color:#888;margin-bottom:8px;margin-left:4px}
+.cprow{display:flex;align-items:flex-end;gap:6px;margin-top:5px;background:#fff5f8;
+  border:1px solid #f6d3e0;border-radius:8px;padding:7px 11px}
+.cprow .cpl{font-size:16px;color:#c2185b;font-weight:700;margin-bottom:7px}
+.cprow .cpn{font-family:VKHeavy;font-size:47px;line-height:.9;color:#e0201b;letter-spacing:-1px}
+.cprow .cpy{font-size:22px;font-weight:800;color:#e0201b;margin-bottom:3px}
+.period{font-size:14px;color:#8a8a8a;margin-top:7px}
+.title2{font-size:17px;line-height:1.35;color:#222;margin-top:13px;font-weight:600}
+.title2 .tag{display:inline-block;background:#f2f2f2;color:#555;font-size:13px;font-weight:700;
+  padding:2px 6px;border-radius:4px;margin-right:5px;vertical-align:2px}
+.meta{display:flex;gap:20px;font-size:15px;color:#666;margin-top:11px}
+.ship{margin-top:13px;padding-top:11px;border-top:1px solid #eee;font-size:15px;color:#0a7d5a;font-weight:700}
+.reco{margin-top:16px;font-size:17px;font-weight:800;color:#222}
+.reco .grid{margin-top:11px;display:flex;gap:9px}
+.reco .grid img{width:33%;height:137px;object-fit:cover;border-radius:6px}
+
+.buybar{position:absolute;left:0;bottom:0;width:100%;height:92px;background:#fff;
+  border-top:1px solid #e6e6e6;display:flex;align-items:center;gap:11px;padding:0 15px}
+.buybar .cart{flex:0 0 40%;height:58px;border-radius:8px;border:2px solid #d9d9d9;color:#333;
+  font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.buybar .now{flex:1;height:58px;border-radius:8px;background:#e0201b;color:#fff;font-size:20px;
+  font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.buybar .now small{font-size:13px;font-weight:700;opacity:.9}
+
+/* ---------- 促销字卡（压在手机上，不随手机抖动） ---------- */
+#promo{position:absolute;left:18px;top:126px;font-family:TKDela;line-height:1}
+#promo .p1{font-size:66px;color:#fff;-webkit-text-stroke:7px #16110f;paint-order:stroke fill;
+  text-shadow:0 4px 10px rgba(0,0,0,.45)}
+#promo .p2{margin-top:4px;font-family:VKHeavy;font-size:148px;color:#ff2f24;-webkit-text-stroke:9px #fff;
+  paint-order:stroke fill;text-shadow:0 8px 16px rgba(0,0,0,.45)}
+#promo .p3{margin-top:4px;font-size:78px;color:#fff;-webkit-text-stroke:7px #16110f;
+  paint-order:stroke fill;text-shadow:0 4px 10px rgba(0,0,0,.45)}
+
+/* ---------- 逐词字幕块 ---------- */
+#caps{position:absolute;left:22px;bottom:300px;width:656px;display:flex;flex-direction:column;
+  align-items:flex-start;justify-content:flex-end;font-family:TKDela}
+#caps .row{white-space:nowrap;height:72px;line-height:72px;font-size:55px;color:#fff;
+  -webkit-text-stroke:5px #0a0a0a;paint-order:stroke fill;
+  text-shadow:0 3px 8px rgba(0,0,0,.55)}
+#caps .row span{opacity:0}
+#caps .row span.on{opacity:1}
+</style>
+
+<div id="frame">
+  <div id="stage">
+    <div id="hand">
+      <img id="plate" src="../../assets/plate/plate.png" alt="">
+      <div id="bezel"></div>
+      <div id="screen">
+        <div id="cam"></div>
+        <div id="app">
+          <div class="statusbar"><span id="clock">10:24</span><span class="sb-r">▮▮▮ ᯤ ▮</span></div>
+          <div class="header"><span class="x">✕</span><span class="logo">MOKUBA</span>
+            <span class="hicons"><span>⌕</span><span>♡</span><span>⛉</span></span></div>
+          <div id="scroller">
+            <div id="hero">
+              <img id="heroimg" src="../../assets/product/hero.png" alt="">
+              <div class="herotext">
+                <p class="t1">毎日つかいたくなる</p>
+                <p class="t2">やさしい肌触りの</p>
+                <p class="t3">マイクロファイバー</p>
+                <p class="t4">キッチンクロス</p>
+              </div>
+              <div class="badge">高品質<br>5枚組</div>
+              <div class="hicons2"><div>吸水<br>速乾</div><div>肌に<br>やさしい</div><div>洗濯<br>OK</div></div>
+              <div class="sizechip">30×30cm</div>
+              <div class="searchbar">⌕ 類似商品を検索</div>
+              <div class="thumbs">
+                <img src="../../assets/product/hero.png" alt=""><img src="../../assets/product/life.png" alt="">
+                <img src="../../assets/product/accent.png" alt=""><img src="../../assets/product/hero.png" alt="">
+                <span class="more">もっと見る ›</span>
+              </div>
+            </div>
+            <div id="price">
+              <div class="offer">ウェルカムオファー ›</div>
+              <div class="prow"><span class="big">2,980</span><span class="yen">円</span><span class="tax">税込価格</span></div>
+              <div class="cprow"><span class="cpl">クーポン利用で</span><span class="cpn">500</span><span class="cpy">円</span></div>
+              <div class="period">期間限定セール価格。在庫がなくなり次第終了します。</div>
+              <div class="title2"><span class="tag">限定</span><span class="tag">5枚組</span>マイクロファイバーキッチンクロス 吸水速乾 30×30cm</div>
+              <div class="meta"><span>カラー / サイズ</span><span>販売者 MOKUBA</span></div>
+              <div class="ship">送料無料　この商品は返品無料です</div>
+              <div class="reco">こちらの商品もおすすめ
+                <div class="grid"><img src="../../assets/product/life.png" alt=""><img src="../../assets/product/accent.png" alt=""><img src="../../assets/product/hero.png" alt=""></div>
+              </div>
+            </div>
+          </div>
+          <div class="buybar"><div class="cart">カートに追加</div>
+            <div class="now">今すぐ購入<small>送料無料</small></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="promo"><div class="p1">キッチンクロス</div><div class="p2">500円</div><div class="p3">送料無料</div></div>
+    <div id="caps"></div>
+  </div>
+</div>
+
+<script src="anim.js"></script>
+<script>
+window.DEMO = {width: 1080, height: 1920, fps: 24, duration: 21.8333};
+window.__ready = false;
+const {ease} = VKAnim;
+
+/* ---------------- 旁白逐词字幕（时间取本片配音的逐字对齐结果） ---------------- */
+const CAPS = [
+  {txt:'セールの', t:0.208}, {txt:'商品、', t:0.688}, {txt:'見つけ', t:1.328}, {txt:'ました。', t:1.568},
+  {txt:'まず', t:2.042}, {txt:'左下の', t:2.362}, {txt:'黄色い', t:3.082}, {txt:'ボタンを', t:3.562},
+  {txt:'タップ', t:3.963}, {txt:'して、', t:4.362}, {txt:'クーポンを', t:4.842}, {txt:'確認して', t:5.403},
+  {txt:'ください。', t:6.042}, {txt:'まさかの', t:6.583}, {txt:'2,980円が', t:7.143}, {txt:'500円で', t:8.423},
+  {txt:'買えちゃう', t:9.143}, {txt:'お得', t:9.783}, {txt:'セールです。', t:10.423}, {txt:'さらに', t:12.417},
+  {txt:'送料無料。', t:12.817}, {txt:'吸水速乾で', t:13.833}, {txt:'使いやすくて', t:14.953}, {txt:'肌触りも', t:15.993},
+  {txt:'いい', t:16.713}, {txt:'キッチンクロスが', t:16.953}, {txt:'まさかの', t:18.153}, {txt:'価格。', t:18.713},
+  {txt:'在庫限り', t:19.25}, {txt:'お急ぎください。', t:20.13}
+];
+/* 换行分组：句号/句读处断句，其余按宽度自动折行 */
+const CAP_BREAK = [3, 12, 18, 20, 27, 29];   // 这些下标之后允许换行（句末）
+
+const CAPW = 656, CAPFS = 55, ROWMAX = 2;
+const capsEl = document.querySelector('#caps');
+let ROWS = [];
+
+function buildRows() {
+  const meas = document.createElement('canvas').getContext('2d');
+  meas.font = CAPFS + 'px TKDela';
+  let row = [], w = 0;
+  CAPS.forEach((c, i) => {
+    const tw = meas.measureText(c.txt).width;
+    if (row.length && w + tw > CAPW) { ROWS.push({tokens: row}); row = []; w = 0; }
+    row.push({txt: c.txt, t: c.t}); w += tw;
+    if (CAP_BREAK.includes(i) && i < CAPS.length - 1) { ROWS.push({tokens: row}); row = []; w = 0; }
+  });
+  if (row.length) ROWS.push({tokens: row});
+
+  capsEl.innerHTML = '';
+  for (const r of ROWS) {
+    const d = document.createElement('div');
+    d.className = 'row';
+    for (const tk of r.tokens) {
+      const s = document.createElement('span');
+      s.textContent = tk.txt;
+      d.appendChild(s);
+      tk.el = s;
+    }
+    capsEl.appendChild(d);
+    r.el = d;
+  }
+}
+
+function drawCaps(t) {
+  const live = [];
+  for (const r of ROWS) {
+    let any = false;
+    for (const tk of r.tokens) {
+      const on = tk.t <= t + 1e-4;
+      tk.el.className = on ? 'on' : '';
+      if (on) any = true;
+    }
+    r.el.style.display = any ? '' : 'none';
+    if (any) live.push(r);
+  }
+  const shown = live.slice(-ROWMAX);
+  for (const r of live) if (!shown.includes(r)) r.el.style.display = 'none';
+}
+
+/* ---------------- 屏幕内滚动 / 放大 / 换图（沿用参考片节奏，按本片旁白对齐） ---------------- */
+const heroEl = document.querySelector('#hero');
+const heroImg = document.querySelector('#heroimg');
+const scroller = document.querySelector('#scroller');
+const clock = document.querySelector('#clock');
+const promo = document.querySelector('#promo');
+
+const HERO_KEYS = [[0, 393], [10.42, 430], [12.21, 512], [15.23, 640], [21.83, 660]];
+const SCROLL_KEYS = [[0, 0], [4.0, -12], [10.42, -26], [12.21, -34], [15.3, -46], [21.83, -52]];
+const SWAP1 = 10.42, SWAP_BIG = 12.21, SWAP3 = 15.23, SWAP4 = 15.46;
+function heroAt(t) {
+  if (t < SWAP1) return 'hero';
+  if (t < SWAP_BIG) return 'life';
+  if (t < SWAP3) return 'hero';
+  if (t < SWAP4) return 'life';
+  return 'accent';
+}
+const SRC = {
+  hero: '../../assets/product/hero.png',
+  life: '../../assets/product/life.png',
+  accent: '../../assets/product/accent.png'
+};
+
+function kf(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i][0]) {
+      const [t0, v0] = keys[i - 1], [t1, v1] = keys[i];
+      return v0 + (v1 - v0) * ease.smooth((t - t0) / (t1 - t0));
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+
+/* ---------------- 手持抖动 ---------------- */
+function wobble(t) {
+  const dx = 5 * Math.sin(0.71 * t) + 2.4 * Math.sin(1.93 * t + 1.1);
+  const dy = 4.6 * Math.sin(0.53 * t + 2.0) + 2.0 * Math.sin(2.31 * t + 0.4);
+  const rot = 0.34 * Math.sin(0.61 * t + 0.5) + 0.13 * Math.sin(1.7 * t + 2.2);
+  return {dx, dy, rot};
+}
+
+const hand = document.querySelector('#hand');
+
+window.renderAt = async t => {
+  const w = wobble(t);
+  hand.style.transform = `translate(${w.dx.toFixed(2)}px,${w.dy.toFixed(2)}px) rotate(${w.rot.toFixed(3)}deg)`;
+
+  heroEl.style.height = kf(HERO_KEYS, t).toFixed(1) + 'px';
+  scroller.style.transform = `translateY(${kf(SCROLL_KEYS, t).toFixed(1)}px)`;
+  const want = SRC[heroAt(t)];
+  if (heroImg.getAttribute('src') !== want) heroImg.setAttribute('src', want);
+  clock.textContent = t < 14.86 ? '10:24' : '10:25';
+  /* 页面下滚后顶栏收起（与参考片一致：滚过大半屏后不再看到品牌顶栏） */
+  const hdr = document.querySelector('.header');
+  const hop = 1 - Math.min(1, Math.max(0, (t - 11.3) / 0.7));
+  hdr.style.opacity = hop.toFixed(3);
+  hdr.style.visibility = hop > 0.01 ? '' : 'hidden';
+
+  /* 促销字卡：0s 起常驻，4.0s 整块消失 */
+  promo.style.display = t < 4.0 ? '' : 'none';
+
+  drawCaps(t);
+};
+
+(async () => {
+  await document.fonts.load('55px TKDela', 'セールの商品見つけました');
+  await document.fonts.load('20px VKSans', 'マイクロファイバーキッチンクロス');
+  await document.fonts.ready;
+  const imgs = ['../../assets/plate/plate.png', '../../assets/product/hero.png',
+                '../../assets/product/life.png', '../../assets/product/accent.png'];
+  await Promise.all(imgs.map(src => new Promise(res => {
+    const im = new Image();
+    im.onload = res; im.onerror = res; im.src = src;
+  })));
+  buildRows();
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e && e.stack || e)});
+</script>
+</html>

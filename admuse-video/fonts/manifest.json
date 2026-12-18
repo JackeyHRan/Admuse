@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "base_url": "https://videomaker-30171.sz.gfp.tencent-cloud.com/muse-open/fonts/v1/",
+  "files": {
+    "NotoSansSC.ttf": {
+      "sha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+      "bytes": 16437364,
+      "weight": 400,
+      "copyright": [
+        "© 2014-2021 Adobe (http://www.adobe.com/)."
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-NotoSansSC.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/OFL.txt"
+    },
+    "NotoSansSC-Bold.otf": {
+      "sha256": "b5f0d1a190a7f9b43c310a8850630af12553df32c4c050543f9059732d9b4c0a",
+      "bytes": 17002248,
+      "weight": 700,
+      "copyright": [
+        "© 2014-2021 Adobe (http://www.adobe.com/)."
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-NotoSansSC-Bold.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/OFL.txt"
+    },
+    "SourceHanSansSC-Heavy.otf": {
+      "sha256": "4a8b2ee4f041fa56c7a5561f36e13ed6780eec66161c30274fc90b0c5ba7cea2",
+      "bytes": 17798184,
+      "weight": 900,
+      "copyright": [
+        "© 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'."
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-SourceHanSansSC-Heavy.txt",
+      "license_source": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/release/LICENSE.txt"
+    },
+    "SourceHanSerifSC-Bold.otf": {
+      "sha256": "706b8c0de2deff6cbc0c87e2cdedfd33a78b7ffd76cebb4549012f197ba611fe",
+      "bytes": 25521732,
+      "weight": 700,
+      "copyright": [
+        "© 2017-2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'."
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-SourceHanSerifSC-Bold.txt",
+      "license_source": "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/release/LICENSE.txt"
+    },
+    "MaShanZheng-Regular.ttf": {
+      "sha256": "b844c59bf20bf530e41c20d6ff12b383b23a2e553b9b68cc89f070869213155d",
+      "bytes": 5858048,
+      "weight": 400,
+      "copyright": [
+        "Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng)"
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-MaShanZheng-Regular.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/OFL.txt"
+    },
+    "Inter-VF.ttf": {
+      "sha256": "4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf",
+      "bytes": 879708,
+      "weight": 400,
+      "copyright": [
+        "Copyright 2016 The Inter Project Authors"
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-Inter-VF.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt"
+    },
+    "NotoColorEmoji.ttf": {
+      "sha256": "0f03293ecdd10b8956fecc084f96aff7adbe8692b93e89629a60a7dea7e34e60",
+      "bytes": 11085148,
+      "weight": 400,
+      "copyright": [
+        "Copyright 2022 Google Inc."
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-NotoColorEmoji.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/notoemoji/OFL.txt"
+    },
+    "ZCOOLQingKeHuangYou-Regular.ttf": {
+      "sha256": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+      "bytes": 8328684,
+      "weight": 400,
+      "copyright": [
+        "Copyright 2018 The ZCOOL QingKe HuangYou Project Authors (https://www.github.com/googlefonts/zcool-qingke-huangyou)"
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-ZCOOLQingKeHuangYou-Regular.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolqingkehuangyou/OFL.txt"
+    },
+    "ZCOOLKuaiLe-Regular.ttf": {
+      "sha256": "812a6fc1fe54b6d73a419245c32dfeba8aa33104d5be90d1cf6af082007cb71d",
+      "bytes": 1514968,
+      "weight": 400,
+      "copyright": [
+        "Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile)"
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-ZCOOLKuaiLe-Regular.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolkuaile/OFL.txt"
+    },
+    "ZCOOLXiaoWei-Regular.ttf": {
+      "sha256": "a42b620140f493db42f741351dfbf343c0936d58588ee8004b8b2a218d997ff1",
+      "bytes": 6313808,
+      "weight": 400,
+      "copyright": [
+        "Copyright 2018 The ZCOOL XiaoWei Project Authors (https://www.github.com/googlefonts/xiaowei)"
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-ZCOOLXiaoWei-Regular.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolxiaowei/OFL.txt"
+    },
+    "LongCang-Regular.ttf": {
+      "sha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc",
+      "bytes": 5162508,
+      "weight": 400,
+      "copyright": [
+        "Copyright 2018 The LongCang Project Authors (https://github.com/googlefonts/longcang)"
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-LongCang-Regular.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/longcang/OFL.txt"
+    },
+    "SmileySans-Oblique.ttf": {
+      "sha256": "b447d7e781f08bc95c4c9f23ba71ed2b8ebb639aa7184485c71c4ca5afcd25c4",
+      "bytes": 2629764,
+      "weight": 400,
+      "copyright": [
+        "Copyright © 2022–2024 atelierAnchor. All rights reserved."
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-SmileySans-Oblique.txt",
+      "license_source": "https://raw.githubusercontent.com/atelier-anchor/smiley-sans/main/LICENSE"
+    },
+    "TikTokSans-VF.ttf": {
+      "sha256": "0e7f0a3e924c9a86478fc6fc2946de2e4ab8fc704ed72ee40434ade94bb9b0c6",
+      "bytes": 761964,
+      "weight": 300,
+      "copyright": [
+        "Copyright 2024 TikTok Inc. (https://github.com/tiktok/TikTokSans)"
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-TikTokSans-VF.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/tiktoksans/OFL.txt"
+    },
+    "Montserrat-VF.ttf": {
+      "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+      "bytes": 744936,
+      "weight": 100,
+      "copyright": [
+        "Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)"
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-Montserrat-VF.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/OFL.txt"
+    },
+    "Anton-Regular.ttf": {
+      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+      "bytes": 170812,
+      "weight": 400,
+      "copyright": [
+        "Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)"
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-Anton-Regular.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/anton/OFL.txt"
+    },
+    "LuckiestGuy-Regular.ttf": {
+      "sha256": "cfbdd68a039f92df51cf3721506af6242e64594c6325fe0bedbeff3fe385d980",
+      "bytes": 73320,
+      "weight": 400,
+      "copyright": [
+        "Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). All rights reserved. Available under the Apache 2.0 licence.\rhttp://www.apache.org/licenses/LICENSE-2.0.html"
+      ],
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-LuckiestGuy-Regular.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/apache/luckiestguy/LICENSE.txt"
+    },
+    "DelaGothicOne-Regular.ttf": {
+      "sha256": "4ff87a0965f1b0505e5a2c58424bc6ad3cff27e56a82f21c2fc9d6b0e3857ee2",
+      "bytes": 2508848,
+      "weight": 400,
+      "copyright": [
+        "Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)"
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-DelaGothicOne-Regular.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/delagothicone/OFL.txt"
+    },
+    "BlackHanSans-Regular.ttf": {
+      "sha256": "31960809284026681774a8e52dc19ebcad26cf69b0ad9d560f288296fbb52739",
+      "bytes": 998424,
+      "weight": 400,
+      "copyright": [
+        "Copyright 2015 The Black Han Sans Project Authors (https://github.com/zesstype/Black-Han-Sans)"
+      ],
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-BlackHanSans-Regular.txt",
+      "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/blackhansans/OFL.txt"
+    }
+  },
+  "excluded": {
+    "AlibabaPuHuiTi-3-55-RegularL3.ttf": "Commercial use permitted; third-party redistribution not explicitly granted.",
+    "AlibabaPuHuiTi-3-85-Bold.ttf": "Commercial use permitted; third-party redistribution not explicitly granted."
+  }
+}

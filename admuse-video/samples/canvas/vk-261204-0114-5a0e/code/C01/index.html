@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>C01 · 3D viewport chrome</title>
+<style>
+  @font-face{font-family:UISans;src:url('../../assets/fonts/Inter-VF.ttf') format('truetype');font-weight:100 900;}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#3a3a3d}
+  body{font-family:UISans,sans-serif;color:#c3c5c8;-webkit-font-smoothing:antialiased}
+  #vp{position:absolute;inset:0;overflow:hidden;background:#3a3a3d}
+  #clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #vpframe{position:absolute;inset:0;border:2px solid #232326;pointer-events:none}
+  .row{position:absolute;left:0;width:1080px;display:flex;align-items:center}
+  #r1{top:0;height:44px;background:#46474a;padding:0 22px;gap:34px;font-size:19px;color:#cfd1d4}
+  #r2{top:44px;height:44px;background:#3b3c3f;padding:0 18px;gap:14px}
+  #r3{top:88px;height:46px;background:#424346;padding:0 18px;gap:16px}
+  .mic{width:26px;height:22px;border-radius:4px;background:#4e5053}
+  .pill{height:28px;border-radius:14px;background:#3a3b3e;display:flex;align-items:center;
+        padding:0 16px;font-size:17px;color:#c8cacd}
+  .pill.on{background:#56585c;color:#e6e8ea}
+  .sq{width:28px;height:28px;border-radius:6px;background:#4a4c50}
+  .sq.blue{background:#3f7fe0}
+  .sq.mag{background:#b8559c}
+  .sq.ora{background:#d08a3c}
+  .sq.vio{background:#6f63c4}
+  .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  #panel{position:absolute;left:14px;top:146px;width:306px;border-radius:5px;background:rgba(26,26,29,.93);
+         border:1px solid #55565a;padding:8px;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+  #panel .tabs{display:flex;gap:8px;margin-bottom:8px}
+  #panel .tabs .pill{background:#3c3d41;height:30px;font-size:17px}
+  #panel .tabs .pill.on{background:#5c5e63;color:#eef0f2}
+  #panel .it{display:flex;align-items:center;gap:9px;height:30px;font-size:17px;color:#c6c8cb}
+  #panel .dot{width:8px;height:8px;border-radius:50%;background:#9a9ca0}
+  #panel .flag{width:18px;height:16px;border-radius:3px;background:#c0427f;margin-left:auto}
+  #tools{position:absolute;left:962px;top:150px;width:40px;display:flex;flex-direction:column;gap:9px}
+  #tools .t{width:34px;height:30px;border-radius:5px;background:#44464a;display:flex;align-items:center;
+            justify-content:center;font-size:15px;color:#9fa2a6}
+  #tools .t.hot{background:#3f7fe0;color:#ffffff}
+  #scroll{position:absolute;left:1006px;top:150px;width:13px;height:1350px;border-radius:7px;background:#2f3033}
+  #scroll i{position:absolute;left:0;top:260px;width:13px;height:300px;border-radius:7px;background:#5a5c60}
+  #edge{position:absolute;left:1022px;top:132px;width:58px;height:1744px;background:#3f4043;
+        border-left:2px solid #2a2b2e;padding:14px 6px;display:flex;flex-direction:column;gap:16px;align-items:center}
+  #edge .e{width:30px;height:24px;border-radius:4px;background:#4b4d51}
+  #edge .e.blue{background:#3f7fe0}
+  #edge .e.line{background:#585a5e}
+  #bottom{position:absolute;left:0;top:1876px;width:1080px;height:36px;background:#333437;
+          border-top:1px solid #26272a;display:flex;align-items:center;padding:0 16px;gap:16px}
+  #bottom .b{width:26px;height:22px;border-radius:5px;background:#46484c}
+  #bottom .b.blue{background:#3f7fe0}
+  #bottom .sep{width:2px;height:22px;background:#2a2b2e}
+  #status{position:absolute;left:0;top:1912px;width:1080px;height:8px;background:#26272a;
+          font-size:9px;color:#7d7f83;line-height:8px;padding-left:14px;overflow:hidden}
+  #cursor{position:absolute;left:0;top:0;width:26px;height:34px;transform-origin:2px 2px}
+</style>
+<div id="vp">
+  <video id="clip" src="bg.mp4" muted playsinline preload="auto"></video>
+  <div id="vpframe"></div>
+</div>
+
+<div class="row" id="r1">
+  <span>File</span><span>Edit</span><span>View</span><span>Add</span><span>Render</span><span>Window</span>
+  <div class="right"><div class="sq"></div><div class="sq"></div></div>
+</div>
+<div class="row" id="r2">
+  <div class="mic"></div><div class="mic"></div><div class="mic"></div>
+  <div class="pill on">Outliner</div>
+  <div class="pill">Layout</div>
+  <div class="pill">Preferences</div>
+  <div class="right">
+    <div class="sq blue"></div><div class="sq"></div><div class="sq mag"></div>
+    <div class="sq ora"></div><div class="sq vio"></div><div class="sq"></div>
+  </div>
+</div>
+<div class="row" id="r3">
+  <div class="mic"></div><div class="mic"></div><div class="mic"></div><div class="mic"></div>
+  <span style="font-size:17px;color:#c0c2c5;margin-left:10px">Asset view</span>
+  <div class="right"><div class="sq"></div><div class="sq line"></div><div class="sq"></div><div class="sq blue"></div></div>
+</div>
+
+<div id="panel">
+  <div class="tabs"><div class="pill on">Playlist</div><div class="pill">Library</div></div>
+  <div class="it"><div class="dot"></div><span>Rig_01 &nbsp;Scan_A</span><div class="flag"></div></div>
+  <div class="it"><div class="dot"></div><span>Null_03</span></div>
+  <div class="it"><div class="dot"></div><span>Surface_12</span></div>
+</div>
+
+<div id="tools">
+  <div class="t">◧</div><div class="t hot">▲</div><div class="t">◈</div><div class="t">●</div>
+  <div class="t">◇</div><div class="t">▣</div><div class="t">◐</div><div class="t">✳</div>
+  <div class="t">◻</div><div class="t">◎</div><div class="t">▤</div>
+</div>
+<div id="scroll"><i></i></div>
+<div id="edge">
+  <div class="e blue"></div><div class="e"></div><div class="e line"></div><div class="e"></div>
+  <div class="e line"></div><div class="e"></div><div class="e"></div><div class="e blue"></div>
+  <div class="e"></div><div class="e line"></div><div class="e"></div><div class="e"></div>
+</div>
+
+<div id="bottom">
+  <div class="b"></div><div class="b"></div><div class="b"></div><div class="sep"></div>
+  <div class="b"></div><div class="b"></div><div class="b"></div><div class="sep"></div>
+  <div class="b"></div><div class="b"></div>
+  <div class="right"><div class="b blue"></div><div class="b"></div><div class="b"></div>
+    <div class="b"></div><div class="b"></div><div class="b"></div></div>
+</div>
+<div id="status">Frame 042 / 24 fps&nbsp;&nbsp;·&nbsp;&nbsp;Asset view&nbsp;&nbsp;·&nbsp;&nbsp;1920 x 1080</div>
+
+<svg id="cursor" viewBox="0 0 26 34">
+  <path d="M2 2 L2 26 L8 20 L12 30 L17 28 L13 18 L21 17 Z" fill="#f2f3f5" stroke="#1d1e20" stroke-width="2"/>
+</svg>
+
+<script src="media.js"></script>
+<script>
+window.DEMO = {width:1080, height:1920, fps:24, duration:170/24};
+window.__ready = false;
+const clip = document.querySelector('#clip');
+const cursor = document.querySelector('#cursor');
+const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const inOut = x => (x < 0.5 ? 2 * x * x : 1 - 2 * (1 - x) * (1 - x));
+window.renderAt = async t => {
+  // 光标：0.5s 起从人物右腿旁缓慢移到身侧，再到裙摆一侧
+  const p = inOut(seg(t, 0.5, 6.4));
+  cursor.style.transform = `translate(${556 + 132 * p}px, ${1152 - 46 * p}px)`;
+  await VKMedia.seekVideo(clip, t, {fps: DEMO.fps, loop: false});
+};
+(async () => {
+  await document.fonts.ready;
+  await VKMedia.readyVideo(clip);
+  await renderAt(0);
+  window.__ready = true;
+})().catch(error => {window.__error = String(error)});
+</script>
+</html>

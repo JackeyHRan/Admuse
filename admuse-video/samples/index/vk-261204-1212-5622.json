@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1212-5622",
+ "job": "",
+ "note": "奔跑时商品中央固定",
+ "created": "2026-12-07",
+ "name_en": "Product locked in frame",
+ "tags_en": ["Fashion and accessories", "Model-only generation", "Model-only prompt", "Portrait", "Product lock-on"],
+ "tags": [
+  "服饰鞋包",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "商品居中"
+ ],
+ "code": "samples/canvas/vk-261204-1212-5622/vk-261204-1212-5622.py"
+}

@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1232-3926",
+ "job": "",
+ "note": "燃烧落日特效片",
+ "created": "2026-12-07",
+ "name_en": "Burning sunset",
+ "tags_en": ["General", "Popular effect template", "Portrait", "Burning sunset"],
+ "tags": [
+  "通用",
+  "热门特效模版",
+  "竖屏",
+  "燃烧落日"
+ ],
+ "code": "samples/canvas/vk-261204-1232-3926/vk-261204-1232-3926.py"
+}

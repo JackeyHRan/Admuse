@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-0153-d56d",
+ "job": "",
+ "note": "高级餐厅坐错位特效片",
+ "created": "2026-12-07",
+ "name_en": "Restaurant mix-up",
+ "tags_en": ["Fashion and accessories", "Visual effects", "Portrait", "Restaurant mix-up"],
+ "tags": [
+  "服饰鞋包",
+  "视觉特效",
+  "竖屏",
+  "餐厅错位"
+ ],
+ "code": "samples/canvas/vk-261204-0153-d56d/vk-261204-0153-d56d.py"
+}

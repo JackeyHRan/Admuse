@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1202-b4e6",
+ "job": "",
+ "note": "爱丽丝梦游仙境大小特效",
+ "created": "2026-12-07",
+ "name_en": "Fantasy size shift",
+ "tags_en": ["General", "Model-only generation", "Model-only prompt", "Landscape", "Fantasy scale shift"],
+ "tags": [
+  "通用",
+  "裸生成",
+  "裸生成提示词",
+  "横屏",
+  "爱丽丝奇境"
+ ],
+ "code": "samples/canvas/vk-261204-1202-b4e6/vk-261204-1202-b4e6.py"
+}

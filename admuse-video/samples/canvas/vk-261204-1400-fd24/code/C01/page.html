@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>C01 极简黑白时装刊版式</title>
+<style>
+  @font-face{font-family:'SerifCN';src:url('SourceHanSerifSC-Bold.otf') format('opentype');font-weight:700;}
+  @font-face{font-family:'SansCN';src:url('SourceHanSansSC-Heavy.otf') format('opentype');font-weight:900;}
+  @font-face{font-family:'Mont';src:url('Montserrat-VF.ttf') format('truetype');font-weight:100 900;}
+  html,body{margin:0;padding:0;background:#060506;overflow:hidden}
+  canvas{display:block;width:1920px;height:1080px}
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/* ==========================================================================
+   C01 · 极简黑白时装刊版式（12.09s 静音动效页）
+   依据：rea/vb/C01/breakdown.json（场景/图层/效果/测量）
+   目标内容来自编排 script.components（人设肖像 + 本刊文案 + 朱红强调色）
+   每帧只由 t 决定，不依赖上一帧。
+   ========================================================================== */
+const W = 1920, H = 1080, FPS = 24, DUR = 290 / 24;
+
+/* ---------- 版式常量（按原片 640x360 的坐标 x3，强调色与文案换成本片） ---------- */
+const INK    = '#060506';
+const ACC    = '#F04E23';
+const PAPER  = '#F5F3EF';
+const WHITE  = '#FCFCFA';
+const GREY   = '#A7A5A2';
+const MARK   = '#2E2C2E';
+
+const SLOT_A = [510, 105, 540, 840];
+const SLOT_B = [204, 105, 261, 399];
+const SLOT_C = [204, 525, 261, 405];
+
+/* 左侧强调色块：整块压在两张小图后面，底边斜切 */
+const BLUE  = [[0,0],[500,0],[500,678],[0,618]];
+
+/* 顶部白色大块：上缘横带 + 右侧斜切下来的楔形 + 左下斜切 */
+const FLAG  = [[501,0],[1428,0],[1443,120],[1032,345],[1032,105],[510,105],[213,135]];
+
+/* 右上角强调色三角 */
+const TRI_TR = [[1428,0],[1795,0],[1470,138]];
+
+/* 片尾锯齿色块（右侧，多尖角） */
+const JAG = [[1548,0],[1920,0],[1920,558],[1782,520],[1836,432],[1650,462],
+             [1704,375],[1548,405],[1584,252],[1434,282],[1479,120]];
+
+const TITLE_POS = [1218, 412];       // 标题基线
+const BOX       = [1254, 462, 432, 204];
+const FOOT_POS  = [1404, 924];
+
+const BADGE_C = [960, 411], BADGE_R = 169;
+const BAR     = [645, 609, 636, 165];
+const HANDLE_Y = 828;
+const DOT      = [960, 886, 46];
+
+/* ---------- 文案（编排确认的目标内容） ---------- */
+const COPY = {
+  title: '新季造型',
+  kicker: 'LOOKBOOK 01',
+  line2: '极简黑白',
+  line3: '三组造型',
+  slogan: '留白，也是一种设计',
+  mono: 'LN',
+  no: '01',
+  handle: '@quiet.edition',
+  footer: 'QUIET EDITION'
+};
+
+/* ---------- 时间工具 ---------- */
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+function seg(t, a, b){ return clamp((t - a) / (b - a)); }
+const ease = {
+  linear: p => p,
+  outQuad: p => 1 - (1 - p) * (1 - p),
+  inQuad: p => p * p,
+  inOutQuad: p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2,
+  outCubic: p => 1 - Math.pow(1 - p, 3),
+  outQuart: p => 1 - Math.pow(1 - p, 4),
+  inOutCubic: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+  outCirc: p => Math.sqrt(1 - Math.pow(p - 1, 2))
+};
+function bezier(x1, y1, x2, y2){                      // cubic-bezier 求值（x → y）
+  const bx = u => 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3;
+  const by = u => 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3;
+  return p => {
+    p = clamp(p);
+    let lo = 0, hi = 1, u = p;
+    for (let i = 0; i < 24; i++){ const x = bx(u); if (x > p) hi = u; else lo = u; u = (lo + hi) / 2; }
+    return by(u);
+  };
+}
+const BADGE_EASE = bezier(0.001, 0.42, 0.61, 0.998);   // breakdown E31 拟合值
+/* 打断式缓动：一段被下一段打断时按推算终点取值 */
+function cutEase(p, impliedEnd){ return lerp(0, impliedEnd, p); }
+
+/* ---------- 绘图工具 ---------- */
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+function poly(pts){
+  ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.closePath();
+}
+function fillPoly(pts, color){ poly(pts); ctx.fillStyle = color; ctx.fill(); }
+function strokePoly(pts, color, w){
+  poly(pts); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke();
+}
+
+/* 用一条自左向右的竖直边裁剪一块内容（擦入/擦出） */
+function clipReveal(x0, x1, p, draw){
+  if (p <= 0) return;
+  const xr = lerp(x0, x1, p);
+  ctx.save(); ctx.beginPath(); ctx.rect(-10, -10, xr + 10, H + 20); ctx.clip();
+  draw(); ctx.restore();
+}
+/* 用水平边裁剪（自上而下 / 自下而上） */
+function clipRevealY(y0, y1, p, draw){
+  if (p <= 0) return;
+  const yb = lerp(y0, y1, p);
+  ctx.save(); ctx.beginPath(); ctx.rect(-10, -10, W + 20, yb + 10); ctx.clip();
+  draw(); ctx.restore();
+}
+/* 半平面裁剪：保留 dot(p - (px,py), n) >= 0 的一侧 */
+function clipSide(px, py, nx, ny, draw){
+  const L = 4200, tx = -ny, ty = nx;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(px + tx * L, py + ty * L);
+  ctx.lineTo(px - tx * L, py - ty * L);
+  ctx.lineTo(px - tx * L + nx * L, py - ty * L + ny * L);
+  ctx.lineTo(px + tx * L + nx * L, py + ty * L + ny * L);
+  ctx.closePath(); ctx.clip();
+  draw(); ctx.restore();
+}
+/* 扫光带的斜向参数：a = 带子走向（-30° = 自左下向右上），n = 前进方向法向 */
+const WIPE_A = -30 * Math.PI / 180;
+const WIPE_N = [-Math.sin(WIPE_A), -Math.cos(WIPE_A)];  // (0.5, -0.866) 朝右上推进
+
+/* 图像按 cover 填进矩形 */
+function drawCover(img, r){
+  const [x, y, w, h] = r;
+  const s = Math.max(w / img.width, h / img.height);
+  const dw = img.width * s, dh = img.height * s;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+function rectClip(r, draw){
+  ctx.save(); ctx.beginPath(); ctx.rect(r[0], r[1], r[2], r[3]); ctx.clip(); draw(); ctx.restore();
+}
+function text(str, x, y, opt){
+  const o = Object.assign({font: 'Mont 40px', color: WHITE, align: 'left', ls: 0, baseline: 'alphabetic'}, opt || {});
+  ctx.font = o.font; ctx.fillStyle = o.color; ctx.textAlign = o.align; ctx.textBaseline = o.baseline;
+  if (o.ls && ctx.letterSpacing !== undefined){
+    ctx.letterSpacing = o.ls + 'px';
+    ctx.fillText(str, x, y);
+    ctx.letterSpacing = '0px';
+  } else {
+    ctx.fillText(str, x, y);
+  }
+}
+
+/* ---------- 素材 ---------- */
+const IMG = {};
+function loadImg(src){
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im); im.onerror = () => rej(new Error('image ' + src));
+    im.src = src;
+  });
+}
+
+/* ==========================================================================
+   各层绘制（t 为页面局部秒数）
+   ========================================================================== */
+
+/* 大图面板：自左展开 → 缩进画框 → 停留 → 随版式退出 */
+function layerPhotoA(t){
+  const g = IMG.A;
+  const revealP = ease.outCirc(seg(t, 0.10, 1.06));
+  const shrinkP = ease.inOutQuad(seg(t, 1.06, 1.46));
+  if (t < 0.10 || t > 6.60) return;
+  const w0 = lerp(60, 930, revealP);
+  const cur = [0, 0, w0, H];
+  const rect = [lerp(cur[0], SLOT_A[0], shrinkP), lerp(cur[1], SLOT_A[1], shrinkP),
+                lerp(cur[2], SLOT_A[2], shrinkP), lerp(cur[3], SLOT_A[3], shrinkP)];
+  rectClip(rect, () => drawCover(g, rect));
+}
+
+/* 两张小图：竖向 / 横向擦入，随后被扫光带走 */
+function layerPhotoB(t){
+  if (t < 1.14 || t > 6.56) return;
+  const p = ease.outQuad(seg(t, 1.14, 1.30));
+  clipRevealY(SLOT_B[1] - 8, SLOT_B[1] + SLOT_B[3], p, () => rectClip(SLOT_B, () => drawCover(IMG.B, SLOT_B)));
+}
+function layerPhotoC(t){
+  if (t < 1.22 || t > 6.30) return;
+  const p = ease.outQuad(seg(t, 1.22, 1.38));
+  // 自下而上擦出
+  const yb = lerp(SLOT_C[1] + SLOT_C[3], SLOT_C[1] - 8, p);
+  ctx.save(); ctx.beginPath(); ctx.rect(-10, yb, W + 20, H * 2); ctx.clip();
+  rectClip(SLOT_C, () => drawCover(IMG.C, SLOT_C));
+  ctx.restore();
+  // 被扫光带上移带出（S2 尾 → S3）
+  const outP = ease.inQuad(seg(t, 6.28, 6.88));
+  if (outP > 0){
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, 0, 0);
+    ctx.restore();
+  }
+}
+
+/* 强调色块（左侧整块 + 右上三角），末尾淡出 */
+function layerAccent(t){
+  if (t < 0.94) return;
+  const wipe = ease.outQuart(seg(t, 0.94, 1.38));
+  const fade = 1 - ease.outQuad(seg(t, 6.50, 6.92));
+  if (fade <= 0.001) return;
+  ctx.save();
+  ctx.globalAlpha = fade;
+  clipReveal(-10, 520, wipe, () => {
+    fillPoly(BLUE, ACC);
+    strokePoly([[0, 606], [500, 666]], PAPER, 5);
+  });
+  clipReveal(-10, 1812, wipe, () => fillPoly(TRI_TR, ACC));
+  ctx.restore();
+}
+
+/* 顶部白色大块：沿斜边自左揭示 */
+function layerFlag(t){
+  if (t < 1.08 || t > 6.60) return;
+  const p = ease.outQuart(seg(t, 1.08, 1.40));
+  clipReveal(-10, 1460, p, () => fillPoly(FLAG, PAPER));
+}
+
+/* 右侧文字卡 */
+function layerText(t){
+  if (t < 0.06 || t > 6.60) return;
+  const fadeP = ease.outQuad(seg(t, 0.06, 0.62));
+  const boxP = ease.outQuad(seg(t, 1.08, 1.34));
+  const dx = lerp(70, 0, ease.outCubic(seg(t, 0.06, 1.34)));
+  ctx.save();
+  ctx.globalAlpha = fadeP * (1 - ease.inQuad(seg(t, 6.44, 6.62)));
+  ctx.translate(dx, 0);
+  // 大标题
+  text(COPY.title, TITLE_POS[0], TITLE_POS[1], {font: '84px SerifCN', color: WHITE, ls: 6});
+  // 细边框
+  if (boxP > 0){
+    const b = BOX;
+    ctx.save();
+    ctx.globalAlpha *= boxP;
+    ctx.strokeStyle = WHITE; ctx.lineWidth = 2.5;
+    ctx.strokeRect(b[0], b[1], b[2], b[3]);
+    ctx.restore();
+  }
+  // 卡内三行
+  const bx = BOX[0] + 26;
+  text(COPY.kicker, bx, BOX[1] + 62, {font: '600 30px Mont', color: WHITE, ls: 5});
+  text(COPY.line2, bx, BOX[1] + 122, {font: '36px SansCN', color: WHITE, ls: 3});
+  text(COPY.line3, bx, BOX[1] + 176, {font: '36px SansCN', color: WHITE, ls: 3});
+  ctx.restore();
+}
+
+/* 右下角刊名小字（chrome，全程静止） */
+function layerFooter(t){
+  text(COPY.footer, FOOT_POS[0] + 150, FOOT_POS[1], {font: '500 26px Mont', color: MARK, align: 'center', ls: 9});
+}
+
+/* 拆解用的斜向扫光带：亮带在前，切过的部分转黑 */
+const WIPE_FROM = 5.95, WIPE_TO = 6.62, WIPE_BAND = 500;
+function wipeState(t){
+  const p = seg(t, WIPE_FROM, WIPE_TO);
+  const off = lerp(-1250, 1250, ease.inOutCubic(p));
+  return [960 + WIPE_N[0] * off, 540 + WIPE_N[1] * off];
+}
+function layerWipe(t){
+  const p = seg(t, WIPE_FROM, WIPE_TO);
+  if (p <= 0 || p >= 1) return;
+  const [px, py] = wipeState(t);
+  const [nx, ny] = WIPE_N;
+  const tx = -ny, ty = nx, L = 4200;
+  const qx = px - nx * WIPE_BAND, qy = py - ny * WIPE_BAND;
+  ctx.save();
+  ctx.globalAlpha = 1 - seg(p, 0.84, 1);          // 出画前收尾淡出，避免残留在角上
+  ctx.beginPath();
+  ctx.moveTo(px + tx * L, py + ty * L);
+  ctx.lineTo(px - tx * L, py - ty * L);
+  ctx.lineTo(qx - tx * L, qy - ty * L);
+  ctx.lineTo(qx + tx * L, qy + ty * L);
+  ctx.closePath();
+  ctx.fillStyle = PAPER; ctx.fill();
+  ctx.restore();
+}
+
+/* 片尾徽章 */
+function layerBadge(t){
+  if (t < 7.10) return;
+  const p = BADGE_EASE(seg(t, 7.13, 7.72));
+  const a = clamp(seg(t, 7.10, 7.30));
+  if (p <= 0) return;
+  const r = lerp(32, BADGE_R, p);
+  const [cx, cy] = BADGE_C;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = PAPER; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.86, 0, Math.PI * 2);
+  ctx.fillStyle = INK; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.80, 0, Math.PI * 2);
+  ctx.strokeStyle = PAPER; ctx.lineWidth = Math.max(2, r * 0.028); ctx.stroke();
+  if (p > 0.55){
+    const al = seg(p, 0.55, 1);
+    ctx.save(); ctx.globalAlpha = a * al;
+    text(COPY.mono, cx, cy + r * 0.16, {font: Math.round(r * 0.62) + 'px SerifCN', color: PAPER, align: 'center', ls: 2});
+    text(COPY.no, cx, cy + r * 0.60, {font: '600 ' + Math.round(r * 0.18) + 'px Mont', color: PAPER, align: 'center', ls: 4});
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/* 标语条：从中心短线展开 */
+function layerSlogan(t){
+  if (t < 7.10) return;
+  const p = ease.outQuart(seg(t, 7.13, 7.48));
+  const a = clamp(seg(t, 7.10, 7.30));
+  const [x, y, w, h] = BAR;
+  const cx = x + w / 2;
+  const cw = Math.max(12, lerp(40, w, p));
+  const bx = cx - cw / 2;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.strokeStyle = PAPER; ctx.lineWidth = 3;
+  ctx.strokeRect(bx, y, cw, h);
+  if (p > 0.45){
+    ctx.save();
+    ctx.globalAlpha = a * seg(p, 0.45, 1);
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    text(COPY.slogan, cx, y + h * 0.60, {font: '58px SerifCN', color: PAPER, align: 'center', ls: 4});
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/* 片尾锯齿色块：从右上角向画面内推进，尖角依次出现 */
+const JAG_D = [-Math.cos(36 * Math.PI / 180), Math.sin(36 * Math.PI / 180)];  // (-0.809, 0.588)
+function layerJag(t){
+  const p = seg(t, 7.98, 9.06);
+  if (p <= 0) return;
+  const e = ease.outCubic(p);
+  const o = lerp(0, 2450, e);
+  const px = W + JAG_D[0] * o, py = JAG_D[1] * o;
+  const nx = -JAG_D[0], ny = -JAG_D[1];        // 保留朝右上角的一侧
+  const a = clamp(seg(t, 7.98, 8.22));
+  ctx.save();
+  ctx.globalAlpha = a;
+  clipSide(px, py, nx, ny, () => fillPoly(JAG, ACC));
+  ctx.restore();
+}
+
+/* 账号行 + 小圆标记 */
+function layerHandle(t){
+  if (t < 8.40) return;
+  const p = ease.outQuad(seg(t, 8.42, 8.76));
+  const rise = lerp(16, 0, p);
+  ctx.save(); ctx.globalAlpha = p;
+  text(COPY.handle, 960, HANDLE_Y + rise, {font: '500 34px Mont', color: GREY, align: 'center', ls: 7});
+  ctx.globalAlpha = p;
+  const [dx0, dy0, dd] = DOT;
+  const r = dd / 2 * p;
+  ctx.beginPath(); ctx.arc(dx0, dy0 + rise, Math.max(1, r), 0, Math.PI * 2);
+  ctx.strokeStyle = GREY; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(dx0, dy0 + rise, Math.max(0.5, r * 0.34), 0, Math.PI * 2);
+  ctx.fillStyle = GREY; ctx.fill();
+  ctx.restore();
+}
+
+/* ==========================================================================
+   主渲染
+   ========================================================================== */
+window.DEMO = {width: W, height: H, fps: FPS, duration: DUR};
+window.__ready = false;
+
+window.renderAt = async t => {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+
+  /* --- S1/S2：版式整体（被斜向扫光切开时整体轻微上移） --- */
+  const exit = seg(t, 5.88, 6.64);
+  const exitE = ease.inQuad(exit);
+  const layout = () => {
+    /* z 顺序照 breakdown 图层：底 → 色块 → 白块 → 大图 → 小图 → 文字卡 */
+    layerAccent(t);
+    layerFlag(t);
+    layerPhotoA(t);
+    layerPhotoB(t);
+    layerPhotoC(t);
+    layerText(t);
+  };
+
+  if (t < WIPE_FROM){
+    layout();
+  } else if (t < WIPE_TO){
+    const [px, py] = wipeState(t);
+    ctx.save();
+    ctx.translate(exitE * 90, -exitE * 230);
+    clipSide(px, py, WIPE_N[0], WIPE_N[1], layout);
+    ctx.restore();
+  }
+
+  /* 最后一张小图的收尾（S2 尾 → S3），单独再画一次让它跟着上移 */
+  const carry = seg(t, 6.30, 6.90);
+  if (carry > 0 && carry < 1){
+    const k = ease.inQuad(carry);
+    ctx.save();
+    ctx.globalAlpha = 1 - k;
+    ctx.translate(0, -k * 520);
+    const s = 1 - 0.25 * k;
+    const r = [SLOT_C[0] + SLOT_C[2] * (1 - s) / 2, SLOT_C[1], SLOT_C[2] * s, SLOT_C[3] * s];
+    rectClip(r, () => drawCover(IMG.C, r));
+    ctx.restore();
+  }
+
+  /* --- 扫光带 --- */
+  layerWipe(t);
+
+  /* --- S3/S4：片尾卡 --- */
+  layerJag(t);
+  layerBadge(t);
+  layerSlogan(t);
+  layerHandle(t);
+  layerFooter(t);
+};
+
+(async () => {
+  IMG.A = await loadImg('portrait_a.png');
+  IMG.B = await loadImg('portrait_b.png');
+  IMG.C = await loadImg('portrait_c.png');
+  if (document.fonts && document.fonts.load){
+    await document.fonts.load('84px SerifCN', COPY.title);
+    await document.fonts.load('36px SansCN', COPY.line2 + COPY.line3);
+    await document.fonts.load('600 30px Mont', COPY.kicker + COPY.handle);
+    await document.fonts.load('58px SerifCN', COPY.slogan);
+  }
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  await window.renderAt(0);
+  window.__ready = true;
+})().catch(e => { window.__error = String(e); console.error(e); });
+</script>
+</body>
+</html>

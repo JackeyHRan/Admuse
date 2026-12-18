@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1559-0250",
+ "job": "",
+ "note": "黑五商品目录幻灯片",
+ "created": "2026-12-07",
+ "name_en": "Black Friday catalog",
+ "tags_en": ["Consumer electronics", "Social promo", "Landscape", "Black Friday catalog"],
+ "tags": [
+  "消费电子",
+  "社媒促销视频",
+  "横屏",
+  "黑五目录"
+ ],
+ "code": "samples/canvas/vk-261204-1559-0250/vk-261204-1559-0250.py"
+}

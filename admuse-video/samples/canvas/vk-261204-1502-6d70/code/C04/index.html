@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>C04</title>
+<style>
+@font-face{font-family:Heavy;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf)}
+@font-face{font-family:HeiB;src:url(../../assets/fonts/NotoSansSC-Bold.otf)}
+html,body{margin:0;background:#000;overflow:hidden}
+</style></head>
+<body>
+<script src="../media.js"></script>
+<script src="../page.js"></script>
+<script>const PAGECFG = {
+ "width": 1920,
+ "height": 1080,
+ "fps": 24,
+ "duration": 0.1667,
+ "layers": [
+  {
+   "type": "solid",
+   "color": "#e8262a"
+  },
+  {
+   "type": "video",
+   "video": "bg.mp4",
+   "blend": "multiply",
+   "contrast": 1.35,
+   "brightness": 1.02,
+   "gray": 1
+  },
+  {
+   "type": "stripes",
+   "colors": [
+    "#e8262a",
+    "#16205e"
+   ],
+   "w": 86,
+   "angle": 45,
+   "speed": 70,
+   "opacity": 0.55
+  }
+ ]
+};</script>
+</body></html>
+<script>
+VKPage.boot(PAGECFG).then(()=>{window.__ready=true}).catch(e=>{window.__error=String(e)});
+</script>

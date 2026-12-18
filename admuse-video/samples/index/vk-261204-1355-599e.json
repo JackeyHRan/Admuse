@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1355-599e",
+ "job": "",
+ "note": "动态字体动画",
+ "created": "2026-12-07",
+ "name_en": "Kinetic typography",
+ "tags_en": ["General", "Social promo", "Square", "Kinetic typography"],
+ "tags": [
+  "通用",
+  "社媒促销视频",
+  "方图",
+  "动态字体"
+ ],
+ "code": "samples/canvas/vk-261204-1355-599e/vk-261204-1355-599e.py"
+}

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C01 · 尾段图形卡</title>
+<style>
+@font-face{font-family:Heavy;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf')}
+@font-face{font-family:NotoB;src:url('../../assets/fonts/NotoSansSC-Bold.otf')}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0E3A44}
+#sq{position:absolute;left:420px;top:0;width:1080px;height:1080px;overflow:hidden}
+svg{position:absolute;inset:0;width:1080px;height:1080px}
+#marke{position:absolute;left:0;width:1080px;text-align:center;top:1004px;transform:translateY(-50%);
+  font-family:NotoB;font-size:26px;color:#fff;opacity:.34;letter-spacing:.2em;text-indent:.2em}
+</style>
+<div id="sq">
+  <svg id="card" viewBox="0 0 1080 1080" xmlns="http://www.w3.org/2000/svg">
+    <g id="dashL" stroke="#ffffff" stroke-width="11" stroke-linecap="round" opacity="0">
+      <line x1="470" y1="400" x2="360" y2="400"/>
+      <line x1="470" y1="455" x2="270" y2="455"/>
+      <line x1="470" y1="510" x2="210" y2="510"/>
+      <line x1="470" y1="565" x2="270" y2="565"/>
+      <line x1="470" y1="620" x2="360" y2="620"/>
+    </g>
+    <g id="dashR" stroke="#ffffff" stroke-width="11" stroke-linecap="round" opacity="0">
+      <line x1="610" y1="400" x2="720" y2="400"/>
+      <line x1="610" y1="455" x2="810" y2="455"/>
+      <line x1="610" y1="510" x2="870" y2="510"/>
+      <line x1="610" y1="565" x2="810" y2="565"/>
+      <line x1="610" y1="620" x2="720" y2="620"/>
+    </g>
+    <g id="chev" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"
+       stroke-linejoin="round" opacity="0">
+      <path id="chevT" d="M 250 268 L 312 330 L 250 392"/>
+      <path id="chevB" d="M 250 700 L 312 762 L 250 824"/>
+    </g>
+    <g id="star" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0">
+      <circle cx="540" cy="540" r="34" fill="none"/>
+      <line x1="540" y1="452" x2="540" y2="378"/>
+      <line x1="540" y1="628" x2="540" y2="702"/>
+      <line x1="452" y1="540" x2="378" y2="540"/>
+      <line x1="628" y1="540" x2="702" y2="540"/>
+      <line x1="478" y1="478" x2="426" y2="426"/>
+      <line x1="602" y1="602" x2="654" y2="654"/>
+      <line x1="602" y1="478" x2="654" y2="426"/>
+      <line x1="478" y1="602" x2="426" y2="654"/>
+    </g>
+    <g id="ring" opacity="0">
+      <circle cx="540" cy="540" r="196" fill="none" stroke="#ffffff" stroke-width="7" stroke-opacity="0.72"/>
+      <circle id="ringDash" cx="540" cy="540" r="142" fill="none" stroke="#ffffff" stroke-width="9"
+              stroke-dasharray="24 20" stroke-linecap="round"/>
+      <circle id="ringDot" cx="540" cy="540" r="11" fill="#ffffff"/>
+    </g>
+    <g id="arcs" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0">
+      <path id="arc1" d="M 692 604 A 96 96 0 0 1 742 528"/>
+      <path id="arc2" d="M 664 668 A 128 128 0 0 1 716 596"/>
+      <path id="arc3" d="M 372 690 A 120 120 0 0 0 330 618"/>
+    </g>
+    <g id="badge" opacity="0">
+      <circle cx="540" cy="470" r="107" fill="#ffffff"/>
+      <text x="540" y="452" text-anchor="middle" font-family="Heavy" font-size="46"
+            fill="#123C46" letter-spacing="2">夏夜</text>
+      <text x="540" y="506" text-anchor="middle" font-family="Heavy" font-size="46"
+            fill="#123C46" letter-spacing="2">开唱</text>
+      <text x="540" y="540" text-anchor="middle" font-family="NotoB" font-size="15"
+            fill="#123C46" letter-spacing="3">NIGHT LIVE</text>
+    </g>
+    <g id="slit" opacity="0">
+      <rect x="531" y="363" width="18" height="214" rx="9" fill="#ffffff"/>
+    </g>
+    <g id="spark" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0">
+      <line x1="540" y1="470" x2="540" y2="470"/>
+      <line x1="540" y1="470" x2="540" y2="470"/>
+      <line x1="540" y1="470" x2="540" y2="470"/>
+      <line x1="540" y1="470" x2="540" y2="470"/>
+      <line x1="540" y1="470" x2="540" y2="470"/>
+      <line x1="540" y1="470" x2="540" y2="470"/>
+      <line x1="540" y1="470" x2="540" y2="470"/>
+      <line x1="540" y1="470" x2="540" y2="470"/>
+      <line x1="540" y1="470" x2="540" y2="470"/>
+      <line x1="540" y1="470" x2="540" y2="470"/>
+    </g>
+  </svg>
+  <div id="marke">夏夜开唱 · 现场演出</div>
+</div>
+<script src="anim.js"></script>
+<script>
+window.DEMO = {width:1920, height:1080, fps:24, duration:10};
+window.__ready = false;
+const {clamp, lerp, seg, ease} = VKAnim;
+
+const $ = id => document.querySelector('#' + id);
+const dashL = $('dashL'), dashR = $('dashR'), chev = $('chev');
+const star = $('star'), ring = $('ring'), ringDash = $('ringDash'), ringDot = $('ringDot');
+const arcs = $('arcs'), badge = $('badge'), slit = $('slit'), spark = $('spark');
+
+const NA = 10;                                   // 星芒/射线根数
+const sparkLines = [...spark.querySelectorAll('line')];
+
+function fade(node, a) { node.setAttribute('opacity', clamp(a).toFixed(3)); }
+
+// 0–0.6 横排短线从中心向两侧推开并淡入，1.0–1.15 退净
+function dashAt(t) {
+  const p = ease.out(seg(t, 0.0, 0.55));
+  const a = Math.min(seg(t, 0.0, 0.3), 1 - seg(t, 1.0, 1.15));
+  fade(dashL, a); fade(dashR, a);
+  const dx = lerp(170, 0, p);
+  dashL.setAttribute('transform', `translate(${-dx},0)`);
+  dashR.setAttribute('transform', `translate(${dx},0)`);
+}
+
+// 0.15–0.5 上下两个折角张开到位，1.05–1.2 退净
+function chevAt(t) {
+  const p = ease.out(seg(t, 0.15, 0.5));
+  const a = Math.min(p, 1 - seg(t, 1.05, 1.2));
+  fade(chev, a);
+  const s = lerp(0.82, 1, p);
+  chev.setAttribute('transform', `translate(540,540) scale(${s.toFixed(4)}) translate(-540,-540)`);
+}
+
+// 0.6–1.05 星芒从小放大并转到位，1.6–1.75 退净
+function starAt(t) {
+  const p = ease.out(seg(t, 0.6, 1.05));
+  const a = Math.min(p, 1 - seg(t, 1.6, 1.75));
+  fade(star, a);
+  const s = lerp(0.24, 1, p);
+  const rot = lerp(-40, 0, p);
+  star.setAttribute('transform', `rotate(${rot.toFixed(2)} 540 540) translate(540,540) scale(${s.toFixed(4)}) translate(-540,-540)`);
+}
+
+// 1.2–1.9 圆环由小放大、虚线环同时旋转，2.1–2.3 退净
+function ringAt(t) {
+  const p = ease.out(seg(t, 1.2, 1.9));
+  const a = Math.min(p, 1 - seg(t, 2.1, 2.3));
+  fade(ring, a);
+  const s = lerp(0.22, 1, p);
+  ring.setAttribute('transform', `translate(540,540) scale(${s.toFixed(4)}) translate(-540,-540)`);
+  ringDash.setAttribute('transform', `rotate(${(90 * Math.min(t, 2.3) / 1.0).toFixed(2)} 540 540)`);
+  ringDot.setAttribute('r', lerp(4, 11, Math.min(1, p * 1.4)).toFixed(2));
+}
+
+// 2.35–3.0 三条短弧线依次出现，3.4–3.7 退净
+function arcsAt(t) {
+  const seq = [[2.35, 'arc1'], [2.62, 'arc2'], [2.86, 'arc3']];
+  let top = 0;
+  seq.forEach(([t0, id]) => {
+    const p = ease.out(seg(t, t0, t0 + 0.28));
+    const a = Math.min(p, 1 - seg(t, 3.4, 3.7));
+    $(id).setAttribute('opacity', clamp(a).toFixed(3));
+    top = Math.max(top, a);
+  });
+  fade(arcs, top);
+}
+
+// 徽章：1.9–3.5 旋转飞入落位，3.5–5.0 摇摆，5.0–9.35 静止，9.35–9.667 横向塌缩
+function badgeAt(t) {
+  const enter = ease.out(seg(t, 1.9, 3.5));
+  const collapse = ease.in(seg(t, 9.35, 9.667));
+  if (t < 1.9 || t >= 9.667) { fade(badge, 0); return; }
+  fade(badge, seg(t, 1.9, 2.12));
+  const cx = lerp(367, 540, enter);
+  const cy = lerp(670, 470, enter);
+  const s = lerp(0.3, 1, enter);
+  let rot = lerp(-540, 0, enter);
+  if (t > 3.5 && t < 5.0) {
+    rot = 14 * Math.sin((t - 3.5) * Math.PI * 2 / 0.72) * Math.exp(-(t - 3.5) * 0.75);
+  } else if (t >= 5.0) {
+    rot = 0.7 * Math.sin((t - 5.0) * 2.2);
+  }
+  const sx = lerp(1, 0.05, collapse);
+  badge.setAttribute('transform',
+    `translate(${cx.toFixed(2)},${cy.toFixed(2)}) rotate(${rot.toFixed(2)}) scale(${(s * sx).toFixed(4)},${s.toFixed(4)}) translate(-540,-470)`);
+}
+
+// 9.667–10.0 竖缝收窄淡出
+function slitAt(t) {
+  if (t < 9.667) { fade(slit, 0); return; }
+  const p = seg(t, 9.667, 10.0);
+  fade(slit, lerp(1, 0.45, p));
+  const w = lerp(18, 6, p);
+  const h = lerp(214, 150, p);
+  slit.querySelector('rect').setAttribute('x', (540 - w / 2).toFixed(2));
+  slit.querySelector('rect').setAttribute('y', (470 - h / 2).toFixed(2));
+  slit.querySelector('rect').setAttribute('width', w.toFixed(2));
+  slit.querySelector('rect').setAttribute('height', h.toFixed(2));
+}
+
+// 9.667–10.0 一圈短射线从中心弹开后定格
+function sparkAt(t) {
+  if (t < 9.667) { fade(spark, 0); return; }
+  const p = ease.out(seg(t, 9.667, 9.88));
+  fade(spark, lerp(1, 0.7, seg(t, 9.88, 10.0)));
+  const r0 = 52, r1 = lerp(96, 128, p);
+  sparkLines.forEach((ln, i) => {
+    const ang = (i / NA) * Math.PI * 2 + 0.12;
+    ln.setAttribute('x1', (540 + r0 * Math.cos(ang)).toFixed(2));
+    ln.setAttribute('y1', (470 + r0 * Math.sin(ang)).toFixed(2));
+    ln.setAttribute('x2', (540 + r1 * Math.cos(ang)).toFixed(2));
+    ln.setAttribute('y2', (470 + r1 * Math.sin(ang)).toFixed(2));
+  });
+}
+
+window.renderAt = async t => {
+  dashAt(t); chevAt(t); starAt(t); ringAt(t); arcsAt(t);
+  badgeAt(t); slitAt(t); sparkAt(t);
+};
+
+(async () => {
+  await document.fonts.load('46px Heavy', '夏夜开唱');
+  await document.fonts.load('15px NotoB', 'NIGHT LIVE');
+  await document.fonts.load('26px NotoB', '夏夜开唱');
+  await document.fonts.ready;
+  await window.renderAt(0);
+  window.__ready = true;
+})().catch(e => { window.__error = String(e); });
+</script>
+</html>

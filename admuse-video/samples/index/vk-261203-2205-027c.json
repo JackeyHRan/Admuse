@@ -1,0 +1,15 @@
+{
+ "id": "vk-261203-2205-027c",
+ "job": "",
+ "note": "低多边形复古特效片",
+ "created": "2026-12-07",
+ "name_en": "Retro low-poly look",
+ "tags_en": ["General", "Visual effects", "Portrait", "Retro low-poly look"],
+ "tags": [
+  "通用",
+  "视觉特效",
+  "竖屏",
+  "低模复古"
+ ],
+ "code": "samples/canvas/vk-261203-2205-027c/vk-261203-2205-027c.py"
+}

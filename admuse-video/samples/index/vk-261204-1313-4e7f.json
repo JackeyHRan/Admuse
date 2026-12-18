@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1313-4e7f",
+ "job": "",
+ "note": "旅行主题动感幻灯片",
+ "created": "2026-12-07",
+ "name_en": "Travel slideshow",
+ "tags_en": ["Travel", "Product slideshow", "Landscape", "Travel slideshow"],
+ "tags": [
+  "旅游出行",
+  "商品幻灯片",
+  "横屏",
+  "旅行幻灯"
+ ],
+ "code": "samples/canvas/vk-261204-1313-4e7f/vk-261204-1313-4e7f.py"
+}

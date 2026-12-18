@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Summer cotton tee — diagonal promo</title>
+<style>
+@font-face{
+  font-family:'HeiHeavy';
+  src:url('fonts/SourceHanSansSC-Heavy.otf');
+  font-weight:900;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#FDEC00}
+#stage{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;background:#FDEC00}
+
+/* ---------- 人像 ---------- */
+.photoLayer{position:absolute;inset:0;width:1080px;height:1920px;
+  background-image:url('../../assets/photo/person.png');
+  background-size:cover;background-position:50% 42%;
+  filter:saturate(0.74) contrast(1.08) brightness(1.02);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.photoLayer::after{content:'';position:absolute;inset:0;background:rgba(40,0,150,0.07)}
+
+/* ---------- 紫色斜带 ---------- */
+.band{position:absolute;top:-700px;height:3300px;transform-origin:50% 50%;
+  background:#3700FF;will-change:opacity}
+
+/* ---------- 收尾紫色蒙版 ---------- */
+#veil{position:absolute;inset:0;background:#3700FF;opacity:0}
+
+/* ---------- 收尾黄色回铺 ---------- */
+#yellowBack{position:absolute;inset:0;background:#FDEC00;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+
+/* ---------- 文字 ---------- */
+#type{position:absolute;inset:0}
+.line{position:absolute;width:1080px;text-align:center;
+  font-family:'HeiHeavy',sans-serif;font-weight:900;color:#FFFFFF;
+  line-height:1;white-space:nowrap;
+  -webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0)}
+#t1{top:585px;font-size:252px;letter-spacing:0.02em}
+#t2{top:842px;font-size:235px;letter-spacing:0.01em}
+#t3{top:1169px;font-size:120px;letter-spacing:0.06em}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="photoLayer" id="pA"></div>
+  <div class="photoLayer" id="pB"></div>
+  <div id="veil"></div>
+  <div id="yellowBack"></div>
+  <div class="band" id="bA"></div>
+  <div class="band" id="bB"></div>
+  <div class="band" id="bC"></div>
+  <div class="band" id="bD"></div>
+  <div id="type">
+    <div class="line" id="t1">上新季</div>
+    <div class="line" id="t2">纯棉短袖</div>
+    <div class="line" id="t3">米色百搭</div>
+  </div>
+</div>
+<script src="anim.js"></script>
+<script>
+const {clamp, seg, ease} = VKAnim;
+window.DEMO = {width:1080, height:1920, fps:24, duration:10};
+window.__ready = false;
+
+const DEG = 21.3;                 // 原片斜带与竖直方向的夹角
+const TAN = Math.tan(DEG*Math.PI/180);
+const CY  = 960;                  // 斜带旋转中心所在高度
+const X0  = u => u - TAN*CY;      // u 坐标（y=0 处的 x）换算成 y=CY 处的 x
+
+// 斜带：u（y=0 处的 x 位置）、最终宽、透明度、右移速度、出现时段
+const BANDS = [
+  {el:'bA', u: -45, w:340, a:0.34, v:16, at:[0.00,0.80]},   // 左缘宽半透明带
+  {el:'bB', u: 355, w:112, a:1.00, v:14, at:[0.05,0.85]},   // 窄实色带
+  {el:'bC', u: 760, w:470, a:0.20, v:12, at:[0.10,0.95]},   // 宽半透明带
+  {el:'bD', u:1015, w:132, a:1.00, v:18, at:[0.00,0.70]}    // 右侧窄实色带
+];
+
+const pA = document.getElementById('pA');
+const pB = document.getElementById('pB');
+const veil = document.getElementById('veil');
+const yBack = document.getElementById('yellowBack');
+const t1 = document.getElementById('t1');
+const t2 = document.getElementById('t2');
+const t3 = document.getElementById('t3');
+
+function stripMask(width, period, phase){
+  // 与斜带同角度（111.3° = 90° + 21.3°）的条纹遮罩，条纹宽 width
+  return `repeating-linear-gradient(111.3deg, #000 0 ${width}px, transparent ${width}px ${period}px)`;
+}
+
+function placeBand(b, t){
+  const p = seg(t, b.at[0], b.at[1]);
+  const width = 10 + (b.w-10) * ease.out(p);
+  const el = document.getElementById(b.el);
+  const x = X0(b.u + b.v*t);
+  const grow = clamp((width/b.w), 0, 1);
+  el.style.width = width.toFixed(2)+'px';
+  el.style.left = (x - width/2).toFixed(2)+'px';
+  el.style.transform = `rotate(${DEG}deg)`;
+  const solid = Math.max(1 - ease.inOut(seg(t, 1.30, 1.95)), ease.inOut(seg(t, 9.15, 9.55)));
+  let opacity = b.a + (1-b.a)*clamp(solid,0,1);
+  // 收尾：斜带在黄色回铺后淡出，最后一帧只剩纯黄
+  opacity *= 1 - seg(t, 9.80, 9.97);
+  el.style.opacity = opacity.toFixed(3);
+}
+
+function into(v, a, b, e){ return v + (1-v)*ease.out(seg(a? a:0, b, b)); }
+
+window.renderAt = async t => {
+  // 人像：两层错位条纹遮罩同时张开 → 斜条揭示
+  const reveal = seg(t, 0.55, 1.40);
+  const pa = ease.smooth(reveal);
+  const wA = 1400*pa;
+  const mA = stripMask(wA.toFixed(1), 1250, 0);
+  pA.style.webkitMaskImage = mA; pA.style.maskImage = mA;
+  pA.style.opacity = 1;
+  pB.style.opacity = 0;
+
+  // 斜带
+  BANDS.forEach(b => placeBand(b, t));
+
+  // 收尾紫色蒙版
+  veil.style.opacity = (0.58*ease.inOut(seg(t, 8.55, 9.15))).toFixed(3);
+
+  // 收尾黄色回铺
+  const back = ease.inOut(seg(t, 9.20, 10.0));
+  const wY = 1350*back;
+  const mY = stripMask(wY.toFixed(1), 1350, 0);
+  yBack.style.webkitMaskImage = mY; yBack.style.maskImage = mY;
+  yBack.style.opacity = t < 9.20 ? 0 : 1;
+
+  // 大字两行：1.95 起依次擦出，8.05 起整块左滑离场
+  const r1 = seg(t, 1.95, 2.20), r2 = seg(t, 2.18, 2.48);
+  const outBig = ease.linear(seg(t, 8.05, 8.45));
+  [ [t1, r1], [t2, r2] ].forEach(([el, r]) => {
+    el.style.clipPath = `inset(0 ${((1-ease.out(r))*100).toFixed(2)}% 0 0)`;
+    el.style.webkitClipPath = `inset(0 ${((1-ease.out(r))*100).toFixed(2)}% 0 0)`;
+    el.style.transform = `translateX(${(-1500*outBig).toFixed(1)}px)`;
+  });
+
+  // 第三行小字
+  const r3 = seg(t, 4.30, 4.58);
+  const outSmall = ease.linear(seg(t, 8.45, 8.78));
+  t3.style.clipPath = `inset(0 ${((1-ease.out(r3))*100).toFixed(2)}% 0 0)`;
+  t3.style.webkitClipPath = `inset(0 ${((1-ease.out(r3))*100).toFixed(2)}% 0 0)`;
+  t3.style.transform = `translateX(${(-1500*outSmall).toFixed(1)}px)`;
+};
+
+(async () => {
+  await document.fonts.load('900 250px HeiHeavy');
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => { window.__error = String(e); });
+</script>
+</body>
+</html>

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>C01 · 橙黑斜向版式商品目录片</title>
+<style>
+  @font-face { font-family: 'HeavySC'; src: url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype'); }
+  @font-face { font-family: 'Puhui'; src: url('../../assets/fonts/AlibabaPuHuiTi-3-55-RegularL3.ttf') format('truetype'); }
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="anim.js"></script>
+<script>
+// ---------------------------------------------------------------------------
+// 设计坐标 640×360（与原片同比例），绘制时整体放大 3 倍到 1920×1080
+// 段落切点：0 / 0.75 / 4.001 / 10.962 / 12.921 / 18.756 / 20.59 / 22.049 / 23.341 / 25.125
+// ---------------------------------------------------------------------------
+const DW = 640, DH = 360, SX = 3, SY = 3;
+const ORANGE = '#E19720', ORANGE_HI = '#FCA30A', INK = '#0A0A0A', PAPER = '#FAF6EC';
+const GOLD = 'rgba(198,140,52,0.95)';
+const {seg, ease, keys} = VKAnim;
+
+const T = {s1: 0.0, s2: 0.75, s3: 4.001, s4: 10.962, s5: 12.921, s6: 18.756,
+           s7: 20.59, s8: 22.049, s9: 23.341, end: 25.125};
+
+window.DEMO = {width: 1920, height: 1080, fps: 24, duration: 603 / 24};
+window.__ready = false;
+
+const cv = document.getElementById('stage');
+const ctx = cv.getContext('2d');
+let IMG = null;
+
+// ---------------------------------------------------------------- helpers
+function begin() {
+  ctx.setTransform(SX, 0, 0, SY, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.filter = 'none';
+  ctx.textBaseline = 'alphabetic';
+}
+function fillRect(x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); }
+function rotRect(cx, cy, w, h, rot, color, blur = 0) {
+  ctx.save();
+  ctx.filter = blur ? `blur(${blur}px)` : 'none';
+  ctx.translate(cx, cy); ctx.rotate(rot);
+  ctx.fillStyle = color; ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+function strokeDiamond(cx, cy, half, color, width) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
+  ctx.strokeStyle = color; ctx.lineWidth = width;
+  ctx.strokeRect(-half / Math.SQRT2, -half / Math.SQRT2, half * Math.SQRT2, half * Math.SQRT2);
+  ctx.restore();
+}
+function fillDiamond(cx, cy, half, color) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = color;
+  ctx.fillRect(-half / Math.SQRT2, -half / Math.SQRT2, half * Math.SQRT2, half * Math.SQRT2);
+  ctx.restore();
+}
+function clipDiamond(cx, cy, half, rot) {
+  const s = half * Math.SQRT2;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+  ctx.beginPath(); ctx.rect(-s / 2, -s / 2, s, s); ctx.clip();
+}
+function drawPhoto(x, y, w, h) {
+  // 商品图 cover 填充到给定矩形（图 1024×1024）
+  const s = Math.max(w / IMG.width, h / IMG.height);
+  const dw = IMG.width * s, dh = IMG.height * s;
+  ctx.drawImage(IMG, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+function circlePhoto(cx, cy, r) {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+  drawPhoto(cx - r, cy - r, 2 * r, 2 * r);
+  ctx.restore();
+}
+function setFont(size, fam) {
+  ctx.font = `${size}px ${fam}`;
+}
+// 手写逐字距（Chrome 版本差异大），返回总宽
+function spacedText(str, x, y, size, color, fam, spacing, align = 'left', weightAlpha = 1) {
+  setFont(size, fam);
+  ctx.globalAlpha *= weightAlpha;
+  ctx.fillStyle = color;
+  const chars = [...str];
+  let total = 0;
+  chars.forEach(c => { total += ctx.measureText(c).width + spacing; });
+  total -= spacing;
+  let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+  chars.forEach(c => {
+    ctx.fillText(c, cx, y);
+    cx += ctx.measureText(c).width + spacing;
+  });
+  ctx.globalAlpha /= weightAlpha;
+  return total;
+}
+// 斜向条带群：沿 45° 的白色／橙色平行四边形，柔化边缘，整体沿 x 平移
+function stripes(offset, color, alpha, blur, seed) {
+  if (alpha <= 0.002) return;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.filter = `blur(${blur}px)`;
+  const rows = 9;
+  for (let i = 0; i < rows; i++) {
+    const jitter = ((i * 41 + seed * 17) % 31) - 15;
+    const x = -300 + ((offset + i * 74 + jitter + 1200) % 760);
+    const y = -70 + i * 44;
+    const isDiamond = (i + seed) % 5 === 2;
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = color;
+    if (isDiamond) ctx.fillRect(-27, -27, 54, 54);
+    else ctx.fillRect(-160, -13, 320, 26);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function goldLine(x1, y1, x2, y2, width = 0.7, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.strokeStyle = GOLD; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.restore();
+}
+// 线框小图标（原片四角的信封／方框装饰）
+function wireIcon(x, y, w, h, alpha) {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 0.9;
+  ctx.strokeRect(x, y, w, h);
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.12, y + h * 0.72); ctx.lineTo(x + w * 0.62, y + h * 0.72);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.55, y + h * 0.72); ctx.lineTo(x + w * 0.55, y + h * 1.05);
+  ctx.lineTo(x + w * 0.95, y + h * 1.05);
+  ctx.stroke();
+  ctx.restore();
+}
+function dots(x, y, alpha) {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.fillStyle = GOLD;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    ctx.beginPath(); ctx.arc(x + c * 7, y + r * 7, 1.7, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function badge(cx, cy, scale, alpha) {
+  // 白色圆环 + 两行中文 + 一行小字
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.translate(cx, cy); ctx.scale(scale, scale);
+  ctx.strokeStyle = PAPER; ctx.lineWidth = 11;
+  ctx.beginPath(); ctx.arc(0, 0, 66, 0, Math.PI * 2); ctx.stroke();
+  ctx.textAlign = 'center';
+  setFont(21, 'HeavySC'); ctx.fillStyle = PAPER;
+  ctx.fillText('好物精选', 0, -6);
+  ctx.fillText('腕表系列', 0, 18);
+  ctx.textAlign = 'center';
+  spacedText('WATCH SERIES', 0, 38, 7, 'rgba(250,246,236,0.92)', 'Puhui', 1.2, 'center');
+  ctx.textAlign = 'left';
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- scenes
+function sceneIntro(t) {
+  // S01：纯橙底 + 细金斜线 + 白色条带／菱形从右缘扫入
+  fillRect(-10, -10, DW + 20, DH + 20, ORANGE);
+  const pl = ease.out(seg(t, 0.16, 0.6));
+  if (pl > 0.01) {
+    const lines = [[430, -12, 520, 80], [520, -12, 660, 128], [232, 8, 262, 40]];
+    lines.forEach(([x1, y1, x2, y2], i) => {
+      const p = ease.out(seg(t, 0.16 + i * 0.03, 0.58 + i * 0.03));
+      goldLine(x1, y1, x1 + (x2 - x1) * p, y1 + (y2 - y1) * p, 0.7, 0.9);
+    });
+  }
+  const p = ease.out(seg(t, 0.26, 0.95));
+  stripes(-p * 620 + 300, '#FFFFFF', 1, 4, 0);
+}
+
+function sceneTitle(t) {
+  // S02：白底、橙色条带继续左移、圆形商品图滑入、橙圆与金环落下、主标题两词落位
+  fillRect(-10, -10, DW + 20, DH + 20, '#FFFDF9');
+  const pin = ease.out(seg(t, 0.26, 2.3));
+  stripes(-pin * 620 + 300, ORANGE, 1 - seg(t, 1.9, 2.7), 4, 1);
+  goldLine(-10, 300, 66, 264, 0.7, 0.85 * (1 - seg(t, 3.0, 3.5)));
+
+  const inP = ease.out(seg(t, 0.78, 1.34));
+  const cx = 60 + (205 - 60) * inP;
+  const cy = 430 + (192 - 430) * inP;
+  const r = 163;
+  circlePhoto(cx, cy, r);
+
+  const discP = ease.outBack(seg(t, 1.42, 1.78));
+  if (discP > 0.02) {
+    ctx.save(); ctx.globalAlpha *= Math.min(1, discP * 2);
+    ctx.fillStyle = ORANGE_HI;
+    ctx.beginPath(); ctx.arc(315, 75, 70 * (0.72 + 0.28 * discP), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  const ringP = ease.out(seg(t, 1.5, 1.95));
+  if (ringP > 0.02) {
+    ctx.save(); ctx.globalAlpha *= ringP;
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.arc(400, 207, 92, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  const w1 = ease.out(seg(t, 1.55, 1.78)), w2 = ease.out(seg(t, 1.74, 1.98));
+  if (w1 > 0.01) {
+    ctx.save(); ctx.globalAlpha *= w1;
+    spacedText('年终', 350, 196 + 6 * (1 - w1), 27, ORANGE, 'HeavySC', 3.4);
+    ctx.restore();
+  }
+  if (w2 > 0.01) {
+    ctx.save(); ctx.globalAlpha *= w2;
+    spacedText('焕新', 435, 196 + 6 * (1 - w2), 27, ORANGE, 'HeavySC', 3.4);
+    ctx.restore();
+  }
+  // 末段整组上移淡出
+  const out = ease.inOut(seg(t, 3.0, 3.65));
+  if (out > 0.001) {
+    ctx.save();
+    ctx.globalAlpha *= 1 - out;
+    ctx.translate(0, -26 * out);
+    circlePhoto(cx, cy, r);
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.arc(400, 207, 92, 0, Math.PI * 2); ctx.stroke();
+    spacedText('年终焕新', 350, 196, 27, ORANGE, 'HeavySC', 3.4);
+    ctx.restore();
+  }
+  if (out > 0.001) { // 用白场压住残留
+    ctx.save(); ctx.globalAlpha = out * 0.9;
+    fillRect(-10, -10, DW + 20, DH + 20, '#FFFDF9'); ctx.restore();
+  }
+}
+
+function sceneHeadline(t) {
+  // S03：橙底、右侧圆形腕表图与橙圆金环、左侧两行黑体标题；入场先用白底＋橙色条带扫过
+  const toOrange = ease.inOut(seg(t, 4.28, 4.86));
+  fillRect(-10, -10, DW + 20, DH + 20, '#FFFDF9');
+  if (toOrange > 0.001) {
+    ctx.save(); ctx.globalAlpha = toOrange;
+    fillRect(-10, -10, DW + 20, DH + 20, ORANGE); ctx.restore();
+  }
+  if (t < 4.9) stripes(760 - ease.out(seg(t, 4.0, 4.8)) * 900, ORANGE, 1 - seg(t, 4.5, 4.9), 5, 5);
+  const flash = 1 - ease.out(seg(t, 3.99, 4.62));
+  const outP = ease.inOut(seg(t, 9.2, 10.0));
+  ctx.save();
+  ctx.globalAlpha *= 1 - outP;
+  ctx.translate(0, -34 * outP);
+
+  const inCard = ease.out(seg(t, 4.34, 4.95));
+  const cx = 430 + 120 * (1 - inCard), cy = 172;
+  const discP = ease.out(seg(t, 4.4, 4.85));
+  if (discP > 0.02) {
+    ctx.save(); ctx.globalAlpha *= discP;
+    ctx.fillStyle = ORANGE_HI;
+    ctx.beginPath(); ctx.arc(286, 168, 78, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  circlePhoto(cx, cy, 132);
+  ctx.save(); ctx.globalAlpha *= ease.out(seg(t, 4.5, 5.0));
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.arc(430, 172, 148, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  goldLine(470, 330, 620, 356, 0.7, 0.8 * discP);
+  goldLine(80, 40, 130, 8, 0.7, 0.6 * discP);
+
+  const L1 = ease.out(seg(t, 4.95, 5.2)), L2 = ease.out(seg(t, 5.2, 5.5));
+  // 左侧竖白线
+  ctx.save();
+  ctx.globalAlpha *= L1;
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(86, 140, 2.4, 112);
+  ctx.restore();
+  if (L1 > 0.01) {
+    ctx.save(); ctx.globalAlpha *= L1;
+    spacedText('精选好物', 96, 184 + 8 * (1 - L1), 25, INK, 'HeavySC', 1.5);
+    ctx.restore();
+  }
+  if (L2 > 0.01) {
+    ctx.save(); ctx.globalAlpha *= L2;
+    spacedText('腕表上新', 96, 238 + 12 * (1 - L2), 44, INK, 'HeavySC', 1.5);
+    ctx.restore();
+  }
+  ctx.restore();
+  if (flash > 0.001) {
+    ctx.save(); ctx.globalAlpha = flash;
+    fillRect(-10, -10, DW + 20, DH + 20, '#FFFFFF'); ctx.restore();
+  }
+}
+
+// S04–S06：黑色菱形板 + 菱形商品卡 + 信息块
+function blackPanel(t) {
+  // 黑板：S04 从左上斜扫入，S06 从左侧退出
+  const inP = ease.out(seg(t, 10.9, 11.35));
+  const outP = ease.inOut(seg(t, 18.78, 19.4));
+  const x = -760 * (1 - inP) - 1500 * outP;
+  const y = -470 * (1 - inP) - 60 * outP;
+  const fullH = t < 12.9 ? 470 : 262;   // 信息卡段留出底部橙色带
+  ctx.save();
+  ctx.translate(320 + x, 0 + y); ctx.rotate(-1.4 * Math.PI / 180);
+  ctx.fillStyle = INK;
+  ctx.fillRect(-700, -560, 1400, fullH + 560);
+  ctx.restore();
+}
+
+function diamondCard(t) {
+  // 菱形商品卡（中心、旋转、缩放），S04 进入 → S05 落位 → S06 退出
+  let cx = 350, cy = 150, rot = -8 * Math.PI / 180, half = 120, alpha = 1;
+  const inP = ease.out(seg(t, 10.98, 11.5));
+  const settle = ease.outBack(seg(t, 12.92, 13.62));
+  const drift = seg(t, 13.6, 18.756);
+  cx = 150 + (350 - 150) * inP + drift * 3;
+  cy = 250 + (150 - 250) * inP - drift * 2;
+  rot = (-16 + 8 * inP) * Math.PI / 180 - 0.026 * settle + 0.004 * drift;
+  half = 96 + 24 * inP;
+  if (t > T.s6) { alpha = 0; }
+  if (alpha <= 0.01) return;
+
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  // 橙色菱形色块（在卡片右下后方）
+  fillDiamond(cx + 78 * inP, cy - 44 * inP, half * 0.78 * inP, ORANGE_HI);
+  // 细金菱形框（略大于卡片）
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(rot);
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 0.8;
+  const s = half * Math.SQRT2 * 1.14;
+  ctx.strokeRect(-s / 2, -s / 2, s, s);
+  ctx.restore();
+  // 卡片：深灰底 + 商品照片（照片随卡片一起旋转）
+  const s2 = half * Math.SQRT2;
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(rot);
+  ctx.beginPath(); ctx.rect(-s2 / 2, -s2 / 2, s2, s2); ctx.clip();
+  ctx.fillStyle = '#141414'; ctx.fillRect(-s2 / 2, -s2 / 2, s2, s2);
+  drawPhoto(-s2 * 0.6, -s2 * 0.6, s2 * 1.2, s2 * 1.2);
+  ctx.restore();
+  ctx.restore();
+  // 卡片外侧一条细金直线（原片卡片上方）
+  goldLine(cx - 110, cy - 168, cx + 40, cy - 168, 0.7, 0.65 * inP);
+  // S04 卡下方的品名
+  if (t < T.s5) {
+    const np = ease.out(seg(t, 11.35, 11.65));
+    if (np > 0.01) {
+      ctx.save(); ctx.globalAlpha *= np;
+      spacedText('智能腕表', 300, 322 + 6 * (1 - np), 22, ORANGE_HI, 'HeavySC', 1.2);
+      ctx.restore();
+    }
+  }
+}
+
+function infoPanel(t) {
+  // S05–S06 左侧文字块
+  if (t < T.s5 || t > T.s6 + 0.1) return;
+  const fade = 1 - ease.inOut(seg(t, 18.78, 19.2));
+  ctx.save();
+  ctx.globalAlpha *= fade;
+  ctx.translate(-40 * ease.inOut(seg(t, 18.78, 19.2)), 0);
+  const r1 = ease.out(seg(t, 12.95, 13.15));
+  ctx.save(); ctx.globalAlpha *= r1;
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(88, 55, 1.6, 176);
+  ctx.restore();
+  if (r1 > 0.01) {
+    ctx.save(); ctx.globalAlpha *= r1;
+    spacedText('智能腕表', 98, 98 + 6 * (1 - r1), 22, ORANGE_HI, 'HeavySC', 1.2);
+    ctx.restore();
+  }
+  const body = ['经典黑配色', '圆形表盘 简洁盘面', '全天候智能腕表'];
+  body.forEach((line, i) => {
+    const p = ease.out(seg(t, 13.18 + i * 0.1, 13.4 + i * 0.1));
+    if (p <= 0.01) return;
+    ctx.save(); ctx.globalAlpha *= p;
+    setFont(12.5, 'Puhui'); ctx.fillStyle = PAPER;
+    ctx.fillText(line, 98, 128 + i * 17.5 + 5 * (1 - p));
+    ctx.restore();
+  });
+  const bigP = ease.out(seg(t, 13.48, 13.72));
+  if (bigP > 0.01) {
+    ctx.save(); ctx.globalAlpha *= bigP;
+    spacedText('新品', 98, 222 + 8 * (1 - bigP), 34, PAPER, 'HeavySC', 2);
+    ctx.restore();
+  }
+  // 四角线框小图标：先后闪入闪出
+  const ic = (t0, t1) => Math.min(seg(t, t0, t0 + 0.25), 1 - seg(t, t1, t1 + 0.25));
+  wireIcon(516, 16, 74, 28, ic(13.25, 15.0));
+  wireIcon(30, 286, 74, 28, ic(15.1, 17.2));
+  dots(40, 52, ic(13.3, 16.4));
+  ctx.restore();
+}
+
+function sceneInfo(t) {
+  // S06 底：橙底 + 斜向条带横扫
+  fillRect(-10, -10, DW + 20, DH + 20, ORANGE);
+  const inS = ease.out(seg(t, 10.9, 11.9));
+  if (t < 11.9) stripes(-inS * 700 + 460, ORANGE, 1 - seg(t, 11.2, 11.9), 5, 2);
+  blackPanel(t);
+  if (t >= T.s5 && t <= T.s6 + 0.05) { infoPanel(t); diamondCard(t); }
+  if (t >= T.s4 && t < T.s5) { diamondCard(t); }
+  const outS = ease.inOut(seg(t, 18.76, 19.6));
+  if (t > 18.7 && outS < 1) {
+    stripes(-outS * 900 + 620, ORANGE, 1, 5, 2);
+    stripes(-outS * 900 + 300, INK, 0.9, 6, 3);
+  }
+}
+
+function sceneDiamondIntro(t) {
+  // S07：橙底 + 中央黑菱形 + 细金菱形框线扩张 + 黑色菱形板斜扫入
+  fillRect(-10, -10, DW + 20, DH + 20, ORANGE);
+  const dP = ease.outBack(seg(t, 20.62, 20.9));
+  if (dP > 0.02) fillDiamond(325, 180, 26 * dP, INK);
+  const f1 = ease.out(seg(t, 20.62, 21.4));
+  if (f1 > 0.02) {
+    ctx.save(); ctx.globalAlpha *= 0.85 * f1;
+    strokeDiamond(320, 180, 40 + 285 * f1, 'rgba(116,70,8,0.9)', 1.1);
+    ctx.restore();
+  }
+  const f2 = ease.out(seg(t, 20.8, 21.5));
+  if (f2 > 0.02) {
+    ctx.save(); ctx.globalAlpha *= 0.6 * f2;
+    strokeDiamond(320, 180, 40 + 210 * f2, 'rgba(116,70,8,0.75)', 0.9);
+    ctx.restore();
+  }
+  goldLine(30, 300, 200, 356, 0.9, 0.6 * f1);
+  goldLine(430, 10, 610, 70, 0.9, 0.6 * f2);
+  // 黑色菱形板从左上斜扫入
+  const p = ease.inOut(seg(t, 21.08, 21.78));
+  if (p > 0.001) {
+    const x = -560 + 900 * p + 320, y = -520 + 940 * p + 180;
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(-0.13);
+    ctx.fillStyle = INK;
+    ctx.fillRect(-780, -780, 1560, 1560);
+    ctx.restore();
+  }
+  if (t > 21.42) brandCard(t);
+}
+
+function brandCard(t) {
+  // 品牌卡本体：商品方卡 + 橙色菱形内圆形徽标（S07 尾入场，S08 停留）
+  fillRect(-10, -10, DW + 20, DH + 20, INK);
+  const z = 1 + 0.022 * seg(t, 21.9, 23.341);
+  ctx.save();
+  const a = Math.min(1, ease.out(seg(t, 21.45, 21.95)) + ease.out(seg(t, 23.05, 23.3)));
+  ctx.globalAlpha *= a;
+  ctx.translate(320, 180); ctx.scale(z, z); ctx.translate(-320, -180);
+  // 商品方卡（45° 摆放）
+  const cx = 366, cy = 152, half = 192;
+  const gp = ease.out(seg(t, 21.45, 21.95));
+  fillDiamond(cx + 34, cy + 20, half * 0.92, ORANGE_HI);
+  const s2 = half * Math.SQRT2;
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
+  ctx.beginPath(); ctx.rect(-s2 / 2, -s2 / 2, s2, s2); ctx.clip();
+  ctx.fillStyle = '#121212'; ctx.fillRect(-s2 / 2, -s2 / 2, s2, s2);
+  drawPhoto(-s2 * 0.58, -s2 * 0.58, s2 * 1.16, s2 * 1.16);
+  ctx.restore();
+  ctx.restore();
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 0.8;
+  const s3 = half * Math.SQRT2 * 1.16;
+  ctx.strokeRect(-s3 / 2, -s3 / 2, s3, s3);
+  ctx.restore();
+  goldLine(cx - 120, cy - 200, cx + 40, cy - 200, 0.7, 0.7 * gp);
+  // 橙色菱形 + 白色圆环徽标
+  const bp = ease.outBack(seg(t, 21.5, 21.98));
+  fillDiamond(122, 224, 94 * (0.6 + 0.4 * bp), ORANGE_HI);
+  badge(122, 224, 0.68 * (0.6 + 0.4 * bp), bp);
+  ctx.restore();
+  // 出口：橙色菱形扫入
+  const outS = ease.inOut(seg(t, 23.04, 23.4));
+  if (outS > 0.001) stripes(-outS * 900 + 520, ORANGE, 1, 5, 4);
+}
+
+function sceneEnd(t) {
+  // S09：橙底中央黑菱形 + 白色圆环徽标 + 细黑／金框线
+  fillRect(-10, -10, DW + 20, DH + 20, ORANGE);
+  const p = ease.out(seg(t, 23.341, 24.1));
+  const grow = 1 + 0.03 * seg(t, 24.0, 25.125);
+  ctx.save();
+  ctx.translate(320, 180); ctx.scale(grow, grow); ctx.translate(-320, -180);
+  // 外侧细框
+  ctx.save(); ctx.globalAlpha *= 0.9 * p;
+  strokeDiamond(320, 180, 152, 'rgba(20,20,20,0.7)', 0.9);
+  ctx.restore();
+  // 橙色高光菱形（右下偏移）
+  ctx.save(); ctx.globalAlpha *= 0.85 * p;
+  fillDiamond(330, 190, 138, ORANGE_HI);
+  ctx.restore();
+  fillDiamond(320, 180, 128, INK);
+  badge(320, 180, 0.72 * (0.92 + 0.08 * p), p);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- frame
+async function renderAt(t) {
+  begin();
+  ctx.clearRect(0, 0, DW, DH);
+  if (t < T.s2) { sceneIntro(t); }
+  else if (t < T.s3) { sceneTitle(t); }
+  else if (t < T.s4) { sceneHeadline(t); }
+  else if (t < T.s7) { sceneInfo(t); }
+  else if (t < T.s8) { sceneDiamondIntro(t); }
+  else if (t < T.s9) { brandCard(t); }
+  else { sceneEnd(t); }
+}
+
+(async () => {
+  IMG = new Image();
+  IMG.src = 'product.png';
+  await IMG.decode();
+  setFont(24, 'HeavySC');
+  await document.fonts.load('24px HeavySC', '好物精选腕表系列年终焕新精选好物腕表上新智能经典黑配色圆形表盘简洁盘面全天候新品');
+  setFont(16, 'Puhui');
+  await document.fonts.load('16px Puhui', '经典黑配色圆形表盘简洁盘面全天候智能腕表WATCH SERIES');
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => { window.__error = String(e); });
+</script>
+</body>
+</html>

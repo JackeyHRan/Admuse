@@ -1,0 +1,236 @@
+/* 仅由懒加载的 NodeCanvasView 引入，确保 index.css 零膨胀。
+   全部色彩严格走 DESIGN.md @theme 语义令牌，亮色/深色自动对齐。 */
+@import "@xyflow/react/dist/style.css";
+
+.studio-node-canvas {
+  --xy-background-color: var(--color-bg);
+  --xy-background-pattern-dots-color-default: color-mix(in srgb, var(--color-ink4) 38%, transparent);
+  --xy-edge-stroke-default: var(--color-line2);
+  --xy-edge-stroke-selected-default: var(--color-acc);
+  --xy-edge-stroke-width-default: 1.5;
+  --xy-connectionline-stroke-default: var(--color-acc);
+  --xy-connectionline-stroke-width-default: 2;
+  --xy-selection-background-color-default: var(--color-accs);
+  --xy-selection-border-default: 1px solid var(--color-acc);
+  --xy-minimap-background-color-default: var(--color-card);
+  --xy-minimap-mask-background-color-default: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  --xy-minimap-node-background-color-default: var(--color-raise);
+  --xy-minimap-node-stroke-color-default: var(--color-line2);
+  --xy-attribution-background-color-default: transparent;
+}
+
+.studio-node-canvas .react-flow__node {
+  overflow: visible;
+}
+
+.studio-node-canvas .react-flow__node-section {
+  z-index: -1 !important;
+}
+
+.studio-node-canvas .react-flow__edge-path {
+  transition: stroke 140ms ease, stroke-width 140ms ease, stroke-opacity 140ms ease;
+}
+
+.studio-node-canvas .react-flow__edge:hover .react-flow__edge-path {
+  stroke: var(--color-acc) !important;
+  stroke-opacity: 1 !important;
+  stroke-width: 2.5 !important;
+}
+
+.studio-node-canvas .react-flow__attribution {
+  font-size: 10px;
+  color: var(--color-ink4);
+  opacity: 0.45;
+  padding: 2px 6px;
+}
+
+.studio-node-canvas .react-flow__attribution a {
+  color: inherit;
+}
+
+.studio-node-canvas .react-flow__minimap {
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+/* 自定义语义端口 Handle：不裁切，悬停微放，严格按类型着色 */
+.studio-node-canvas .canvas-handle {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-card);
+  background: var(--color-line2);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 12%, transparent);
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.studio-node-canvas .canvas-handle:hover,
+.studio-node-canvas .canvas-handle.connectingfrom,
+.studio-node-canvas .canvas-handle.connectingto {
+  transform: scale(1.28);
+  background: var(--color-acc);
+  box-shadow: 0 0 0 3px var(--color-accs);
+}
+
+.studio-node-canvas .canvas-handle-connected {
+  background: var(--color-acc);
+}
+
+.studio-node-canvas .canvas-handle-first-frame {
+  background: var(--color-violet);
+}
+
+.studio-node-canvas .canvas-handle-first-frame:hover,
+.studio-node-canvas .canvas-handle-first-frame.connectingto {
+  background: var(--color-violet);
+  box-shadow: 0 0 0 3px var(--color-violets);
+}
+
+.studio-node-canvas .canvas-handle-audio {
+  background: var(--color-ok);
+}
+
+.studio-node-canvas .canvas-handle-audio:hover,
+.studio-node-canvas .canvas-handle-audio.connectingfrom,
+.studio-node-canvas .canvas-handle-audio.connectingto {
+  background: var(--color-ok);
+  box-shadow: 0 0 0 3px var(--color-oks);
+}
+
+/* 悬浮快捷 `+` 按钮：静息隐藏，悬浮/选中卡片时平滑显现 */
+.canvas-quick-plus {
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 150ms ease, transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.canvas-node-card:hover .canvas-quick-plus,
+.canvas-node-card-selected .canvas-quick-plus,
+.canvas-quick-plus:focus-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.canvas-node-card:hover .canvas-quick-label,
+.canvas-node-card-selected .canvas-quick-label {
+  opacity: 0;
+}
+
+/* 量化 Zoom LOD：中远景自动隐去端口文字标签与悬浮加号，宏观一览干净如 Figma */
+.studio-node-canvas[data-zoom-lod="compact"] .canvas-handle-label,
+.studio-node-canvas[data-zoom-lod="overview"] .canvas-handle-label,
+.studio-node-canvas[data-zoom-lod="overview"] .canvas-quick-plus {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 节点卡片静息与选中质感（节点内绝不叠 backdrop-filter，避免缩放 GPU 闪烁） */
+.canvas-node-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.canvas-node-card:hover {
+  border-color: var(--color-line2);
+  box-shadow: var(--shadow-lift);
+}
+
+.canvas-node-card-selected {
+  border-color: var(--color-acc);
+  box-shadow: 0 0 0 2px var(--color-accs), var(--shadow-lift);
+}
+
+/* GroupSectionNode 分区框质感（无 backdrop-filter，Apple Freeform 柔和分区） */
+.canvas-section-frame {
+  border-radius: 20px;
+  border: 1.5px dashed var(--color-line2);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.canvas-section-frame-selected {
+  border-style: solid;
+  border-color: var(--color-acc);
+  box-shadow: 0 0 0 2px var(--color-accs);
+}
+
+.canvas-section-neutral {
+  background: color-mix(in srgb, var(--color-raise) 72%, transparent);
+}
+.canvas-section-blue {
+  background: color-mix(in srgb, var(--color-acc) 5%, var(--color-card));
+  border-color: color-mix(in srgb, var(--color-acc) 26%, var(--color-line));
+}
+.canvas-section-violet {
+  background: color-mix(in srgb, var(--color-violet) 5%, var(--color-card));
+  border-color: color-mix(in srgb, var(--color-violet) 26%, var(--color-line));
+}
+.canvas-section-green {
+  background: color-mix(in srgb, var(--color-ok) 5%, var(--color-card));
+  border-color: color-mix(in srgb, var(--color-ok) 26%, var(--color-line));
+}
+.canvas-section-amber {
+  background: color-mix(in srgb, var(--color-warn) 5%, var(--color-card));
+  border-color: color-mix(in srgb, var(--color-warn) 28%, var(--color-line));
+}
+
+.studio-node-canvas .react-flow__resize-control.handle {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-card);
+  background: var(--color-acc);
+}
+
+.studio-node-canvas .react-flow__resize-control.line {
+  border-color: color-mix(in srgb, var(--color-acc) 55%, transparent);
+}
+
+@keyframes canvas-node-focus-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-acc) 55%, transparent), var(--shadow-lift);
+  }
+  45% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-acc) 18%, transparent), var(--shadow-lift);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-acc) 0%, transparent), var(--shadow-card);
+  }
+}
+
+.canvas-node-focus-flash {
+  border-color: var(--color-acc) !important;
+  animation: canvas-node-focus-ring 1.4s ease-out 1;
+}
+
+/* Agent 实时编排：新增节点轻量入场 + 正在编辑节点克制蓝晕（零霓虹、零 backdrop-filter） */
+@keyframes canvas-node-agent-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.canvas-node-agent-enter {
+  animation: canvas-node-agent-in 220ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+.canvas-node-agent-active {
+  border-color: var(--color-acc) !important;
+  box-shadow: 0 0 0 3px var(--color-accs), var(--shadow-lift);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-node-focus-flash,
+  .canvas-node-agent-enter {
+    animation: none !important;
+  }
+}

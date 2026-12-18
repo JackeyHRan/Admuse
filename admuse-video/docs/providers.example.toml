@@ -1,0 +1,56 @@
+# Public example only. No real address or credential belongs in this file.
+# Copy to ~/.config/admuse-video/providers.toml (or VK_PROVIDERS_FILE),
+# replace placeholders in YOUR copy, chmod 600 it, and never commit that copy.
+# Environment variables override TOML. TokenHub keys are env-only.
+
+mode = 'byo'
+
+[byo]
+provider = 'rpc'  # Remove this key for direct built-in vendor BYO channels.
+
+[rpc]
+base_url = 'https://rpc.example.invalid'  # Replace with your authorized gateway.
+vk_rpc_token = 'your-rpc-token'  # Or export VK_RPC_TOKEN instead.
+
+# Direct vendor BYO alternatives below are commented out intentionally.
+# Keep mode='byo', remove [byo] provider='rpc', then enable only your channels.
+# Direct vendor defaults: image=gpt-image-1, video=sd25.
+# TTS/ASR still need explicit --engine volcano / --provider tencent,
+# or VK_TTS_ENGINE=volcano / VK_ASR_PROVIDER=tencent.
+
+# [openai_image]
+# base_url = 'https://api.openai.com/v1'
+# openai_api_key = 'your-openai-key'
+# image_model = 'gpt-image-1'
+
+# [seedance]
+# base_url = 'https://ark.cn-beijing.volces.com'
+# ark_api_key = 'your-ark-key'
+# sd25_model = 'your-seedance-2.5-model-or-endpoint-id'
+# sd20_fast_model = 'your-seedance-fast-model-or-endpoint-id'
+
+# [kling]
+# base_url = 'https://api-beijing.klingai.com'
+# kling_access_key = 'your-access-key'
+# kling_secret_key = 'your-secret-key'
+
+# [volcano_tts]
+# base_url = 'https://openspeech.bytedance.com'
+# volc_tts_appid = 'your-appid'
+# volc_tts_token = 'your-token'
+# Cluster is env-only: export VOLC_TTS_CLUSTER=volcano_tts
+
+# [tencent_asr]
+# base_url = 'https://asr.cloud.tencent.com'
+# tencentcloud_secret_id = 'your-secret-id'
+# tencentcloud_secret_key = 'your-secret-key'
+# tencent_asr_appid = 'your-appid'
+
+# Optional global image/video defaults use VK_DEFAULT_IMAGE_MODEL and
+# VK_DEFAULT_VIDEO_MODEL, or default_image_model/default_video_model in the
+# current mode's [byo] or [tokenhub] section (not in [rpc]).
+# Do not set them unless you intend to override the selected bundle's defaults.
+# No [tokenhub] API key: export TOKENHUB_API_KEY_PERSONAL for TokenHub instead.
+# RPC Qwen3 TTS is explicit: vk tts --engine qwen3 --ref local.wav --ref-text '...'
+# It does not support canvas Voice(engine='qwen3') or persona lookup via --voice.
+# See byo-providers.md for limits and opt-in, potentially billable smoke tests.

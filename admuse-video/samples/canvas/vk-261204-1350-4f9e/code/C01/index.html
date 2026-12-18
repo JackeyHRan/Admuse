@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C01 · 白鞋专区 版式页</title>
+<style>
+@font-face{font-family:'SHHeavy';src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype');font-weight:900}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#ffffff}
+body{font-family:'SHHeavy',sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#ffffff}
+
+/* 顶部标题行 */
+#title{position:absolute;left:0;top:48px;width:1080px;text-align:center;
+  font-size:82px;line-height:100px;color:#0d0d0d;letter-spacing:.46em;text-indent:.46em;white-space:nowrap}
+
+/* 三块照片面板：浅中性无缝底 + 商品图（正片叠底融成棚拍感照片） */
+.panel{position:absolute;overflow:hidden}
+.panel .bg{position:absolute;inset:0}
+.panel .photo{position:absolute;inset:0;mix-blend-mode:multiply;will-change:transform}
+.panel .photo img{position:absolute;display:block}
+
+#panel-foot{left:24px;top:159px;width:513px;height:963px}
+#panel-foot .bg{background:linear-gradient(170deg,#efe9e1 0%,#e6ddd2 62%,#ded4c8 100%)}
+/* 商品图：宽 1240px，取景中心落在图内 (395,500) —— 一双鞋的中近景 */
+#panel-foot .photo img{width:1240px;height:1240px;left:-222px;top:-124px}
+
+#panel-detail{left:633px;top:189px;width:423px;height:417px}
+#panel-detail .bg{background:linear-gradient(200deg,#f4f3f0 0%,#ecebe7 100%)}
+/* 商品图：宽 1150px，取景中心 (720,420) —— 鞋头与鞋带局部近景 */
+#panel-detail .photo img{width:1150px;height:1150px;left:-597px;top:-263px}
+
+#panel-wide{left:24px;top:1218px;width:1035px;height:510px}
+#panel-wide .bg{background:linear-gradient(160deg,#ecebe8 0%,#e2e1e4 70%,#dbdae2 100%)}
+/* 商品图：宽 1750px，取景中心 (440,480) —— 鞋面特写 */
+#panel-wide .photo img{width:1750px;height:1750px;left:-234px;top:-565px}
+
+/* 细黑框红字卡 */
+#badge{position:absolute;left:633px;top:696px;width:426px;height:426px;
+  background:#ffffff;border:15px solid #0d0d0d;text-align:center;overflow:hidden}
+#badge .big{position:absolute;left:0;top:44px;width:100%;font-size:118px;line-height:126px;color:#d30000;letter-spacing:.02em}
+#badge .l1{position:absolute;left:0;top:210px;width:100%;font-size:52px;line-height:60px;color:#0d0d0d;letter-spacing:.06em}
+#badge .l2{position:absolute;left:0;top:278px;width:100%;font-size:52px;line-height:60px;color:#0d0d0d;letter-spacing:.06em}
+
+/* 底部小字 */
+#footer{position:absolute;left:0;top:1796px;width:1080px;text-align:center;
+  font-size:44px;line-height:52px;color:#5a5a5a;letter-spacing:.05em;white-space:nowrap}
+#footer span{display:inline-block}
+</style>
+<div id="stage">
+  <div id="title">白鞋专区</div>
+
+  <div class="panel" id="panel-foot"><div class="bg"></div><div class="photo"><img src="sneakers.png" alt=""></div></div>
+  <div class="panel" id="panel-detail"><div class="bg"></div><div class="photo"><img src="sneakers.png" alt=""></div></div>
+
+  <div id="badge"><div class="big">上新</div><div class="l1">百搭</div><div class="l2">日常</div></div>
+
+  <div class="panel" id="panel-wide"><div class="bg"></div><div class="photo"><img src="sneakers.png" alt=""></div></div>
+
+  <div id="footer"><span>#</span><span>白</span><span>鞋</span><span>专</span><span>区</span></div>
+</div>
+<script src="anim.js"></script>
+<script>
+window.DEMO={width:1080,height:1920,fps:24,duration:241/24};
+window.__ready=false;
+const {seg,ease}=VKAnim;
+
+const el=id=>document.querySelector(id);
+const titleEl=el('#title'), footEl=el('#panel-foot'), detailEl=el('#panel-detail'),
+      badgeEl=el('#badge'), wideEl=el('#panel-wide'), stageEl=el('#stage');
+const footImg=el('#panel-foot .photo'), detailImg=el('#panel-detail .photo'), wideImg=el('#panel-wide .photo');
+const footBg=el('#panel-foot .bg'), detailBg=el('#panel-detail .bg'), wideBg=el('#panel-wide .bg');
+const chars=[...document.querySelectorAll('#footer span')];
+
+// 面板内照片的连续推拉：原片实测 竖面板 4.4%/10s 推远并向左漂移；小面板 74%/10s 推近；通栏面板 27%/10s 推近
+const fadeIn=(t,a,b)=>ease.inOut(seg(t,a,b));
+
+window.renderAt=async t=>{
+  const g=Math.min(t,DEMO.duration);
+
+  // ---- 入场：整页从全白淡入（标题先实，面板与卡片随后，底部小字逐字显）
+  titleEl.style.opacity=fadeIn(g,0.22,0.90);
+  const pFoot=fadeIn(g,0.30,1.32), pDetail=fadeIn(g,0.30,1.32), pWide=fadeIn(g,0.30,1.30);
+  footEl.style.opacity=pFoot; detailEl.style.opacity=pDetail; wideEl.style.opacity=pWide;
+  badgeEl.style.opacity=fadeIn(g,0.32,1.28);
+
+  // 底部小字自左向右逐字出现（0.62 → 1.83）
+  const span=1.83-0.62, step=span/chars.length;
+  chars.forEach((c,i)=>{
+    const a=0.62+i*step*0.86, b=Math.min(1.83,a+step*0.75);
+    c.style.opacity=ease.inOut(seg(g,a,b));
+  });
+
+  // ---- 面板内照片推拉（连续，跟随全片时间）
+  const k=g/10.0417;
+  // 竖面板：推远到 0.955 倍，向左漂移约 13% 面板宽
+  const sA=1.046-0.046*k;
+  const dxA=(6.5-13.5*k);              // 百分比，相对面板宽
+  footImg.style.transform=`translate(${dxA}%,0) scale(${sA})`;
+  // 小面板：推近 1.55 倍，略向上左漂
+  const sB=0.78+0.82*k;                // 0.78 → 1.60
+  detailImg.style.transform=`translate(${-6.0*k}%,${-5.0*k}%) scale(${sB})`;
+  // 通栏面板：推近到 1.27 倍，中心约面板中心
+  const sC=1.00+0.27*k;
+  wideImg.style.transform=`scale(${sC})`;
+
+  // ---- 退场：9.25 → 9.85 整页一起淡出到全白（实测近似 (1-p)^3）
+  const p=seg(g,9.25,9.85);
+  stageEl.style.opacity=Math.pow(1-p,3);
+};
+(async()=>{
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready=true;
+})().catch(error=>{window.__error=String(error)});
+</script>
+</html>

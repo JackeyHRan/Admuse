@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C01 · 撞色开场</title>
+<style>
+@font-face{font-family:Pop;src:url(../../assets/fonts/SmileySans-Oblique.ttf) format('truetype');font-weight:400;font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1080px;overflow:hidden;background:#F2E543}
+body{font-family:Pop,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1080px;overflow:hidden;background:#F2E543}
+.abs{position:absolute}
+.full{position:absolute;inset:0}
+img{display:block}
+/* ---------- 通用文字块 ---------- */
+.bigline{font-family:Pop;color:#AA0150;line-height:.94;letter-spacing:-.01em;white-space:nowrap}
+/* ---------- 分屏瓦片 ---------- */
+.tile{position:absolute;overflow:hidden}
+.tile .inner{position:absolute;inset:0}
+.tiletext{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.diagstripe{background-image:repeating-linear-gradient(38deg,#F2E543 0 11px,#AA0150 11px 22px)}
+.dotband{background-image:radial-gradient(circle at 3px 3px,#AA0150 2.2px,transparent 2.6px);background-size:11px 11px}
+.mark{position:absolute;background:#AA0150}
+/* ---------- 徽标 ---------- */
+#badge{position:absolute;left:0;top:0;width:100%;height:100%}
+</style>
+<div id="stage">
+  <!-- 片头波浪线 -->
+  <svg id="waveSvg" class="full" viewBox="0 0 1080 1080" preserveAspectRatio="none" style="pointer-events:none">
+    <path id="wavePath" d="" fill="none" stroke="#AA0150" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+
+  <!-- 整屏文字块（2.00–2.98s） -->
+  <div id="fullText" class="full" style="visibility:hidden">
+    <div class="abs" id="ftRules" style="left:0;top:0;width:1080px;height:1080px"></div>
+    <div class="abs" id="ftText" style="left:0;top:0;width:1080px;height:1080px"></div>
+    <div class="abs" id="ftMarks" style="left:0;top:0;width:1080px;height:1080px"></div>
+  </div>
+
+  <!-- 分屏瓦片层（S02） -->
+  <div id="grid" class="full" style="visibility:hidden">
+    <div class="tile" id="tTL"><div class="inner" id="iTL"></div><div class="tiletext" id="xTL"></div></div>
+    <div class="tile" id="tTR"><div class="inner"><img id="imgTR" src="../../assets/img/face.png" alt=""></div></div>
+    <div class="tile" id="tBL"><div class="inner"><img id="imgBL" src="../../assets/img/face.png" alt=""></div></div>
+    <div class="tile" id="tBR"><div class="inner" id="iBR"></div><div class="tiletext" id="xBR"></div></div>
+    <div class="abs" id="ribTA"></div><div class="abs" id="ribTB"></div><div class="abs" id="ribBA"></div><div class="abs" id="ribBB"></div>
+    <div class="abs" id="gMarks" style="left:0;top:0;width:1080px;height:1080px"></div>
+  </div>
+
+  <!-- 大字版式层（S03 后段 + S04） -->
+  <div id="wide" class="full" style="visibility:hidden">
+    <div class="abs" id="magPanel" style="left:0;top:0;width:1080px;height:1080px;background:#AA0150"></div>
+    <div class="abs" id="headA" style="left:0;top:0;width:1080px;height:1080px"></div>
+    <div class="abs" id="headB" style="left:0;top:0;width:1080px;height:1080px"></div>
+    <div class="abs" id="wMarks" style="left:0;top:0;width:1080px;height:1080px"></div>
+    <div class="abs" id="cornerYellow1" style="background:#F2E543"></div>
+    <div class="abs" id="cornerYellow2" style="background:#F2E543"></div>
+  </div>
+
+  <!-- 人物照 + 图形块层（S03 前段与 S05 后段） -->
+  <div id="photoScene" class="full" style="visibility:hidden">
+    <div class="abs" style="left:0;top:0;width:1080px;height:1080px;overflow:hidden">
+      <img id="phFace" src="../../assets/img/face.png" style="position:absolute;left:0;top:0;width:1080px;height:1080px;object-fit:cover">
+    </div>
+    <div class="abs" id="blocks" style="left:0;top:0;width:1080px;height:1080px"></div>
+  </div>
+
+  <!-- 徽标层（S05 / S06 / S07） -->
+  <div id="badgeScene" class="full" style="visibility:hidden">
+    <div class="abs" id="badgeBg" style="inset:0;background:#AA0150"></div>
+    <div class="abs" style="left:0;top:0;width:1080px;height:1080px;overflow:hidden">
+      <img id="phBody" src="../../assets/img/body.png" style="position:absolute;left:0;top:0;width:1080px;height:1080px;object-fit:cover">
+    </div>
+    <div class="abs" id="badgeBands" style="left:0;top:0;width:1080px;height:1080px"></div>
+    <div class="abs" id="badgeDeco" style="left:0;top:0;width:1080px;height:1080px"></div>
+    <svg id="badgeSvg" class="full" viewBox="0 0 1080 1080" preserveAspectRatio="none"></svg>
+  </div>
+
+  <!-- 片尾黄块 -->
+  <div id="endWrap" class="full" style="visibility:hidden"><div class="abs" id="endBlocks" style="left:0;top:0;width:1080px;height:1080px"></div></div>
+</div>
+
+<script>
+const W=1080,H=1080,FPS=24,NFR=314,DUR=NFR/FPS;
+const Y='#F2E543', M='#AA0150';
+const F=n=>n/FPS;                       // 帧 → 秒
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const easeIO=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const easeOut=p=>1-Math.pow(1-p,3);
+const easeIn=p=>p*p*p;
+const $=id=>document.getElementById(id);
+const show=(el,on)=>{el.style.visibility=on?'visible':'hidden'};
+
+/* ---------------- 波浪线 ---------------- */
+function wavePoints({cx,cy,angle,len,amp,period,phase,reveal,from}){
+  const N=220, dir=[Math.cos(angle),Math.sin(angle)], nrm=[-Math.sin(angle),Math.cos(angle)];
+  const a=from==='tip'?0:(1-reveal)/2, b=from==='tip'?reveal:1-(1-reveal)/2;
+  let d='';
+  for(let i=0;i<=N;i++){
+    const u=i/N;
+    if(u<a-1e-6||u>b+1e-6) continue;
+    const s=(u-0.5)*len;
+    const off=amp*Math.sin((s/period)*Math.PI*2+phase);
+    const x=cx+dir[0]*s+nrm[0]*off, y=cy+dir[1]*s+nrm[1]*off;
+    d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+  }
+  return d;
+}
+function squiggleRule(el,x0,x1,y,amp,period,phase,thick,color){
+  el.innerHTML='';
+  const N=Math.max(24,Math.round((x1-x0)/6));
+  let d='';
+  for(let i=0;i<=N;i++){
+    const u=i/N, x=lerp(x0,x1,u);
+    const yy=y+amp*Math.sin((u*(x1-x0)/period)*Math.PI*2+phase);
+    d+=(d?'L':'M')+x.toFixed(1)+' '+yy.toFixed(1);
+  }
+  el.innerHTML=`<svg width="1080" height="1080" viewBox="0 0 1080 1080" style="position:absolute;left:0;top:0;overflow:visible"><path d="${d}" fill="none" stroke="${color||M}" stroke-width="${thick}" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------------- 文字块（瓦片/大字共用） ---------------- */
+const COPY_TILE=['撞色','开场'];
+const COPY_FULL=['撞色开场','撞出节奏'];
+const COPY_HEAD=['撞色开场','撞出节奏'];
+
+/* ---------------- 装饰符号 ---------------- */
+function marksHTML(list,color){
+  // list: [{x,y,type,s}]  x,y 为像素
+  return list.map(m=>{
+    const c=color||M, s=m.s||26;
+    if(m.type==='plus') return `<div style="position:absolute;left:${m.x-s/2}px;top:${m.y-s/2}px;width:${s*1.9}px;height:${s}px;transform:rotate(${m.r||0}deg)">
+      <div style="position:absolute;left:0;top:${s/2-s/7}px;width:100%;height:${s/3.5}px;background:${c}"></div>
+      <div style="position:absolute;left:${s*0.95-s/7}px;top:0;width:${s/3.5}px;height:100%;background:${c}"></div></div>`;
+    if(m.type==='eq') return `<div style="position:absolute;left:${m.x}px;top:${m.y}px;width:${s*1.6}px;transform:rotate(${m.r||0}deg)">
+      <div style="height:${s/3.2}px;background:${c};margin-bottom:${s/3}px"></div><div style="height:${s/3.2}px;background:${c}"></div></div>`;
+    if(m.type==='diamond') return `<div style="position:absolute;left:${m.x}px;top:${m.y}px;width:${s}px;height:${s}px;background:${c};transform:rotate(45deg)"></div>`;
+    return `<div style="position:absolute;left:${m.x}px;top:${m.y}px;width:${s}px;height:${s}px;border-radius:50%;background:${c}"></div>`;
+  }).join('');
+}
+
+/* =======================  渲染主函数  ======================= */
+const elWavePath=$('wavePath'), elWaveSvg=$('waveSvg');
+const grid=$('grid'), wide=$('wide'), photoScene=$('photoScene'), badgeScene=$('badgeScene'), endWrap=$('endWrap');
+
+function frame(t){
+  const fr=t*FPS;
+
+  /* ---------- A/B：片头波浪线（0 – 2.02s） ---------- */
+  let waveOn=t<2.02;
+  elWaveSvg.style.display=waveOn?'block':'none';
+  if(waveOn){
+    let cx=540, cy=540, angle=Math.PI/2, len=1080, amp=15, period=150, phase=0, reveal=1, from='mid', thick=15;
+    if(t<0.13){ elWavePath.setAttribute('d',''); }
+    else if(t<0.34){
+      const p=easeIO(seg(t,0.13,0.34));
+      reveal=p; len=1080; cy=540; cx=540; amp=15;
+      elWavePath.setAttribute('d',wavePoints({cx,cy,angle,len,amp,period,phase:0,reveal,from:'mid'}));
+    } else if(t<1.125){
+      phase=(t-0.34)*7.0;
+      amp=15+3*Math.sin((t-0.34)*5.0);
+      elWavePath.setAttribute('d',wavePoints({cx,cy,angle,len,amp,period,phase,reveal:1,from:'mid'}));
+    } else if(t<1.34){
+      const p=easeIO(seg(t,1.125,1.34));
+      angle=lerp(Math.PI/2,0,p);
+      len=lerp(1080,560,p);
+      cx=lerp(540,560,p); cy=lerp(540,510,p);
+      amp=lerp(16,11,p); period=lerp(150,120,p); phase=(t-0.34)*7.0;
+      elWavePath.setAttribute('d',wavePoints({cx,cy,angle,len,amp,period,phase,reveal:1,from:'mid'}));
+    } else if(t<1.62){
+      const p=easeOut(seg(t,1.34,1.62));
+      len=lerp(560,700,p); cx=540; cy=510; amp=11; period=120; phase=(t-1.34)*5.0;
+      elWavePath.setAttribute('d',wavePoints({cx,cy,angle:0,len,amp,period,phase,reveal:1,from:'mid'}));
+    } else {
+      // 1.62–2.02：一条线拆成上下两行，成为文字块的上下波浪规则线
+      const p=easeIO(seg(t,1.62,1.92));
+      const offs=[lerp(0,-175,p),lerp(0,168,p)];
+      let d='';
+      offs.forEach((o,i)=>{
+        const lp=clamp((p-i*0.22)/(1-i*0.22));
+        const L=lerp(840,700,easeIO(lp));
+        d+=wavePoints({cx:540,cy:510+o,angle:0,len:L,amp:11,period:120,phase:(t-1.34)*5.0,reveal:clamp(lp*1.2),from:'mid'});
+      });
+      elWavePath.setAttribute('d',d);
+    }
+    const fade=1-seg(t,1.95,2.02);
+    elWaveSvg.style.opacity=fade.toFixed(3);
+  }
+
+  /* ---------- C：整屏文字块（2.00 – 2.98s） ---------- */
+  const fullOn=t>=1.9&&t<3.0;
+  show($('fullText'),fullOn);
+  if(fullOn) renderFullText(t);
+
+  const gridOn=t>=2.86&&t<4.64;
+  show(grid,gridOn);
+  if(gridOn) renderGrid(t);
+
+  /* ---------- E：人物照 + 图形块（2.86 – 6.98） ---------- */
+  const phOn=t>=4.46&&t<6.82;
+  show(photoScene,phOn);
+  if(phOn) renderPhotoScene(t);
+
+  /* ---------- F/G：色块 + 三行大字（6.78 – 10.06） ---------- */
+  const wideOn=t>=6.76&&t<10.08;
+  show(wide,wideOn);
+  if(wideOn) renderWide(t);
+
+  /* ---------- H/I：徽标 + 半身照（9.9 – 13.1） ---------- */
+  const badgeOn=t>=10.0;
+  show(badgeScene,badgeOn);
+  if(badgeOn) renderBadge(t);
+
+  /* ---------- J：片尾黄块 ---------- */
+  const endOn=t>=12.6;
+  show(endWrap,endOn);
+  if(endOn) renderEnd(t);
+}
+
+/* =======================  分屏瓦片  ======================= */
+const TILE_W=508, TILE_H=486, GAPX=30, GAPY=34;
+const P_TL=[18,20], P_TR=[554,20], P_BL=[18,540], P_BR=[554,540];
+
+function tileTextHTML(w,h,size,lines,ruleColor){
+  const lh=size*1.02;
+  const top=h/2-lh*lines.length/2;
+  let out='';
+  lines.forEach((s,i)=>{
+    out+=`<div style="position:absolute;left:0;top:${(top+i*lh).toFixed(1)}px;width:100%;text-align:center;font-family:Pop;font-size:${size}px;line-height:${lh}px;color:${ruleColor};white-space:nowrap">${s}</div>`;
+  });
+  return out;
+}
+function tileSquiggles(w,h,size,color,phase){
+  const amp=8, per=60, topY=h/2-size*1.02-size*0.30, botY=h/2+size*1.02+size*0.30;
+  const pts=(y)=>{
+    const N=Math.round(w/7); let d='';
+    for(let i=0;i<=N;i++){const u=i/N,u2=i/N; d+=(d?'L':'M')+ (10+u*(w-20)).toFixed(1)+' '+y.toFixed(1);}
+    return d;
+  };
+  const path=(y)=>{const N=Math.round(w/7);let d='';for(let i=0;i<=N;i++){const x=14+(w-28)*i/N;const yy=y+amp*Math.sin((x/ per)*Math.PI*2+phase);d+=(d?'L':'M')+x.toFixed(1)+' '+yy.toFixed(1);}return d;};
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;left:0;top:0;overflow:visible">
+    <path d="${path(topY)}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round"/>
+    <path d="${path(botY)}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round"/></svg>`;
+}
+
+
+function renderFullText(t){
+  const inn=easeOut(seg(t,1.9,2.14));         // 文字块出现
+  const out=easeIO(seg(t,2.86,2.98));         // 被瓦片接管时退场
+  const dy=(1-inn)*(-70)-out*60;
+  const op=(inn*(1-out)).toFixed(3);
+  const size=152, lh=170;
+  const wr=$('ftText');
+  wr.style.opacity=op; wr.style.transform=`translateY(${dy.toFixed(1)}px)`;
+  wr.innerHTML=COPY_FULL.map((s0,i)=>`<div style="position:absolute;left:0;top:${(470+i*lh).toFixed(0)}px;width:100%;text-align:center;font-family:Pop;font-size:${size}px;line-height:${lh}px;color:${M};white-space:nowrap;letter-spacing:-0.01em">${s0}</div>`).join('');
+  const rr=$('ftRules');
+  rr.style.opacity=op; rr.style.transform=`translateY(${dy.toFixed(1)}px)`;
+  rr.innerHTML=`<svg width="1080" height="1080" style="position:absolute;left:0;top:0">
+    <path d="${rulePath(720,436,0.4)}" fill="none" stroke="${M}" stroke-width="12" stroke-linecap="round" transform="translate(180,0)"/>
+    <path d="${rulePath(720,806,1.1)}" fill="none" stroke="${M}" stroke-width="12" stroke-linecap="round" transform="translate(180,0)"/></svg>`;
+  const mm=[
+    {x:262,y:112,type:'eq',s:22,at:1.96},
+    {x:846,y:300,type:'diamond',s:26,at:2.06},
+    {x:96,y:648,type:'plus',s:22,at:2.18},
+    {x:718,y:880,type:'dot',s:20,at:2.34},
+  ];
+  $('ftMarks').innerHTML=marksHTML(mm.filter(m=>t>=m.at));
+}
+
+function tileScheduleTL(fr){         // 顶左瓦片底色
+  if(fr>=65&&fr<73) return 'M';
+  if(fr>=83&&fr<96) return 'M';
+  return 'Y';
+}
+function tileScheduleBR(fr){
+  if(fr>=76&&fr<83) return 'M';
+  if(fr>=96) return 'M';
+  return 'Y';
+}
+function renderGrid(t){
+  const fr=Math.round(t*FPS);
+  // 入场：2.86–3.10 各瓦片从自己外侧滑入；4.6–4.834 整组放大让照片吃满画面
+  const grow=easeIO(seg(t,4.56,4.834));
+  const s=lerp(1,1.62,grow);
+  const ox=lerp(0,-150,grow), oy=lerp(0,-40,grow);
+  $('grid').style.transform=`translate(${ox}px,${oy}px) scale(${s})`;
+  $('grid').style.transformOrigin='52% 48%';
+
+  const enters=[[ 'TL',2.86],['TR',2.90],['BL',2.94],['BR',2.98]];
+  const set=(id,pos,fromDir)=>{
+    const el=$('t'+id), p=easeOut(seg(t,fromDir[1],fromDir[1]+0.14));
+    const dx=fromDir[2][0]*(1-p), dy=fromDir[2][1]*(1-p);
+    el.style.left=(pos[0]+dx)+'px'; el.style.top=(pos[1]+dy)+'px';
+    el.style.width=TILE_W+'px'; el.style.height=TILE_H+'px';
+    el.style.opacity=p.toFixed(3);
+  };
+  set('TL',P_TL,[0,2.86,[-120,0]]);
+  set('TR',P_TR,[0,2.90,[120,0]]);
+  set('BL',P_BL,[0,2.94,[-120,0]]);
+  set('BR',P_BR,[0,2.98,[120,0]]);
+
+  // 文字瓦片
+  const tlC=tileScheduleTL(fr)==='M';
+  $('iTL').style.background=tlC?M:Y;
+  $('xTL').innerHTML=tileTextHTML(TILE_W,TILE_H,104,COPY_TILE,tlC?Y:M)+tileSquiggles(TILE_W,TILE_H,104,tlC?Y:M,0.6);
+  const brC=tileScheduleBR(fr)==='M';
+  $('iBR').style.background=brC?Y:M;
+  $('xBR').innerHTML=tileTextHTML(TILE_W,TILE_H,104,COPY_TILE,brC?M:Y)+tileSquiggles(TILE_W,TILE_H,104,brC?M:Y,1.4);
+
+  // 照片裁切：右上更紧、左下更松
+  const z1=1.95+0.04*Math.sin(t*2.1), z2=1.52;
+  $('imgTR').style.transform=`scale(${z1}) translate(0,8px)`;
+  $('imgTR').style.transformOrigin='50% 42%';
+  $('imgTR').style.width=TILE_W+'px'; $('imgTR').style.height=TILE_H+'px';
+  $('imgBL').style.transform=`scale(${z2}) translate(0,-6px)`;
+  $('imgBL').style.transformOrigin='50% 55%';
+  $('imgBL').style.width=TILE_W+'px'; $('imgBL').style.height=TILE_H+'px';
+
+  // 斜条纹飘带 + 偶发符号
+  const rib=(el,x,y,w,h,rot,on)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=h+'px';el.style.transform=`rotate(${rot}deg)`;el.style.opacity=on?0.95:0;};
+  rib($('ribTA'),P_TR[0]-6,P_TR[1]+TILE_H-44,150,36,-38,fr>=72);
+  rib($('ribTB'),P_BL[0]+TILE_W-124,P_BL[1]-12,150,36,-38,fr>=78);
+  rib($('ribBA'),P_TL[0]+TILE_W-2,P_TL[1]+TILE_H-76,140,34,-38,fr>=90);
+  rib($('ribBB'),P_BR[0]-18,P_BR[1]+TILE_H-40,140,34,-38,fr>=104);
+  ['ribTA','ribTB','ribBA','ribBB'].forEach(id=>{ $(id).className='abs diagstripe'; });
+
+  $('gMarks').innerHTML=marksHTML([
+    {x:60,y:60,type:'eq',s:20},{x:1000,y:250,type:'diamond',s:22},
+    {x:70,y:700,type:'plus',s:20},{x:640,y:1030,type:'dot',s:18},
+    {x:1010,y:660,type:'eq',s:16},{x:300,y:975,type:'plus',s:18},
+  ]);
+  $('grid').style.clipPath='none';
+}
+
+/* =======================  人物照 + 图形块  ======================= */
+const BAND_STYLE='repeating-linear-gradient(38deg,#F2E543 0 26px,#AA0150 26px 46px)';
+const PHOTO_STATES=[
+  {from:4.46,to:4.94,cfg:{strip:44,rects:[{x:300,y:600,w:470,h:480,text:1}],tris:[],bands:[{x:-70,y:900,w:300,h:150,rot:-45}],dots:[],marks:[]}},
+  {from:4.94,to:5.16,cfg:{strip:46,rects:[],tris:[{dir:'tr',x:900,y:0,w:200,h:300}],bands:[{x:-70,y:900,w:300,h:150,rot:-45}],dots:[116],marks:[{x:640,y:120}]}},
+  {from:5.16,to:5.44,cfg:{strip:46,rects:[],tris:[{dir:'tr',x:860,y:0,w:250,h:340}],bands:[{x:-70,y:900,w:300,h:150,rot:-45}],dots:[116,920],marks:[{x:640,y:120},{x:960,y:700}]}},
+  {from:5.44,to:5.76,cfg:{strip:44,rects:[{x:660,y:0,w:420,h:300}],tris:[],bands:[{x:-70,y:890,w:320,h:160,rot:-45}],dots:[116,920],marks:[{x:60,y:330},{x:860,y:390}]}},
+  {from:5.76,to:6.06,cfg:{strip:42,rects:[{x:660,y:0,w:420,h:330}],tris:[],bands:[{x:-70,y:890,w:320,h:160,rot:-45}],dots:[116,920],marks:[{x:60,y:330},{x:820,y:390},{x:1046,y:470}]}},
+  {from:6.06,to:6.32,cfg:{strip:40,rects:[{x:1000,y:0,w:80,h:1080}],tris:[{dir:'left',x:930,y:330,w:150,h:200}],bands:[{x:-70,y:890,w:320,h:160,rot:-45}],dots:[116],marks:[{x:640,y:120}]}},
+  {from:6.32,to:6.56,cfg:{strip:38,rects:[{x:960,y:0,w:120,h:1080}],tris:[{dir:'left',x:890,y:300,w:180,h:260}],bands:[{x:-70,y:890,w:320,h:160,rot:-45}],dots:[116,920],marks:[{x:120,y:520},{x:1000,y:820}]}},
+  {from:6.56,to:6.82,cfg:{strip:26,rects:[{x:120,y:0,w:470,h:1080},{x:1036,y:0,w:44,h:1080}],tris:[],bands:[],dots:[116],marks:[{x:640,y:140}]}},
+];
+function renderPhotoScene(t){
+  const g=easeIO(seg(t,2.86,4.834));
+  const ph=$('phFace');
+  const sc=lerp(1.60,1.52,g)+0.05*seg(t,4.834,6.98);
+  ph.style.transform=`scale(${sc}) translateY(${lerp(74,62,g)}px)`;
+  ph.style.transformOrigin='50% 30%';
+
+  const st=PHOTO_STATES.find(b=>t>=b.from&&t<b.to)||PHOTO_STATES[PHOTO_STATES.length-1];
+  const cfg=st.cfg;
+  const inn=easeOut(seg(t,st.from,st.from+0.14));
+  let html='';
+  if(cfg.strip) html+=`<div style="position:absolute;left:0;top:0;width:${cfg.strip}px;height:1080px;background:${M}"></div>`;
+  cfg.rects.forEach(r=>{
+    const dx=(1-inn)*(r.x>540?120:-120);
+    html+=`<div style="position:absolute;left:${(r.x+dx).toFixed(1)}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background:${M};overflow:hidden">`;
+    if(r.text){
+      html+=`<div style="position:absolute;left:0;top:${(r.h*0.16).toFixed(0)}px;width:100%;text-align:center;font-family:Pop;font-size:108px;line-height:112px;color:${Y}">撞色</div>`;
+      html+=`<div style="position:absolute;left:0;top:${(r.h*0.16+112).toFixed(0)}px;width:100%;text-align:center;font-family:Pop;font-size:108px;line-height:112px;color:${Y}">开场</div>`;
+      html+=`<svg width="${r.w}" height="${r.h}" style="position:absolute;left:0;top:0;overflow:visible">
+        <path d="${rulePath(r.w,r.h*0.09,0.6)}" fill="none" stroke="${Y}" stroke-width="10" stroke-linecap="round"/>
+        <path d="${rulePath(r.w,r.h*0.62,1.3)}" fill="none" stroke="${Y}" stroke-width="10" stroke-linecap="round"/></svg>`;
+    }
+    html+='</div>';
+  });
+  cfg.tris.forEach(wd=>{
+    const clip=wd.dir==='left'?'polygon(100% 0,100% 100%,0 50%)':(wd.dir==='tr'?'polygon(0 0,100% 0,0 100%)':'polygon(0 0,100% 0,100% 100%)');
+    const dx=(1-inn)*120;
+    html+=`<div style="position:absolute;left:${(wd.x+dx).toFixed(1)}px;top:${wd.y}px;width:${wd.w}px;height:${wd.h}px;background:${M};clip-path:${clip}"></div>`;
+  });
+  cfg.bands.forEach(b=>{ html+=`<div style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;transform:rotate(${b.rot}deg);background-image:${BAND_STYLE}"></div>`; });
+  cfg.dots.forEach(x=>{ html+=`<div style="position:absolute;left:${x}px;top:0;width:38px;height:1080px;background-image:radial-gradient(circle at 2px 2px,${M} 2.1px,transparent 2.5px);background-size:9px 9px"></div>`; });
+  html+=marksHTML(cfg.marks.map(m=>({x:m.x,y:m.y,type:'plus',s:22})));
+  $('blocks').innerHTML=html;
+}
+function rulePath(w,y,phase){
+  const N=Math.round(w/7); let d='';
+  for(let i=0;i<=N;i++){const x=18+(w-36)*i/N;const yy=y+8*Math.sin((x/64)*Math.PI*2+phase);d+=(d?'L':'M')+x.toFixed(1)+' '+yy.toFixed(1);}
+  return d;
+}
+
+/* =======================  三行大字 + 色块擦除  ======================= */
+function renderWide(t){
+  const panel=$('magPanel'), headA=$('headA'), headB=$('headB');
+  // 6.78–7.30 洋红铺满；7.30–7.86 左边界右移露出黄底；之后只留细条
+  let pw;
+  if(t<7.30) pw=1080;
+  else if(t<7.90){const q=seg(t,7.13,7.90); pw=Math.max(44,1080*Math.pow(1-q,0.85));}
+  else pw=44*lerp(1,0.55,seg(t,7.90,8.14));
+  panel.style.width=pw.toFixed(1)+'px';
+  panel.style.opacity=t>9.9?(1-seg(t,9.9,10.06)).toFixed(2):1;
+
+  // 文字位置：从左侧滑入（7.34–7.62），再整体微移落位
+  const slide=(1-easeOut(seg(t,7.30,7.62)))*600;
+  const settle=lerp(26,-6,easeIO(seg(t,7.86,8.16)));
+  const x=74+settle-slide;
+  const size=200, lh=258;
+  const lines=COPY_HEAD;
+  const html=(color)=>lines.map((s,i)=>
+    `<div style="position:absolute;left:${x}px;top:${(173+i*lh).toFixed(0)}px;font-family:Pop;font-size:${size}px;line-height:${lh}px;color:${color};white-space:nowrap;letter-spacing:0.02em">${s}</div>`).join('');
+  headA.innerHTML=html(M);   // 黄底上的洋红字
+  headB.innerHTML=html(Y);   // 洋红块上的黄字
+  headB.style.clipPath=`inset(0 ${(1080-pw).toFixed(1)}px 0 0)`;
+
+  // 边缘符号依次弹出
+  const pops=[
+    {x:26,y:26,type:'eq',s:20,at:7.36},
+    {x:1010,y:300,type:'diamond',s:22,at:8.0},
+    {x:24,y:540,type:'plus',s:20,at:8.55},
+    {x:1000,y:640,type:'eq',s:16,at:8.95},
+    {x:60,y:1010,type:'dot',s:18,at:9.2},
+    {x:930,y:1010,type:'plus',s:20,at:9.45},
+    {x:520,y:1030,type:'diamond',s:16,at:9.62},
+    {x:1006,y:60,type:'plus',s:18,at:9.72},
+  ];
+  $('wMarks').innerHTML=marksHTML(pops.filter(p=>t>=p.at).map(p=>({...p,s:p.s*(0.6+0.4*easeOut(seg(t,p.at,p.at+0.12)))})));
+
+  // 洋红块外的黄色小方块（S03 尾巴的边角）
+  const c1=$('cornerYellow1'), c2=$('cornerYellow2');
+  const vis=t<7.4?1:0;
+  c1.style.cssText=`position:absolute;left:0;top:0;width:${120}px;height:${86}px;background:${Y};opacity:${vis}`;
+  c2.style.cssText=`position:absolute;left:${0}px;top:${994}px;width:${150}px;height:${86}px;background:${Y};opacity:${vis}`;
+}
+
+/* =======================  徽标 + 半身照  ======================= */
+function renderBadge(t){
+  const svg=$('badgeSvg');
+  // 背景：9.9–11.1 洋红，11.1 起换成半身照
+  const phA=seg(t,11.06,11.34);
+  $('badgeBg').style.opacity=(1-phA).toFixed(3);
+  const bodyImg=$('phBody');
+  const bsc=1.44+0.08*seg(t,11.1,12.7);
+  bodyImg.style.transform=`scale(${bsc})`;
+  bodyImg.style.opacity=(phA>0?1:0).toFixed(2);
+  bodyImg.style.transformOrigin='50% 40%';
+
+  // 徽标直径：9.98–10.42 由 0.30 放大到 0.74；11.02–11.34 收到 0.50；片尾滑出
+  let d=lerp(0.26,0.62,easeOut(seg(t,9.98,10.42)));
+  if(t>12.0) d=lerp(0.62,0.74,easeOut(seg(t,12.0,12.14)));
+  if(t>12.15) d=lerp(0.74,0.42,easeIO(seg(t,12.15,12.48)));
+  if(t>12.62){
+    const p=easeIn(seg(t,12.62,13.02));
+    d=lerp(0.42,0.36,p);
+  }
+  const R=d*1080/2;
+  let cx=540, cy=540;
+  if(t>12.62){ cx=540+lerp(0,720,easeIn(seg(t,12.62,13.02))); }
+  if(t>11.34 && t<12.62){ cx=540+6*Math.sin((t-11.34)*1.6); }
+
+  const ring=Math.max(10,R*0.30);
+  const echoA=(1-seg(t,10.9,11.1))*0.85;   // 放大阶段的错位重影
+  let s='';
+  // 重影环（错位 + 偏色）
+  const ghosts=[['#7BD3E8',10,-8,0.45],['#F04C86',-12,10,0.4],['#8B0026',6,14,0.5]];
+  ghosts.forEach(([col,dx,dy,op],i)=>{
+    const rot=(t*22+i*40)%360;
+    s+=`<g transform="rotate(${rot} ${cx+dx} ${cy+dy})" opacity="${(op*(0.5+0.5*echoA)).toFixed(3)}">
+      <circle cx="${cx+dx}" cy="${cy+dy}" r="${R}" fill="none" stroke="${col}" stroke-width="${ring*1.05}"/></g>`;
+  });
+  s+=`<circle cx="${cx+R*0.045}" cy="${cy+R*0.055}" r="${R}" fill="#8B0026" opacity="0.55"/>`;
+  // 主徽标
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R+ring*0.5}" fill="${Y}"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R-ring*0.5}" fill="${M}"/>`;
+  const fs=R*0.44, lh=R*0.34;
+  const b1=cy-R*0.26, b2=b1+lh;
+  s+=`<text x="${cx}" y="${b1.toFixed(1)}" text-anchor="middle" font-family="Pop" font-size="${fs.toFixed(1)}" fill="${Y}" style="letter-spacing:-2px">动态</text>`;
+  s+=`<text x="${cx}" y="${b2.toFixed(1)}" text-anchor="middle" font-family="Pop" font-size="${fs.toFixed(1)}" fill="${Y}" style="letter-spacing:-2px">片头</text>`;
+  s+=`<text x="${cx}" y="${(b2+R*0.30).toFixed(1)}" text-anchor="middle" font-family="Pop" font-size="${(R*0.17).toFixed(1)}" fill="${Y}" style="letter-spacing:1px">1:1 比例</text>`;
+  svg.innerHTML=s;
+
+  // 背景装饰：条纹块、点阵带、箭头、加号
+  let deco='';
+  const stripe=(x,y,w,h,rot)=>`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${rot}deg);background-image:${BAND_STYLE}"></div>`;
+  const dots=(x,y,w,h)=>`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:radial-gradient(circle at 2px 2px,${M} 2.1px,transparent 2.5px);background-size:9px 9px"></div>`;
+  const yellowBlock=(x,y,w,h,clip)=>`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${Y};${clip?`clip-path:${clip};`:''}"></div>`;
+  if(t<11.1){
+    // 洋红阶段的黄装饰
+    deco+=yellowBlock(120,0,86,180,'polygon(0 0,100% 0,50% 100%)');
+    deco+=yellowBlock(0,300,150,90,'polygon(0 0,100% 0,100% 100%)');
+    deco+=yellowBlock(880,900,120,180,'polygon(50% 0,100% 100%,0 100%)');
+    deco+=yellowBlock(980,120,100,100);
+    deco+=`<div style="position:absolute;left:0;top:940px;width:1080px;height:26px;background-image:repeating-linear-gradient(90deg,${Y} 0 22px,transparent 22px 44px)"></div>`;
+    deco+=marksHTML([{x:60,y:520,type:'plus',s:22},{x:1010,y:640,type:'eq',s:18},{x:940,y:1010,type:'diamond',s:22}]);
+  } else {
+    // 照片阶段的条纹/点阵带
+    deco+=stripe(340,-60,420,180,-38);
+    deco+=stripe(300,940,460,190,-38);
+    deco+=`<div style="position:absolute;left:0;top:0;width:30px;height:1080px;background:${M}"></div>`;
+    deco+=stripe(0,880,340,180,-38);
+    deco+=dots(58,120,44,700);
+    deco+=dots(958,140,44,720);
+    deco+=marksHTML([{x:60,y:60,type:'eq',s:18},{x:1010,y:520,type:'plus',s:20},{x:120,y:1010,type:'diamond',s:20},{x:940,y:1010,type:'eq',s:16}]);
+  }
+  $('badgeDeco').innerHTML=deco;
+  $('badgeBands').innerHTML='';
+}
+
+/* =======================  片尾黄块  ======================= */
+function renderEnd(t){
+  const blocks=[
+    {x:0,y:0,w:540,h:1080,at:12.62},
+    {x:0,y:0,w:1080,h:380,at:12.68},
+    {x:400,y:0,w:680,h:760,at:12.74},
+    {x:0,y:420,w:760,h:660,at:12.80},
+    {x:620,y:520,w:460,h:560,at:12.86},
+    {x:0,y:0,w:1080,h:1080,at:12.94},
+  ];
+  $('endBlocks').innerHTML=blocks.map(b=>{
+    const p=easeOut(seg(t,b.at,b.at+0.14));
+    if(p<=0) return '';
+    return `<div style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;background:${Y};transform:translate(${(-1+p)*0}px,${(-1+p)*0}px) scaleX(${p.toFixed(3)});transform-origin:left center"></div>`;
+  }).join('');
+}
+
+/* =======================  入口  ======================= */
+window.DEMO={width:W,height:H,fps:FPS,duration:DUR};
+window.renderAt=async t=>{ frame(Math.min(t,DUR)); };
+(async()=>{
+  await document.fonts.load('400 96px Pop');
+  await document.fonts.ready;
+  await Promise.all(['phFace','phBody','imgTR','imgBL'].map(id=>{
+    const im=$(id);
+    return im.complete?Promise.resolve():new Promise(r=>{im.onload=r;im.onerror=r;});
+  }));
+  frame(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</html>

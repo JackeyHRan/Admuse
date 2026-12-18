@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C02 收尾大远景</title>
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0e1418}
+#frame{position:absolute;left:0;top:0;width:1440px;height:1080px;overflow:hidden}
+#stage{position:absolute;inset:0;transform-origin:50% 46%}
+#plate{position:absolute;left:50%;top:50%;width:1440px;height:1090px;transform:translate(-50%,-50%);object-fit:cover;filter:saturate(.92) contrast(1.04) brightness(.99)}
+#figure{position:absolute;transform-origin:50% 100%;filter:blur(.7px) brightness(.76) saturate(.8);opacity:.9}
+#grade{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(120% 95% at 50% 45%, rgba(0,0,0,0) 52%, rgba(8,14,18,.34) 100%),
+  linear-gradient(180deg, rgba(150,175,190,.06) 0%, rgba(20,30,26,.05) 100%)}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.085;mix-blend-mode:overlay}
+</style>
+<div id="frame">
+<div id="stage">
+  <img id="plate" src="plate.png" alt="">
+  <img id="figure" src="figure.png" alt="">
+</div>
+<div id="grade"></div>
+<svg id="grain" viewBox="0 0 1440 1080" preserveAspectRatio="none">
+  <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/></filter>
+  <rect width="1440" height="1080" filter="url(#n)"/>
+</svg>
+</div>
+<script>
+window.DEMO = {width: 1920, height: 1080, fps: 24, duration: 43 / 24};
+window.__ready = false;
+const W = 1440, H = 1080;
+const stage = document.querySelector('#stage');
+const fig = document.querySelector('#figure');
+// 山脊线：地景板里草地右高左低的斜边（画面比例坐标）
+const ridgeY = x => 0.693 - 0.257 * x;
+const FIG_H = 0.042 * H;          // 远处剪影高度（与原片同一量级）
+const X0 = 0.470, X1 = 0.474;     // 从左向右沿山脊移动（全片同向：左→右）
+const Z0 = 1.006, Z1 = 1.007;       // 极缓推近，几乎察觉不到
+
+const {seg, ease} = window.VKAnim || {};
+window.renderAt = async t => {
+  const p = Math.min(1, Math.max(0, t / DEMO.duration));
+  const x = X0 + (X1 - X0) * p;
+  const feetY = ridgeY(x);
+  fig.style.height = FIG_H.toFixed(2) + 'px';
+  fig.style.left = (x * W - FIG_H * 0.22).toFixed(2) + 'px';
+  fig.style.top = (feetY * H - FIG_H).toFixed(2) + 'px';
+  // 走动的轻微起伏（约 6 像素，纯 t 的函数）
+  const bob = Math.sin(p * Math.PI * 2) * 0.4;
+  fig.style.marginTop = bob.toFixed(2) + 'px';
+  stage.style.transform = 'scale(' + (Z0 + (Z1 - Z0) * p).toFixed(5) + ')';
+};
+(async () => {
+  await document.fonts.ready;
+  const imgs = [...document.images];
+  await Promise.all(imgs.map(i => i.complete ? null : new Promise(r => { i.onload = r; i.onerror = r; })));
+  await renderAt(0);
+  window.__ready = true;
+})().catch(error => {window.__error = String(error)});
+</script>
+</html>

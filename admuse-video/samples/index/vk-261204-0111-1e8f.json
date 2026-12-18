@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-0111-1e8f",
+ "job": "",
+ "note": "博物馆名画逃逸反转短片",
+ "created": "2026-12-07",
+ "name_en": "Museum painting escape",
+ "tags_en": ["Entertainment and media", "Plot twist", "Landscape", "Museum escape"],
+ "tags": [
+  "文娱传媒",
+  "叙事反转",
+  "横屏",
+  "名画逃逸"
+ ],
+ "code": "samples/canvas/vk-261204-0111-1e8f/vk-261204-0111-1e8f.py"
+}

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C01 抽奖公告纸面模板</title>
+<style>
+@font-face{font-family:Hei;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf);font-weight:900}
+@font-face{font-family:HeiB;src:url(../../assets/fonts/NotoSansSC-Bold.otf);font-weight:700}
+@font-face{font-family:Hand;src:url(../../assets/fonts/LongCang-Regular.ttf);font-weight:400}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1080px;overflow:hidden;background:#90c5cd}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1080px;background:#90c5cd;overflow:hidden}
+svg{position:absolute;left:-960px;top:-960px;width:3000px;height:3000px;overflow:visible}
+</style>
+<div id="stage">
+  <svg id="art" viewBox="-960 -960 3000 3000" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <clipPath id="clipA" clipPathUnits="userSpaceOnUse"><path id="shapeA" fill-rule="evenodd" d=""/></clipPath>
+      <clipPath id="clipB" clipPathUnits="userSpaceOnUse"><path id="shapeB" fill-rule="evenodd" d=""/></clipPath>
+      <clipPath id="photoClip" clipPathUnits="userSpaceOnUse"><rect x="298" y="259" width="486" height="513"/></clipPath>
+    </defs>
+
+    <!-- 纸面 A：第一版式 -->
+    <g id="leafA">
+      <path id="fillA" fill="#fed0c2" fill-rule="evenodd" d=""/>
+      <g id="speckA" opacity="0.8"></g>
+      <g clip-path="url(#clipA)">
+        <g id="layoutA">
+          <g id="headerA" transform="rotate(-1.6 540 168)">
+            <rect x="262" y="86" width="536" height="84" fill="#0d0d0d"/>
+            <text x="530" y="152" text-anchor="middle" font-family="Hei" font-weight="900"
+                  font-size="74" letter-spacing="6" fill="#ffffff">粉丝抽奖</text>
+          </g>
+          <g id="polaroidA" transform="rotate(-3 540 540)">
+            <rect x="254" y="221" width="578" height="632" rx="6" fill="#ffffff"/>
+            <g clip-path="url(#photoClip)">
+              <image x="290" y="245" width="502" height="529" preserveAspectRatio="xMidYMid slice"
+                     href="../../assets/persona/polaroid_portrait.png"/>
+            </g>
+            <text x="770" y="836" text-anchor="end" font-family="Hand" font-size="60" fill="#463f3c">#评论区抽</text>
+            <path fill="none" stroke="#8b7f7a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+                  d="M318 838 c-11 -11 -19 -17 -19 -27 c0 -9 6 -14 13 -14 c5 0 8 2 10 6 c2 -4 5 -6 10 -6 c7 0 13 5 13 14 c0 10 -8 16 -19 27 z"/>
+          </g>
+          <g id="heartsA" fill="none" stroke="#111111" stroke-linejoin="round" stroke-linecap="round"></g>
+          <g id="stepsA" font-family="Hei" font-weight="900" fill="#161616" text-anchor="middle">
+            <text x="551" y="914" font-size="27">参与方式很简单：</text>
+            <text x="551" y="957" font-size="27">1. 关注账号并在评论区留言</text>
+            <text x="551" y="1000" font-size="27">2. 在评论区 @ 三位好友</text>
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- 纸面 B：第二版式 -->
+    <g id="leafB" opacity="1">
+      <path id="fillB" fill="#fed0c2" fill-rule="evenodd" d=""/>
+      <g id="speckB" opacity="0.8"></g>
+      <g clip-path="url(#clipB)">
+        <g id="layoutB" transform="rotate(180 540 540)">
+          <g id="badgeB">
+            <circle cx="546" cy="486" r="266" fill="#f9c9b8"/>
+            <circle cx="546" cy="486" r="231" fill="none" stroke="#ffffff" stroke-width="68"/>
+            <g font-family="Hei" font-weight="900" fill="#ffffff" text-anchor="middle">
+              <text x="546" y="452" font-size="46" letter-spacing="2">开奖时间</text>
+              <text x="546" y="524" font-size="60" letter-spacing="1">12月20日</text>
+              <text x="546" y="588" font-size="46" letter-spacing="2">晚 8 点</text>
+              <text x="546" y="630" font-size="26" fill="#fff8f4">评论区见</text>
+            </g>
+          </g>
+          <g id="heartsB" fill="none" stroke="#111111" stroke-linejoin="round" stroke-linecap="round"></g>
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>
+<script src="anim.js"></script>
+<script>
+window.DEMO = {width: 1080, height: 1080, fps: 24, duration: 362 / 24};
+window.__ready = false;
+const {seg, ease, keys, rand, clamp, lerp} = VKAnim;
+const NS = 'http://www.w3.org/2000/svg';
+const DEG = Math.PI / 180;
+
+/* ---------- 撕纸刀口：固定形状，只随整组刚性变换 ---------- */
+function angDiff(a, b) {
+  let d = a - b;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  return d;
+}
+function tornCircle(cx, cy, rBase, seed, dips) {
+  const N = 320, pts = [];
+  for (let i = 0; i < N; i++) {
+    const th = i / N * 2 * Math.PI;
+    let r = rBase
+      + 30 * Math.sin(th * 5 + seed)
+      + 22 * Math.sin(th * 13 + 2.1 * seed)
+      + 12 * Math.sin(th * 29 + 4.3)
+      + 6 * Math.sin(th * 61 + 1.1 * seed)
+      + 3 * Math.sin(th * 127 + 2.7);
+    for (const d of dips || []) {
+      const dd = Math.abs(angDiff(th, d.a * DEG));
+      if (dd < d.w) {
+        const k = 1 - dd / d.w;
+        r -= d.depth * Math.pow(k, 0.85) * (0.86 + 0.28 * Math.sin(th * 21 + d.a));
+      }
+    }
+    pts.push([cx + r * Math.cos(th), cy + r * Math.sin(th)]);
+  }
+  return pts;
+}
+const poly = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
+
+function buildPaper(seed, dipSpec, holeAngle, clipId, fillId, speckId) {
+  const outer = tornCircle(540, 540, 900, seed, dipSpec);
+  const hc = {cx: 540 + 1150 * Math.cos(holeAngle * DEG), cy: 540 + 1150 * Math.sin(holeAngle * DEG)};
+  const hole = tornCircle(hc.cx, hc.cy, 455, seed + 3.3, [{a: 150, w: 0.45, depth: 80}]);
+  const d = poly(outer) + poly(hole);
+  document.querySelector('#' + clipId).setAttribute('d', d);
+  document.querySelector('#' + fillId).setAttribute('d', d);
+  const host = document.querySelector('#' + speckId);
+  for (let i = 0; i < 620; i++) {
+    const p = outer[Math.floor(rand(i * 3 + seed) * outer.length)];
+    const ang = Math.atan2(p[1] - 540, p[0] - 540);
+    const off = (rand(i * 7 + seed) - 0.4) * 44;
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', (p[0] + Math.cos(ang) * off).toFixed(1));
+    c.setAttribute('cy', (p[1] + Math.sin(ang) * off).toFixed(1));
+    c.setAttribute('r', (1.4 + rand(i * 11 + seed) * 4.4).toFixed(1));
+    c.setAttribute('fill', '#fffaf6');
+    c.setAttribute('opacity', (0.3 + rand(i * 13 + seed) * 0.6).toFixed(2));
+    host.appendChild(c);
+  }
+  return outer;
+}
+buildPaper(1.7, [{a: 222, w: 0.74, depth: 360}, {a: 352, w: 0.32, depth: 280}, {a: 98, w: 0.32, depth: 270}, {a: 44, w: 0.22, depth: 210}],
+           -40, 'shapeA', 'fillA', 'speckA');
+buildPaper(8.9, [{a: 45, w: 0.74, depth: 360}, {a: 315, w: 0.34, depth: 285}, {a: 225, w: 0.32, depth: 270}, {a: 138, w: 0.22, depth: 205}],
+           165, 'shapeB', 'fillB', 'speckB');
+
+/* ---------- 手绘描边爱心 ---------- */
+function heartPath(cx, cy, s, seed) {
+  const j = n => (rand(seed * 37 + n) - 0.5) * 0.035 * s;
+  const X = v => (cx + v * s + j(v * 100)).toFixed(1);
+  const Y = v => (cy + v * s * 1.12 + j(v * 100 + 1)).toFixed(1);
+  return `M${X(0)} ${Y(0.42)}`
+    + `C${X(-0.17)} ${Y(0.24)} ${X(-0.5)} ${Y(0.03)} ${X(-0.5)} ${Y(-0.18)}`
+    + `C${X(-0.5)} ${Y(-0.39)} ${X(-0.34)} ${Y(-0.5)} ${X(-0.18)} ${Y(-0.5)}`
+    + `C${X(-0.08)} ${Y(-0.5)} ${X(-0.02)} ${Y(-0.45)} ${X(0)} ${Y(-0.36)}`
+    + `C${X(0.02)} ${Y(-0.45)} ${X(0.08)} ${Y(-0.5)} ${X(0.18)} ${Y(-0.5)}`
+    + `C${X(0.34)} ${Y(-0.5)} ${X(0.5)} ${Y(-0.39)} ${X(0.5)} ${Y(-0.18)}`
+    + `C${X(0.5)} ${Y(0.03)} ${X(0.17)} ${Y(0.24)} ${X(0)} ${Y(0.42)}Z`;
+}
+function addHearts(host, list) {
+  list.forEach((h, i) => {
+    const d = heartPath(h[0], h[1], h[2], i + 1);
+    const w = Math.max(5, h[2] * 0.062);
+    const a = document.createElementNS(NS, 'path');
+    a.setAttribute('d', d);
+    a.setAttribute('stroke-width', w.toFixed(1));
+    a.setAttribute('transform', `rotate(${h[3] || 0} ${h[0]} ${h[1]})`);
+    const b = document.createElementNS(NS, 'path');
+    b.setAttribute('d', d);
+    b.setAttribute('stroke-width', (w * 0.4).toFixed(1));
+    b.setAttribute('opacity', '0.7');
+    b.setAttribute('transform', `rotate(${h[3] || 0} ${h[0]} ${h[1]}) translate(${3} ${-2.5})`);
+    host.appendChild(b);
+    host.appendChild(a);
+  });
+}
+addHearts(document.querySelector('#heartsA'), [
+  [900, 264, 196, -7],
+  [930, 462, 88, 5],
+]);
+addHearts(document.querySelector('#heartsB'), [
+  [906, 208, 205, 6],
+  [902, 448, 90, -3],
+  [204, 652, 88, 7],
+  [148, 840, 180, -6],
+  [348, 868, 104, 4],
+]);
+
+/* ---------- 两片纸面各自的时间调度 ---------- */
+const leafA = document.querySelector('#leafA');
+const leafB = document.querySelector('#leafB');
+
+const A_ROT = keys([[0.12, 28], [0.95, 7], [1.35, 0], [8.45, 0], [9.2, -56], [9.6, -84], [10.0, -108], [10.45, -124]]);
+const A_SCL = keys([[0.12, 1.0], [8.45, 1.045], [9.2, 0.84], [9.6, 0.63], [10.0, 0.5], [10.45, 0.42]]);
+const A_TX  = keys([[0.12, 1150], [0.95, 0], [8.45, 0], [9.2, 40], [9.6, 310], [10.0, 900], [10.45, 1400]]);
+const A_TY  = keys([[0.12, -1120], [0.95, 0], [8.45, 0], [9.2, 50], [9.6, 410], [10.0, 940], [10.45, 1400]]);
+
+const B_ROT = keys([[10.08, -104], [10.6, -140], [11.1, -168], [11.55, -180], [14.0, -180], [15.083, -252]]);
+const B_SCL = keys([[10.08, 0.88], [10.9, 1.0], [14.0, 1.045], [15.083, 0.6]]);
+const B_TX  = keys([[10.08, 1080], [10.85, 0], [14.0, 0], [15.083, 820]]);
+const B_TY  = keys([[10.08, 760], [10.85, 0], [14.0, 0], [15.083, -900]]);
+
+const rigOf = (tx, ty, rot, s) =>
+  `translate(${540 + tx} ${540 + ty}) rotate(${rot}) scale(${s}) translate(-540 -540)`;
+
+window.renderAt = async t => {
+  leafA.setAttribute('transform', rigOf(A_TX(t), A_TY(t), A_ROT(t), A_SCL(t)));
+  leafB.setAttribute('transform', rigOf(B_TX(t), B_TY(t), B_ROT(t), B_SCL(t)));
+  leafA.setAttribute('opacity', t <= 10.45 ? '1' : '0');
+  leafB.setAttribute('opacity', t >= 10.15 ? '1' : '0');
+};
+(async () => {
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>

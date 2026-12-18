@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1633-64bf",
+ "job": "",
+ "note": "服装品牌商品概览动态幻灯片",
+ "created": "2026-12-07",
+ "name_en": "Apparel collection",
+ "tags_en": ["Fashion and accessories", "Social promo", "Landscape", "Apparel collection"],
+ "tags": [
+  "服饰鞋包",
+  "社媒促销视频",
+  "横屏",
+  "服装概览"
+ ],
+ "code": "samples/canvas/vk-261204-1633-64bf/vk-261204-1633-64bf.py"
+}

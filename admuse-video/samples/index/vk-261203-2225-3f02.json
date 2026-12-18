@@ -1,0 +1,15 @@
+{
+ "id": "vk-261203-2225-3f02",
+ "job": "",
+ "note": "商品快速连变短片",
+ "created": "2026-12-07",
+ "name_en": "Rapid product swaps",
+ "tags_en": ["Beauty and personal care", "Christmas", "Portrait", "Rapid product swaps"],
+ "tags": [
+  "美妆个护",
+  "圣诞节点",
+  "竖屏",
+  "商品连变"
+ ],
+ "code": "samples/canvas/vk-261203-2225-3f02/vk-261203-2225-3f02.py"
+}

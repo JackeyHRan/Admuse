@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>C03</title>
+<style>
+@font-face{font-family:Heavy;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf)}
+@font-face{font-family:HeiB;src:url(../../assets/fonts/NotoSansSC-Bold.otf)}
+html,body{margin:0;background:#000;overflow:hidden}
+</style></head>
+<body>
+<script src="../media.js"></script>
+<script src="../page.js"></script>
+<script>const PAGECFG = {
+ "width": 1920,
+ "height": 1080,
+ "fps": 24,
+ "duration": 0.1667,
+ "layers": [
+  {
+   "type": "solid",
+   "color": "#e8262a"
+  },
+  {
+   "type": "text",
+   "text": "标题",
+   "font": "Heavy",
+   "size": 300,
+   "color": "#ffffff",
+   "style": "solid",
+   "center": true,
+   "x": 520,
+   "y": 520,
+   "from": 0,
+   "to": 1
+  },
+  {
+   "type": "text",
+   "text": "标题",
+   "font": "Heavy",
+   "size": 720,
+   "color": "#16205e",
+   "stroke": "#16205e",
+   "strokeW": 9,
+   "style": "outline",
+   "center": true,
+   "x": 1620,
+   "y": 560,
+   "from": 0,
+   "to": 1
+  }
+ ]
+};</script>
+</body></html>
+<script>
+VKPage.boot(PAGECFG).then(()=>{window.__ready=true}).catch(e=>{window.__error=String(e)});
+</script>

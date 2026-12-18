@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>新季风尚 · 10s 方形模板片</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1080px;height:1080px;overflow:hidden;background:#000}
+  #stage{position:absolute;left:0;top:0;width:1080px;height:1080px}
+  canvas{position:absolute;left:0;top:0;width:1080px;height:1080px}
+  video{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+<div id="stage">
+  <canvas id="out" width="1080" height="1080"></canvas>
+  <video id="clipA" src="assets/gen/clipA.mp4" muted playsinline preload="auto"></video>
+  <video id="clipB" src="assets/gen/clipB.mp4" muted playsinline preload="auto"></video>
+</div>
+<script src="media.js"></script>
+<script>
+/* 全片是一条纯函数：给定绝对时间 t（0..10s），画出那一帧。 */
+const W = 1080, H = 1080, FPS = 24, DUR = 240 / 24;
+window.DEMO = {width: W, height: H, fps: FPS, duration: DUR};
+window.__ready = false;
+
+const YEL = '#F9B100', WHT = '#FFFFFF', BLK = '#000000';
+const FONT_FAMILY = 'FilmHeavy';
+const F = px => `${px}px ${FONT_FAMILY}`;
+
+/* 文案（本单新写，无商品、无品牌） */
+const W_BIG = '新季风尚';
+const W_SWAP = '即刻登场';
+const CARD_LINES = ['新季', '风尚', '登场'];
+const PILL_TEXT = '关注我们';
+const BADGE_MAIN = '新季';
+const BADGE_SUB = '风尚';
+
+/* 时间工具：全部是 t 的纯函数 */
+const cl = (x, a, b) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => cl((t - a) / (b - a), 0, 1);
+const lerp = (a, b, p) => a + (b - a) * p;
+const eOut = p => 1 - Math.pow(1 - p, 3);
+const eIn = p => p * p * p;
+const eIO = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+function keys(list, t) {
+  if (t <= list[0][0]) return list[0][1];
+  const last = list[list.length - 1];
+  if (t >= last[0]) return last[1];
+  for (let i = 0; i < list.length - 1; i++) {
+    const [t0, v0] = list[i], [t1, v1] = list[i + 1];
+    if (t <= t1) return lerp(v0, v1, eIO((t - t0) / (t1 - t0)));
+  }
+  return last[1];
+}
+
+/* 画面素材：A＝棚拍角落坐着，B＝陶土橙墙前走过 */
+const clipA = document.querySelector('#clipA');
+const clipB = document.querySelector('#clipB');
+const out = document.querySelector('#out');
+const ctx = out.getContext('2d');
+const mask = document.createElement('canvas');
+mask.width = W; mask.height = H;
+const mctx = mask.getContext('2d');
+
+const OFFSET_A = 17 / 24;          /* 影片时间 → 素材 A 时间 */
+const OFFSET_B = 109 / 24;         /* 影片时间 → 素材 B 时间 */
+const CLIPA_LEN = 107 / 24;
+const CLIPB_LEN = 80 / 24;
+
+const timeA = t => cl(t - OFFSET_A, 0, CLIPA_LEN - 1 / FPS);
+const timeB = t => cl(t - OFFSET_B, 0, CLIPB_LEN - 1 / FPS);
+const needA = t => t < 2.72 || (t >= 3.55 && t < 4.86);
+const needB = t => t >= 4.50 && t < 8.30;
+
+/* 素材整帧铺满画幅 */
+function plate(c, video) { c.drawImage(video, 0, 0, W, H); }
+
+/* 字内透片：把素材画进字形里，再整体做缩放/位移 */
+function maskedWord(c, video, text, fontSize, cx, cy, scale, alpha, dx = 0, deg = 0) {
+  if (alpha <= 0.001 || scale <= 0.001) return;
+  mctx.setTransform(1, 0, 0, 1, 0, 0);
+  mctx.globalAlpha = 1;
+  mctx.globalCompositeOperation = 'source-over';
+  mctx.clearRect(0, 0, W, H);
+  mctx.drawImage(video, 0, 0, W, H);
+  mctx.globalCompositeOperation = 'destination-in';
+  mctx.fillStyle = '#fff';
+  mctx.font = F(fontSize);
+  mctx.textAlign = 'center';
+  mctx.textBaseline = 'middle';
+  mctx.fillText(text, cx, cy);
+  mctx.globalCompositeOperation = 'source-over';
+
+  c.save();
+  c.globalAlpha = alpha;
+  c.translate(cx + dx, cy);
+  c.rotate(deg * Math.PI / 180);
+  c.scale(scale, scale);
+  c.drawImage(mask, -cx, -cy);
+  c.restore();
+}
+
+function word(c, text, fontSize, cx, cy, scale, alpha, color = WHT, dy = 0) {
+  if (alpha <= 0.001) return;
+  c.save();
+  c.globalAlpha = alpha;
+  c.fillStyle = color;
+  c.font = F(fontSize);
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.translate(cx, cy + dy);
+  c.scale(scale, scale);
+  c.fillText(text, 0, 0);
+  c.restore();
+}
+
+/* 卡片：黄底 + 画面开窗 + 三行字（缩放旋转时作为刚体） */
+const CARD_BORDER = 60;
+const CARD_Y = [318, 520, 722];
+function cardFrame(c, border) {
+  c.fillStyle = YEL;
+  c.fillRect(0, 0, W, H);
+  c.save();
+  c.beginPath();
+  c.rect(border, border, W - border * 2, H - border * 2);
+  c.clip();
+  plate(c, clipA);
+  c.restore();
+}
+function cardLines(c, t, scale) {
+  c.save();
+  c.fillStyle = WHT;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.font = F(180 * scale);
+  const start = [3.03, 3.21, 3.39];
+  for (let i = 0; i < 3; i++) {
+    const p = eOut(seg(t, start[i], start[i] + 0.14));
+    if (p <= 0.001) continue;
+    c.globalAlpha = p;
+    c.fillText(CARD_LINES[i], W / 2, CARD_Y[i] + (1 - p) * 26);
+  }
+  c.restore();
+}
+
+/* 胶囊字条：白点 → 长条 → 逐字收成点 */
+const PILL_W = 438, PILL_H = 120, PILL_R = PILL_H / 2;
+function capsule(c, rx, ry) {
+  const r = Math.min(rx, ry);
+  c.beginPath();
+  c.moveTo(W / 2 - rx + r, H / 2 - ry);
+  c.lineTo(W / 2 + rx - r, H / 2 - ry);
+  c.arc(W / 2 + rx - r, H / 2, r, -Math.PI / 2, Math.PI / 2);
+  c.lineTo(W / 2 - rx + r, H / 2 + ry);
+  c.arc(W / 2 - rx + r, H / 2, r, Math.PI / 2, Math.PI * 1.5);
+  c.closePath();
+}
+function drawPill(c, t) {
+  if (t < 5.02 || t > 7.84) return;
+  let ry = lerp(11, PILL_R, eOut(seg(t, 5.05, 5.52)));
+  let rx = lerp(ry, PILL_W / 2, eIO(seg(t, 5.52, 5.88)));
+  const ret = eIO(seg(t, 7.12, 7.78));
+  rx = lerp(rx, 17, ret);
+  ry = lerp(ry, 17, seg(t, 7.50, 7.78));
+
+  c.save();
+  c.fillStyle = WHT;
+  capsule(c, rx, ry);
+  c.fill();
+  c.restore();
+
+  const shown = t < 7.1
+    ? Math.round(PILL_TEXT.length * cl(seg(t, 5.62, 5.90), 0, 1))
+    : Math.round(PILL_TEXT.length * cl(1 - seg(t, 7.15, 7.58), 0, 1));
+  if (shown > 0) {
+    c.save();
+    c.fillStyle = BLK;
+    c.font = F(72);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(PILL_TEXT.slice(0, shown), W / 2, H / 2 + 3);
+    c.restore();
+  }
+}
+
+/* 圆形徽标：白环 + 黑盘 + 白色字 */
+function drawBadge(c, s) {
+  if (s <= 0.002) return;
+  c.save();
+  c.translate(W / 2, H / 2);
+  c.scale(s, s);
+  c.fillStyle = WHT;
+  c.beginPath(); c.arc(0, 0, 228, 0, Math.PI * 2); c.fill();
+  c.fillStyle = BLK;
+  c.beginPath(); c.arc(0, 0, 186, 0, Math.PI * 2); c.fill();
+  c.fillStyle = WHT;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.font = F(124);
+  c.fillText(BADGE_MAIN, 0, -20);
+  c.font = F(46);
+  c.fillText(BADGE_SUB, 0, 74);
+  c.restore();
+}
+
+const BADGE_KEYS = [[7.80, 0], [7.90, 1.0], [7.98, 1.02], [8.06, 3.4], [8.20, 1.06],
+                    [8.24, 1.02], [9.00, 1.09], [9.36, 1.17], [9.46, 0.75], [9.54, 0.44],
+                    [9.62, 0.26], [9.70, 0.13], [9.76, 0.06]];
+
+/* 黄色弧 → 环 → 吃满画面 */
+const ARC_R = 441, ARC_W = 54;
+const SWEEP_KEYS = [[8.60, 0], [8.68, 90], [8.76, 132], [8.84, 186], [8.92, 240],
+                    [9.00, 276], [9.08, 306], [9.17, 332], [9.26, 352], [9.36, 360]];
+const OUTER_KEYS = [[9.36, 441], [9.48, 505], [9.58, 570], [9.68, 660], [9.76, 780]];
+const INNER_KEYS = [[9.36, 387], [9.46, 260], [9.52, 170], [9.58, 108], [9.64, 62],
+                    [9.70, 26], [9.78, 0]];
+function drawArc(c, t) {
+  if (t < 8.60 || t > 9.80) return;
+  c.save();
+  c.fillStyle = YEL;
+  c.strokeStyle = YEL;
+  if (t <= 9.36) {
+    const sweep = keys(SWEEP_KEYS, t) * Math.PI / 180;
+    c.lineWidth = ARC_W;
+    c.lineCap = 'butt';
+    c.beginPath();
+    c.arc(W / 2, H / 2, ARC_R, -Math.PI / 2, -Math.PI / 2 + sweep);
+    c.stroke();
+  } else {
+    const ro = keys(OUTER_KEYS, t), ri = keys(INNER_KEYS, t);
+    c.beginPath();
+    c.arc(W / 2, H / 2, ro, 0, Math.PI * 2);
+    if (ri > 1) c.arc(W / 2, H / 2, ri, 0, Math.PI * 2, true);
+    c.fill('evenodd');
+  }
+  c.restore();
+}
+
+/* 黄色方块：收缩并轻微旋转 */
+const SQUARE_KEYS = [[4.70, 1.0], [5.15, 1.0], [5.50, 0.955], [6.00, 0.89], [6.35, 0.86],
+                     [6.67, 0.83], [6.85, 0.72], [7.00, 0.52], [7.10, 0.35], [7.17, 0.21],
+                     [7.26, 0.11], [7.33, 0.05], [7.45, 0.0]];
+const SQUARE_ROT = [[6.60, 0], [7.00, -8], [7.20, -13], [7.45, -18]];
+function drawSquare(c, t) {
+  const f = keys(SQUARE_KEYS, t);
+  if (f <= 0.004) return;
+  const ang = keys(SQUARE_ROT, t) * Math.PI / 180;
+  c.save();
+  c.translate(W / 2, H / 2);
+  c.rotate(ang);
+  c.fillStyle = YEL;
+  const s = W * f;
+  c.fillRect(-s / 2, -s / 2, s, s);
+  c.restore();
+}
+
+/* 主绘制 */
+function draw(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+
+  /* ── 0.00–1.25 橙黄底 · 主标题落定 · 字内透片放大 ── */
+  if (t < 1.25) {
+    ctx.fillStyle = YEL;
+    ctx.fillRect(0, 0, W, H);
+    const pw = eOut(seg(t, 0.05, 0.60));
+    const alphaW = 1 - seg(t, 0.50, 0.68);
+    word(ctx, W_BIG, 190, W / 2, 520, lerp(0.55, 1.62, pw), alphaW);
+    const pm = eIn(seg(t, 0.42, 1.18));
+    maskedWord(ctx, clipA, W_BIG, 190, W / 2, 520, lerp(0.85, 3.75, pm), 1);
+    if (t >= 1.18) { ctx.fillStyle = YEL; ctx.fillRect(0, 0, W, H); }
+    return;
+  }
+
+  /* ── 1.25–1.50 人物画面整屏 · 白色主标题 ── */
+  if (t < 1.50) {
+    plate(ctx, clipA);
+    word(ctx, W_BIG, 190, W / 2, 520, 1 + 0.05 * seg(t, 1.25, 1.50), 1);
+    return;
+  }
+
+  /* ── 1.50–2.75 黑底 · 两行标题轮换 · 画面块横向推入 ── */
+  if (t < 2.75) {
+    ctx.fillStyle = BLK;
+    ctx.fillRect(0, 0, W, H);
+    /* 字内透片标题从左侧滑入 */
+    const slide = -1 * (1 - eOut(seg(t, 1.50, 1.60))) * W * 0.55;
+    const fadeM = 1 - seg(t, 1.86, 2.04);
+    maskedWord(ctx, clipA, W_BIG, 190, W / 2, 520, 1.0, fadeM, slide);
+    /* 白色词缩放入场 */
+    const pw = eIO(seg(t, 1.83, 2.33));
+    word(ctx, W_SWAP, 190, W / 2, 520, lerp(0.68, 1.0, pw), seg(t, 1.83, 1.92));
+    /* 带硬边的人物画面块从左侧推进 */
+    const e = eIn(seg(t, 2.375, 2.672));
+    if (e > 0.001) {
+      const edge = W * e;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, edge, H);
+      ctx.clip();
+      ctx.drawImage(clipA, edge - W, 0, W, H);
+      ctx.restore();
+    }
+    return;
+  }
+
+  /* ── 2.75–4.86 人物画面卡：黄边长出 · 三行字逐行落定 · 整卡旋出 ── */
+  if (t < 4.86) {
+    const border = CARD_BORDER * eOut(seg(t, 2.83, 3.40));
+    const q = seg(t, 4.33, 4.86);
+    if (q < 0.001) {
+      cardFrame(ctx, border);
+      cardLines(ctx, t, 1);
+    } else {
+      const s = keys([[4.33, 1], [4.45, 0.90], [4.55, 0.72], [4.68, 0.26], [4.80, 0.05], [4.86, 0.0]], t);
+      const rot = keys([[4.33, 0], [4.55, -6], [4.78, -18]], t);
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(rot * Math.PI / 180);
+      ctx.scale(Math.max(s, 0.001), Math.max(s, 0.001));
+      ctx.translate(-W / 2, -H / 2);
+      cardFrame(ctx, border);
+      cardLines(ctx, t, 1);
+      ctx.restore();
+    }
+    return;
+  }
+
+  /* ── 4.86–8.25 黄片收缩 · 胶囊字条 · 徽标弹出放大 ── */
+  if (t < 8.25) {
+    plate(ctx, clipB);
+    drawSquare(ctx, t);
+    drawPill(ctx, t);
+    if (t > 8.10) {
+      ctx.save();
+      ctx.globalAlpha = seg(t, 8.10, 8.22);
+      ctx.fillStyle = BLK;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+    if (t >= 7.80) drawBadge(ctx, keys(BADGE_KEYS, t));
+    return;
+  }
+
+  /* ── 8.25–10.00 黑底徽标 · 黄环绕行 · 环吃满画面 · 收尾纯色 ── */
+  ctx.fillStyle = BLK;
+  ctx.fillRect(0, 0, W, H);
+  drawBadge(ctx, keys(BADGE_KEYS, t));
+  drawArc(ctx, t);
+  if (t >= 9.78) {
+    ctx.fillStyle = YEL;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+window.renderAt = async t => {
+  const tt = cl(t, 0, DUR);
+  if (needA(tt)) await VKMedia.seekVideo(clipA, timeA(tt), {fps: FPS});
+  if (needB(tt)) await VKMedia.seekVideo(clipB, timeB(tt), {fps: FPS});
+  draw(tt);
+};
+
+(async () => {
+  const face = new FontFace(FONT_FAMILY, 'url(assets/fonts/font.otf)');
+  await face.load();
+  document.fonts.add(face);
+  await document.fonts.ready;
+  await VKMedia.readyVideo(clipA);
+  await VKMedia.readyVideo(clipB);
+  await renderAt(0);
+  window.__ready = true;
+})().catch(error => { window.__error = String(error); });
+</script>
+</html>

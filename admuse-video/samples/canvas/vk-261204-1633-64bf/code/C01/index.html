@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C01 片头擦除</title>
+<style>
+  @font-face{font-family:PHBold;src:url('../../assets/fonts/AlibabaPuHuiTi-3-85-Bold.ttf') format('truetype')}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#297777}
+  #stage{position:absolute;inset:0;background:#297777;overflow:hidden}
+  /* 照片整帧从右缘滑入，落在 0 位（与下一镜静帧对齐） */
+  #photo{position:absolute;top:0;height:1080px;overflow:hidden;background:#1e2226}
+  #photo img{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;display:block}
+  /* 浅青面板压在最上层，右缘一条，左边界 100% → 79% */
+  #panel{position:absolute;top:0;height:1080px;background:#33aca9}
+  #mark{position:absolute;right:77px;bottom:32px;text-align:right;font-family:PHBold;color:rgba(255,255,255,.30);line-height:1;z-index:5}
+  #mark .sm{font-size:24px;letter-spacing:.22em}
+  #mark .bg{font-size:66px;font-style:italic;margin-top:6px}
+</style>
+<div id="stage">
+  <div id="photo"><img id="pImg" src="photo_edge.jpg" alt=""></div>
+  <div id="panel"></div>
+  <div id="mark"><div class="sm">初白</div><div class="bg">服饰</div></div>
+</div>
+<script src="../../assets/anim.js"></script>
+<script>
+const {seg, ease} = VKAnim;
+const FRAMES = 8, FPS = 24, W = 1920;
+window.DEMO = {width:1920, height:1080, fps:FPS, duration: FRAMES / FPS};
+window.__ready = false;
+const photo = document.querySelector('#photo');
+const panel = document.querySelector('#panel');
+const DUR = FRAMES / FPS;
+
+window.renderAt = async t => {
+  const pP = ease.inOut(seg(t, 0, DUR));
+  const pF = ease.out(seg(t, 0, DUR * 0.86));          // 照片先滑到位
+  const pl = 1 - 0.21 * pP;                             // 浅青面板左边界
+  const fl = (1 - pF) * 1.02;                           // 照片左边界
+  panel.style.left = (pl * W) + 'px';
+  panel.style.width = ((1 - pl) * W) + 'px';
+  photo.style.left = (fl * W) + 'px';
+  photo.style.width = ((1 - fl) * W) + 'px';
+  photo.style.display = fl < 0.999 ? 'block' : 'none';
+};
+(async () => {
+  await document.fonts.ready;
+  const img = document.querySelector('#pImg');
+  await new Promise(r => { if (img.complete) return r(); img.onload = img.onerror = r; });
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>

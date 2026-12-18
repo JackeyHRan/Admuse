@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-0009-6942",
+ "job": "",
+ "note": "动漫拼贴循环特效片",
+ "created": "2026-12-07",
+ "name_en": "Looping anime collage",
+ "tags_en": ["General", "Visual effects", "Portrait", "Anime collage loop"],
+ "tags": [
+  "通用",
+  "视觉特效",
+  "竖屏",
+  "动漫拼贴"
+ ],
+ "code": "samples/canvas/vk-261204-0009-6942/vk-261204-0009-6942.py"
+}

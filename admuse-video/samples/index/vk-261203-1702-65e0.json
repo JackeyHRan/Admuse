@@ -1,0 +1,15 @@
+{
+ "id": "vk-261203-1702-65e0",
+ "job": "",
+ "note": "多图展示快拍",
+ "created": "2026-12-07",
+ "name_en": "Multi-photo story",
+ "tags_en": ["Fashion and accessories", "Social promo", "Portrait", "Multi-photo story"],
+ "tags": [
+  "服饰鞋包",
+  "社媒促销视频",
+  "竖屏",
+  "多图快拍"
+ ],
+ "code": "samples/canvas/vk-261203-1702-65e0/vk-261203-1702-65e0.py"
+}

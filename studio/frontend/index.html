@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>admuse studio · AI 视频 Agent 工作台</title>
+    <meta name="description" content="对话驱动的视频生产 Agent 工作台：看工单、改分镜、看渲染。" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      /* 首帧定主题：key 与取值同 src/lib/theme.ts（默认跟随系统），在内联脚本里重算一遍，
+         避免深色系统用户先看到白底再切黑。样式加载前执行，不会闪。 */
+      (function () {
+        var dark = false;
+        try {
+          var mode = localStorage.getItem("studio.theme");
+          dark = mode === "dark" || (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        } catch (e) {
+          dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        }
+        var root = document.documentElement;
+        root.dataset.theme = dark ? "dark" : "light";
+        root.style.colorScheme = dark ? "dark" : "light";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", dark ? "#17171a" : "#f5f5f7");
+      })();
+    </script>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="admuse studio" />
+    <!-- crossorigin="use-credentials"：manifest 请求带上同源 cookie，部署在登录网关后时也能取到 -->
+    <link rel="manifest" href="./manifest.json" crossorigin="use-credentials" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <style id="studio-boot-css">
+      #studio-boot {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #06070c;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        transition:
+          opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+          filter 300ms cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: opacity, transform, filter;
+        pointer-events: none;
+      }
+      #studio-boot.is-leaving {
+        opacity: 0;
+        transform: scale(1.12);
+        filter: blur(18px);
+      }
+      .sb-nebula-a,
+      .sb-nebula-b {
+        position: absolute;
+        border-radius: 999px;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+      .sb-nebula-a {
+        left: -18vmax;
+        top: -22vmax;
+        width: 72vmax;
+        height: 72vmax;
+        background: radial-gradient(circle, rgba(0, 122, 255, 0.42) 0%, rgba(56, 189, 248, 0.18) 38%, transparent 72%);
+        filter: blur(50px);
+        animation: sb-drift-a 7.5s ease-in-out infinite alternate;
+      }
+      .sb-nebula-b {
+        right: -18vmax;
+        bottom: -24vmax;
+        width: 68vmax;
+        height: 68vmax;
+        background: radial-gradient(circle, rgba(255, 87, 77, 0.36) 0%, rgba(185, 70, 255, 0.24) 40%, transparent 72%);
+        filter: blur(56px);
+        animation: sb-drift-b 8.5s ease-in-out infinite alternate;
+      }
+      .sb-grid {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
+        background-size: 28px 28px;
+        -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.38) 46%, transparent 78%);
+        mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.38) 46%, transparent 78%);
+      }
+      .sb-stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .sb-stage-halo {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 460px;
+        height: 460px;
+        max-width: 92vw;
+        max-height: 92vw;
+      }
+      .sb-orbits {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .sb-ring-outer {
+        transform-origin: 230px 230px;
+        animation: sb-spin 9s linear infinite;
+      }
+      .sb-ring-inner {
+        transform-origin: 230px 230px;
+        animation: sb-spin-rev 6.4s linear infinite;
+      }
+      .sb-shockwave {
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 999px;
+        border: 1.5px solid rgba(129, 140, 248, 0.55);
+        box-shadow: 0 0 28px rgba(56, 189, 248, 0.25), inset 0 0 18px rgba(185, 70, 255, 0.16);
+        animation: sb-pulse-ring 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      }
+      .sb-prism-aura {
+        position: absolute;
+        width: 268px;
+        height: 268px;
+        border-radius: 68px;
+        background: conic-gradient(from 0deg, #007aff, #6366f1, #d946ef, #ff574d, #ffae19, #38bdf8, #007aff);
+        filter: blur(44px);
+        opacity: 0.72;
+        animation: sb-prism-spin 4.2s linear infinite, sb-aura-breathe 2.6s ease-in-out infinite;
+        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+      }
+      #studio-boot.is-leaving .sb-prism-aura {
+        transform: scale(1.72);
+        opacity: 0.96;
+      }
+      .sb-logo-wrap {
+        position: relative;
+        width: 132px;
+        height: 132px;
+        animation: sb-emblem-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both, sb-float 4s ease-in-out 380ms infinite;
+      }
+      .sb-logo-ring {
+        position: absolute;
+        inset: -2.5px;
+        border-radius: 36px;
+        background: conic-gradient(from 40deg, #38bdf8, #818cf8, #e879f9, #ff574d, #ffae19, #38bdf8);
+        box-shadow:
+          0 24px 72px rgba(0, 122, 255, 0.42),
+          0 12px 42px rgba(255, 87, 77, 0.28),
+          0 0 0 1px rgba(255, 255, 255, 0.22);
+        animation: sb-prism-spin 3.8s linear infinite;
+      }
+      .sb-icon-clip {
+        position: relative;
+        width: 132px;
+        height: 132px;
+        border-radius: 33.5px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+      }
+      .sb-icon {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .sb-sheen {
+        position: absolute;
+        inset: -45%;
+        background: linear-gradient(112deg, transparent 36%, rgba(255, 255, 255, 0.56) 50%, transparent 64%);
+        transform: translateX(-110%) skewX(-18deg);
+        animation: sb-sheen-glide 1.85s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      .sb-copy {
+        position: relative;
+        margin-top: -42px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .sb-eyebrow {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.30em;
+        color: rgba(216, 226, 255, 0.62);
+        text-transform: uppercase;
+        animation: sb-text-in 300ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+      }
+      .sb-title {
+        margin-top: 10px;
+        font-size: 42px;
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        background: linear-gradient(115deg, #ffffff 18%, #c7d9ff 44%, #f4c4ff 68%, #ffd1b3 88%);
+        background-size: 200% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 12px 40px rgba(99, 102, 241, 0.25);
+        animation: sb-text-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both, sb-title-glow 2.4s ease-in-out infinite alternate;
+      }
+      .sb-track {
+        margin-top: 24px;
+        width: 240px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+        box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.35);
+        animation: sb-text-in 340ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+      }
+      .sb-fill {
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #38bdf8 0%, #818cf8 38%, #ec4899 72%, #ffae19 100%);
+        box-shadow: 0 0 18px rgba(129, 140, 248, 0.85), 0 0 34px rgba(236, 72, 153, 0.55);
+        transform-origin: left center;
+        transform: scaleX(0.16);
+        animation: sb-progress 550ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      #studio-boot.is-leaving .sb-fill {
+        animation: none;
+        transform: scaleX(1);
+        transition: transform 100ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @media (max-width: 640px) {
+        .sb-stage-halo { width: 340px; height: 340px; }
+        .sb-logo-wrap, .sb-icon-clip { width: 108px; height: 108px; border-radius: 27px; }
+        .sb-logo-ring { border-radius: 29.5px; }
+        .sb-prism-aura { width: 210px; height: 210px; }
+        .sb-shockwave { width: 230px; height: 230px; }
+        .sb-copy { margin-top: -22px; }
+        .sb-title { font-size: 32px; }
+        .sb-track { width: 196px; }
+      }
+      @keyframes sb-emblem-in {
+        from { opacity: 0; transform: translateY(20px) scale(0.72); filter: blur(10px); }
+        to { opacity: 1; transform: none; filter: none; }
+      }
+      @keyframes sb-text-in {
+        from { opacity: 0; transform: translateY(12px) scale(0.96); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes sb-float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+      @keyframes sb-spin { to { transform: rotate(360deg); } }
+      @keyframes sb-spin-rev { to { transform: rotate(-360deg); } }
+      @keyframes sb-prism-spin { to { transform: rotate(360deg); } }
+      @keyframes sb-aura-breathe {
+        0%, 100% { opacity: 0.60; transform: scale(0.95); }
+        50% { opacity: 0.88; transform: scale(1.08); }
+      }
+      @keyframes sb-pulse-ring {
+        0% { transform: scale(0.52); opacity: 0.55; }
+        100% { transform: scale(1.48); opacity: 0; }
+      }
+      @keyframes sb-sheen-glide {
+        0% { transform: translateX(-115%) skewX(-18deg); }
+        58%, 100% { transform: translateX(130%) skewX(-18deg); }
+      }
+      @keyframes sb-drift-a {
+        from { transform: translate(0, 0) scale(1); }
+        to { transform: translate(7vmax, 5vmax) scale(1.09); }
+      }
+      @keyframes sb-drift-b {
+        from { transform: translate(0, 0) scale(1); }
+        to { transform: translate(-7vmax, -5vmax) scale(1.08); }
+      }
+      @keyframes sb-title-glow {
+        from { background-position: 0% 50%; }
+        to { background-position: 100% 50%; }
+      }
+      @keyframes sb-progress {
+        0% { transform: scaleX(0.14); }
+        45% { transform: scaleX(0.68); }
+        100% { transform: scaleX(0.94); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #studio-boot, .sb-nebula-a, .sb-nebula-b, .sb-ring-outer, .sb-ring-inner,
+        .sb-shockwave, .sb-prism-aura, .sb-logo-wrap, .sb-logo-ring, .sb-sheen,
+        .sb-eyebrow, .sb-title, .sb-track, .sb-fill {
+          animation: none !important;
+          transition: opacity 120ms ease !important;
+        }
+        .sb-fill { transform: scaleX(0.75); }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="studio-boot" aria-hidden="true">
+      <div class="sb-nebula-a"></div>
+      <div class="sb-nebula-b"></div>
+      <div class="sb-grid"></div>
+      <div class="sb-stage">
+        <div class="sb-stage-halo">
+          <div class="sb-shockwave"></div>
+          <svg class="sb-orbits" viewBox="0 0 460 460" fill="none">
+            <defs>
+              <linearGradient id="sb-grad-1" x1="0" y1="0" x2="460" y2="460" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
+                <stop offset="48%" stop-color="#818cf8" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#ec4899" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="sb-grad-2" x1="460" y1="0" x2="0" y2="460" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffae19" stop-opacity="0.85" />
+                <stop offset="55%" stop-color="#ff574d" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <g class="sb-ring-outer">
+              <circle cx="230" cy="230" r="208" stroke="url(#sb-grad-1)" stroke-width="1.5" stroke-dasharray="320 990" stroke-linecap="round" />
+              <circle cx="230" cy="230" r="208" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            </g>
+            <g class="sb-ring-inner">
+              <circle cx="230" cy="230" r="150" stroke="url(#sb-grad-2)" stroke-width="1.5" stroke-dasharray="220 725" stroke-linecap="round" />
+              <circle cx="230" cy="230" r="150" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            </g>
+          </svg>
+          <div class="sb-prism-aura"></div>
+          <div class="sb-logo-wrap">
+            <div class="sb-logo-ring"></div>
+            <div class="sb-icon-clip">
+              <img class="sb-icon" src="./pwa-192.png" alt="" width="132" height="132" fetchpriority="high" />
+              <div class="sb-sheen"></div>
+            </div>
+          </div>
+        </div>
+        <div class="sb-copy">
+          <div class="sb-eyebrow">AI Native Video Studio</div>
+          <div class="sb-title">admuse studio</div>
+          <div class="sb-track"><div class="sb-fill"></div></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__studioBootAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      setTimeout(function () {
+        var b = document.getElementById("studio-boot");
+        if (!b || b.classList.contains("is-leaving")) return;
+        b.classList.add("is-leaving");
+        setTimeout(function () {
+          b.remove();
+          var c = document.getElementById("studio-boot-css");
+          if (c) c.remove();
+        }, 340);
+      }, 1600);
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

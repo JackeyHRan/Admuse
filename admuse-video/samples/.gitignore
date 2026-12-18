@@ -1,0 +1,15 @@
+# Sample media is supplied per workspace; keep it out of git.
+canvas/*/assets/
+canvas/*/成片/
+# page media and rendered page video; page source (html/js/css) stays tracked
+canvas/*/code/**/*.mp4
+canvas/*/code/**/*.mov
+canvas/*/code/**/*.webm
+canvas/*/code/**/*.png
+canvas/*/code/**/*.jpg
+canvas/*/code/**/*.jpeg
+canvas/*/code/**/*.webp
+canvas/*/code/**/*.ttf
+canvas/*/code/**/*.otf
+canvas/*/code/**/*.wav
+canvas/*/code/**/*.mp3

@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1245-db3c",
+ "job": "",
+ "note": "地球oline旅行者手帐",
+ "created": "2026-12-07",
+ "name_en": "Travel journal",
+ "tags_en": ["Travel", "Model-only generation", "Model-only prompt", "Landscape", "Travel journal"],
+ "tags": [
+  "旅游出行",
+  "裸生成",
+  "裸生成提示词",
+  "横屏",
+  "地球手帐"
+ ],
+ "code": "samples/canvas/vk-261204-1245-db3c/vk-261204-1245-db3c.py"
+}

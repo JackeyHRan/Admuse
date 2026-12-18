@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-0928-e1c1",
+ "job": "",
+ "note": "车后揭示短片",
+ "created": "2026-12-07",
+ "name_en": "Reveal behind a car",
+ "tags_en": ["Food and beverage", "Hook template", "Tutorial hook", "Portrait", "Behind-car reveal"],
+ "tags": [
+  "食品饮料",
+  "钩子模板",
+  "教程式开场",
+  "竖屏",
+  "车后揭示"
+ ],
+ "code": "samples/canvas/vk-261204-0928-e1c1/vk-261204-0928-e1c1.py"
+}

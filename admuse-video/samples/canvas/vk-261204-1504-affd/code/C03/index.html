@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'H';src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype')}
+@font-face{font-family:'B';src:url('../../assets/fonts/NotoSansSC-Bold.otf') format('opentype')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#0a0a0a}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#0a0a0a}
+#title{position:absolute;font-family:'H';color:#fff;white-space:nowrap;line-height:1;transform-origin:0 50%}
+#note{position:absolute;font-family:'B';color:#d2d2d2;white-space:nowrap;line-height:1.55}
+#marquee{position:absolute;font-family:'H';white-space:nowrap;line-height:1;color:transparent;
+         -webkit-text-stroke:3px #ffffff;}
+.card{position:absolute;width:300px;background:#fff;overflow:hidden}
+.card .ph{width:300px;height:400px;background-size:cover;background-position:50% 50%}
+.card .lb{height:104px;background:#fff;color:#111;display:flex;flex-direction:column;
+          align-items:flex-start;justify-content:center;padding:0 18px}
+.card .l1{font-family:'H';font-size:30px;line-height:1.15}
+.card .l2{font-family:'B';font-size:23px;line-height:1.15;color:#666}
+.wipe{position:absolute;top:0;width:120px;height:1080px;background:#fff;opacity:0}
+#flash{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#fff}
+</style></head>
+<body><div id="stage">
+  <div id="marquee">走哪儿算哪儿</div>
+  <div class="card" id="cardL"><div class="ph"></div><div class="lb"><div class="l1">第 01 帧</div><div class="l2">街角</div></div></div>
+  <div class="card" id="cardR"><div class="ph"></div><div class="lb"><div class="l1">第 02 帧</div><div class="l2">巷尾</div></div></div>
+  <div id="title">不摆拍</div>
+  <div id="note">光落在哪儿，<br>就在哪儿按下快门。</div>
+  <div class="wipe" id="w0"></div><div class="wipe" id="w1"></div><div class="wipe" id="w2"></div>
+  <div class="wipe" id="w3"></div><div class="wipe" id="w4"></div><div class="wipe" id="w5"></div>
+  <div class="wipe" id="w6"></div>
+  <div id="flash"></div>
+</div>
+<script>
+const DEMO={width:1920,height:1080,fps:24,duration:10.8333333};
+window.DEMO=DEMO;
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const lerp=(a,b,p)=>a+(b-a)*p;
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const easeOut=p=>1-Math.pow(1-p,3);
+const easeInOut=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const EASE={lin:p=>p,io:easeInOut,out:easeOut,in:p=>p*p};
+function keys(t,arr){
+  if(t<=arr[0][0])return arr[0][1];
+  for(let i=1;i<arr.length;i++){
+    if(t<=arr[i][0]){
+      const a=arr[i-1],b=arr[i];
+      const p=EASE[b[2]||'io'](clamp((t-a[0])/(b[0]-a[0])));
+      return lerp(a[1],b[1],p);
+    }
+  }
+  return arr[arr.length-1][1];
+}
+
+const title=document.getElementById('title');
+const note=document.getElementById('note');
+const marquee=document.getElementById('marquee');
+const flash=document.getElementById('flash');
+const cardL=document.getElementById('cardL');
+const cardR=document.getElementById('cardR');
+cardL.querySelector('.ph').style.backgroundImage="url('../../assets/img/cardL.png')";
+cardR.querySelector('.ph').style.backgroundImage="url('../../assets/img/cardR2.png')";
+
+const TITLE_X=[[0.30,1560,'lin'],[0.85,700,'out'],[1.875,700,'lin'],[2.15,150,'io'],
+               [10.0,150,'lin'],[10.30,690,'io']];
+const TITLE_Y=[[0.30,470,'lin'],[0.85,470,'out'],[1.875,470,'lin'],[2.15,196,'io'],
+               [10.0,196,'lin'],[10.30,168,'io']];
+const TITLE_S=[[0.30,190,'lin'],[1.875,190,'lin'],[2.15,132,'io'],[10.0,132,'lin'],[10.30,150,'io']];
+const NOTE_X=[[2.10,150,'lin'],[10.0,150,'lin'],[10.30,610,'io']];
+const NOTE_Y=[[2.10,372,'lin'],[10.0,372,'lin'],[10.30,336,'io']];
+
+const CARDL_X=[[4.50,700,'lin'],[6.458,700,'lin'],[7.05,1170,'out'],[7.958,1170,'lin'],[8.55,700,'io'],
+               [10.0,700,'lin'],[10.30,700,'lin']];
+const CARDR_X=[[4.50,1170,'lin'],[6.458,1170,'lin'],[7.05,700,'out'],[7.958,700,'lin'],[8.55,1170,'io'],
+               [10.0,1170,'lin'],[10.30,1170,'lin']];
+const CARD_Y=[[4.50,1210,'lin'],[5.15,548,'out'],[10.0,548,'lin'],[10.30,690,'io']];
+const WIPES=[[0.85,1.38],[2.42,2.95],[3.55,4.05],[5.85,6.35],[7.35,7.85],[8.58,9.02],[9.30,9.78]];
+const wipeEls=[...document.querySelectorAll('.wipe')];
+
+window.renderAt=async t=>{
+  // 标题
+  const ts=keys(t,TITLE_S);
+  title.style.fontSize=ts+'px';
+  title.style.left=keys(t,TITLE_X)+'px';
+  title.style.top=keys(t,TITLE_Y)+'px';
+  title.style.opacity=t<0.30?0:clamp((t-0.30)/0.14);
+  // 两行说明
+  note.style.left=keys(t,NOTE_X)+'px';
+  note.style.top=keys(t,NOTE_Y)+'px';
+  note.style.fontSize=46+'px';
+  note.style.opacity=t<2.10?0:clamp((t-2.10)/0.30);
+  // 巨型空心描边字横移
+  marquee.style.fontSize=430+'px';
+  marquee.style.top=470+'px';
+  marquee.style.left=(1180-(t-2.9)*760)+'px';
+  marquee.style.opacity = (t>=2.9&&t<4.375) ? 1 : ((t>=6.4&&t<10.0) ? 0.26 : 0);
+  // 两张人像卡
+  const cw=1+0.05*keys(t,[[4.50,0,'lin'],[5.15,1,'out']]);
+  cardL.style.left=keys(t,CARDL_X)+'px';
+  cardL.style.top=keys(t,CARD_Y)+'px';
+  cardR.style.left=keys(t,CARDR_X)+'px';
+  cardR.style.top=(keys(t,CARD_Y)+34)+'px';
+  cardL.style.opacity=t<4.50?0:clamp((t-4.50)/0.24);
+  cardR.style.opacity=t<4.60?0:clamp((t-4.60)/0.24);
+  cardL.style.transform='scale('+cw+')';cardL.style.transformOrigin='50% 100%';
+  cardR.style.transform='scale('+cw+')';cardR.style.transformOrigin='50% 100%';
+  // 白条擦拭
+  for(let i=0;i<wipeEls.length;i++){
+    const [a,b]=WIPES[i];
+    const p=easeInOut(seg(t,a,b));
+    const on=t>=a&&t<=b;
+    wipeEls[i].style.opacity=on?1:0;
+    wipeEls[i].style.transform='translateX('+lerp(-140,1920,p)+'px)';
+  }
+  // 整屏白场：开场闪白、结尾转白
+  let fo=1-clamp((t-0.10)/0.06);
+  fo=Math.max(fo,clamp((t-10.35)/0.26));
+  flash.style.opacity=fo;
+};
+(async()=>{
+  await document.fonts.load('190px H','不摆拍走哪儿算哪儿第帧街角巷尾');
+  await document.fonts.load('46px B','光落在哪儿，就在按下快门。第帧街角巷尾');
+  await Promise.all(['../../assets/img/cardL.png','../../assets/img/cardR2.png'].map(src=>new Promise(r=>{
+    const im=new Image();im.onload=r;im.onerror=r;im.src=src;})));
+  await document.fonts.ready;
+  await window.renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</body></html>

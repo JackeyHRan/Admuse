@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-0246-5230",
+ "job": "",
+ "note": "草原奔跑时装片",
+ "created": "2026-12-07",
+ "name_en": "Fashion on the grasslands",
+ "tags_en": ["Fashion and accessories", "Visual effects", "Landscape", "Grassland fashion"],
+ "tags": [
+  "服饰鞋包",
+  "视觉特效",
+  "横屏",
+  "草原时装"
+ ],
+ "code": "samples/canvas/vk-261204-0246-5230/vk-261204-0246-5230.py"
+}

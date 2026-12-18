@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1110-8f52",
+ "job": "",
+ "note": "广告牌takeover特效片",
+ "created": "2026-12-07",
+ "name_en": "Billboard takeover",
+ "tags_en": ["General", "Ad effects", "Landscape", "Billboard takeover"],
+ "tags": [
+  "通用",
+  "广告特效",
+  "横屏",
+  "广告牌接管"
+ ],
+ "code": "samples/canvas/vk-261204-1110-8f52/vk-261204-1110-8f52.py"
+}

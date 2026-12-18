@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1202-dccf",
+ "job": "",
+ "note": "圣诞撕开揭幕",
+ "created": "2026-12-07",
+ "name_en": "Tear-open Christmas reveal",
+ "tags_en": ["General", "Model-only generation", "Model-only prompt", "Portrait", "Christmas tear reveal"],
+ "tags": [
+  "通用",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "圣诞揭幕"
+ ],
+ "code": "samples/canvas/vk-261204-1202-dccf/vk-261204-1202-dccf.py"
+}

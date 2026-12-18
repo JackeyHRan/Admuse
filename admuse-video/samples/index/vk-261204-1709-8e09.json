@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1709-8e09",
+ "job": "",
+ "note": "悬浮旋转手机样机短片",
+ "created": "2026-12-07",
+ "name_en": "Floating phone mockup",
+ "tags_en": ["Apps and software", "App demo", "Landscape", "Finished preview", "Floating phone"],
+ "tags": [
+  "软件应用",
+  "App 演示",
+  "横屏",
+  "成片回放",
+  "悬浮手机"
+ ],
+ "code": "samples/canvas/vk-261204-1709-8e09/vk-261204-1709-8e09.py"
+}

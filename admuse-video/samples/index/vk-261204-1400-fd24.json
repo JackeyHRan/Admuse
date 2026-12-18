@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1400-fd24",
+ "job": "",
+ "note": "极简时尚商品概览动态幻灯片",
+ "created": "2026-12-07",
+ "name_en": "Minimal product collection",
+ "tags_en": ["Fashion and accessories", "Social promo", "Landscape", "Finished preview", "Minimal product catalog"],
+ "tags": [
+  "服饰鞋包",
+  "社媒促销视频",
+  "横屏",
+  "成片回放",
+  "极简概览"
+ ],
+ "code": "samples/canvas/vk-261204-1400-fd24/vk-261204-1400-fd24.py"
+}

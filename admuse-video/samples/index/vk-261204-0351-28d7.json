@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-0351-28d7",
+ "job": "",
+ "note": "黏土冰箱自己拿商品特效片",
+ "created": "2026-12-07",
+ "name_en": "Clay fridge animation",
+ "tags_en": ["Fashion and accessories", "Visual effects", "Portrait", "Clay fridge"],
+ "tags": [
+  "服饰鞋包",
+  "视觉特效",
+  "竖屏",
+  "黏土冰箱"
+ ],
+ "code": "samples/canvas/vk-261204-0351-28d7/vk-261204-0351-28d7.py"
+}

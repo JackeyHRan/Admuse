@@ -1,0 +1,7 @@
+#!/bin/sh
+# vk 入口：优先使用 Studio 设置的 VK_HOME，其次使用同级技能目录。
+BIN_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+VK_HOME="${VK_HOME:-$BIN_DIR/../../../admuse-video}"
+PYTHONPATH="$VK_HOME${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH
+exec "${VK_PY:-python3}" -m videokit "$@"

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>C02</title>
+<style>
+  @font-face { font-family: TitleFace; src: url(../../assets/fonts/SmileySans-Oblique.ttf); font-weight: 400; }
+  @font-face { font-family: SubFace; src: url(../../assets/fonts/Montserrat-VF.ttf); font-weight: 400 900; }
+  html, body { margin: 0; padding: 0; background: #FFDFB5; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; overflow: hidden;
+           background: #FFDFB5; }
+  .layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px;
+           transform-origin: 50% 50%; will-change: transform, opacity; }
+  #bgInner { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1080px;
+             margin-left: -540px; margin-top: -540px; }
+  #sticker { display: flex; align-items: center; justify-content: center; }
+  .card { position: relative; width: 620px; height: 620px; border-radius: 44px;
+          background: #FFF3E2; box-shadow: 0 34px 70px rgba(74, 38, 8, .30), 0 6px 18px rgba(74, 38, 8, .12);
+          overflow: hidden; }
+  .card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .card .rim { position: absolute; inset: 14px; border: 5px solid #FFE7C8; border-radius: 34px; }
+  #label { display: flex; align-items: center; justify-content: center; }
+  .pill { position: relative; background: #EC7100; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; gap: 6px;
+          box-shadow: 0 20px 44px rgba(74, 38, 8, .18); }
+  .pill .t { font-family: TitleFace; color: #FFDFB5; line-height: 1; letter-spacing: 4px; }
+  .pill .s { font-family: SubFace; font-weight: 800; color: #FFDFB5;
+             letter-spacing: .22em; line-height: 1; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="bg"><div id="bgInner"><svg id="bgsvg" width="1080" height="1080" viewBox="0 0 1080 1080"></svg></div></div>
+  <div class="layer" id="sticker">
+    <div class="card" id="card">
+      <svg id="cardsvg" viewBox="0 0 600 600"></svg>
+      <div class="rim"></div>
+    </div>
+  </div>
+  <div class="layer" id="label">
+    <div class="pill" id="pill">
+      <div class="t" id="title"></div>
+      <div class="s" id="sub"></div>
+    </div>
+  </div>
+</div>
+<script>
+const P = {"page": "C02", "frames": 124, "fps": 24, "title": "波流", "sub": "WAVE · 02", "motif": "waves", "pattern": "circles", "sticker": {"cx": 0.61, "cy": 0.355, "w": 620, "rot": 12.0}, "label": {"cx": 0.31, "cy": 0.82, "w": 486, "h": 238, "radius": "48% 52% 54% 46% / 54% 46% 52% 48%"}, "enter": [0.62, 0.88], "label_in": [0.17, 0.9], "exit": [4.65, 5.05], "title_size": 126, "sub_size": 38, "W": 1080, "H": 1080, "seed": 1967};
+const W = P.W, H = P.H, DUR = P.frames / P.fps;
+const DEEP = '#EC7100', PEACH = '#FABC82', MID = '#F5A76A', CREAM = '#FFDFB5', PAPER = '#FFF3E2';
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const seg = (t, a, b) => (t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a));
+const ease = {
+  inCubic: p => p * p * p,
+  outCubic: p => 1 - Math.pow(1 - p, 3),
+  outQuint: p => 1 - Math.pow(1 - p, 5),
+  outBack: (p, s) => { const c = s || 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); },
+  inOut: p => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2)
+};
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function smoothClosed(pts) {
+  const n = pts.length;
+  let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C ${c1[0].toFixed(2)} ${c1[1].toFixed(2)}, ${c2[0].toFixed(2)} ${c2[1].toFixed(2)}, ` +
+         `${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+  }
+  return d + ' Z';
+}
+function lobePath(cx, cy, R, arms, notch, rot) {
+  const pts = [];
+  const N = 120;
+  for (let i = 0; i < N; i++) {
+    const th = (i / N) * Math.PI * 2;
+    const r = R * (notch + (1 - notch) * Math.pow(Math.abs(Math.cos(arms * th / 2)), 0.8));
+    const a = th + rot;
+    pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  }
+  return smoothClosed(pts);
+}
+
+// ---------------- 背景图案：每块图案自己由小弹出，整层再慢慢放大 ----------------
+let BGPARTS = [];
+function buildBg() {
+  const svg = document.getElementById('bgsvg');
+  svg.innerHTML = '';
+  BGPARTS = [];
+  const r = rng(P.seed);
+  const push = (node, cx, cy, R, rot, birth) =>
+    BGPARTS.push({el: node, cx, cy, R, rot: rot || 0, birth, grow: 0.55});
+  if (P.pattern === 'petals') {
+    for (let gy = 0; gy < 4; gy++) {
+      for (let gx = 0; gx < 4; gx++) {
+        const i = gy * 4 + gx;
+        const cx = -90 + gx * 400 + (r() - 0.5) * 150;
+        const cy = -90 + gy * 400 + (r() - 0.5) * 150;
+        const R = 130 + r() * 130;
+        const fill = i % 3 === 0 ? MID : PEACH;
+        const n = el('path', {d: lobePath(0, 0, 1, 4, 0.62, r() * Math.PI), fill: fill,
+                              opacity: fill === PEACH ? 0.95 : 0.78}, svg);
+        push(n, cx, cy, R, 0, 0.12 + r() * 0.72);
+      }
+    }
+  } else if (P.pattern === 'circles') {
+    for (let i = 0; i < 26; i++) {
+      const cx = -100 + r() * 1280, cy = -100 + r() * 1280, R = 52 + r() * 150;
+      const kind = r();
+      let n;
+      if (kind < 0.30) n = el('circle', {cx: 0, cy: 0, r: 1, fill: DEEP, opacity: 0.92}, svg);
+      else if (kind < 0.86) n = el('circle', {cx: 0, cy: 0, r: 1, fill: PEACH, opacity: 0.94}, svg);
+      else n = el('circle', {cx: 0, cy: 0, r: 1, fill: 'none', stroke: PEACH,
+                             opacity: 0.85, 'vector-effect': 'non-scaling-stroke'}, svg);
+      push(n, cx, cy, R, 0, 0.10 + r() * 0.70);
+    }
+    for (let i = 0; i < 3; i++) {
+      const n = el('circle', {cx: 0, cy: 0, r: 1, fill: PEACH, opacity: 0.9}, svg);
+      push(n, -120 + r() * 1320, -120 + r() * 1320, 190 + r() * 70, 0, 0.15 + r() * 0.5);
+    }
+  } else if (P.pattern === 'bands') {
+    const g = el('g', {transform: 'rotate(45 540 540)'}, svg);
+    for (let row = -1; row < 7; row++) {
+      for (let col = -1; col < 7; col++) {
+        const cx = -60 + col * 196 + (row % 2 ? 98 : 0), cy = -60 + row * 196;
+        const fill = (row + col) % 3 === 0 ? DEEP : PEACH;
+        const n = el('rect', {x: -1, y: -1, width: 2, height: 2, rx: 0.16, fill: fill,
+                              opacity: fill === DEEP ? 0.95 : 0.88}, g);
+        push(n, cx, cy, 62 + ((row * 5 + col * 7 + 21) % 3) * 11, 0, 0.08 + r() * 0.55);
+      }
+    }
+  } else {
+    const deepAt = [];
+    for (let gy = 0; gy < 4; gy++) {
+      for (let gx = 0; gx < 4; gx++) {
+        const i = gy * 4 + gx;
+        const cx = -110 + gx * 410 + (r() - 0.5) * 170;
+        const cy = -110 + gy * 410 + (r() - 0.5) * 170;
+        const R = 120 + r() * 120;
+        const fill = PEACH;
+        const n = el('path', {d: lobePath(0, 0, 1, 3, 0.64, r() * Math.PI), fill: fill,
+                              opacity: 0.95}, svg);
+        push(n, cx, cy, R, 0, 0.10 + r() * 0.72);
+      }
+    }
+    for (const d of [[0.16, 0.20, 145], [0.58, 0.74, 160], [0.86, 0.34, 130]]) {
+      const n = el('path', {d: lobePath(0, 0, 1, 3, 0.64, d[0] * 6.0), fill: DEEP,
+                            opacity: 0.92}, svg);
+      push(n, d[0] * 1080 - 60, d[1] * 1080 - 60, d[2], 0, 0.14 + r() * 0.4);
+    }
+  }
+}
+
+// ---------------- 贴纸卡内的图形 ----------------
+function buildCard() {
+  const svg = document.getElementById('cardsvg');
+  svg.innerHTML = '';
+  const g = el('g', {}, svg);
+  if (P.motif === 'arcs') {
+    for (let i = 0; i < 3; i++) {
+      const R = 236 - i * 74;
+      el('path', {d: `M ${300 - R} 400 A ${R} ${R} 0 0 1 ${300 + R} 400`, fill: 'none',
+                  stroke: DEEP, 'stroke-width': 30, 'stroke-linecap': 'round'}, g);
+    }
+    el('circle', {cx: 300, cy: 400, r: 44, fill: DEEP}, g);
+  } else if (P.motif === 'waves') {
+    for (let i = 0; i < 4; i++) {
+      const y = 186 + i * 76;
+      const pts = [];
+      for (let x = 84; x <= 516; x += 4) pts.push([x, y + Math.sin((x - 84) / 26) * 26]);
+      el('path', {d: 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L'),
+                  fill: 'none', stroke: DEEP, 'stroke-width': 24, 'stroke-linecap': 'round',
+                  'stroke-linejoin': 'round'}, g);
+    }
+    el('circle', {cx: 452, cy: 468, r: 26, fill: DEEP}, g);
+  } else if (P.motif === 'diamonds') {
+    for (let row = 0; row < 6; row++) {
+      for (let col = 0; col < 6; col++) {
+        const x = 118 + col * 73, y = 118 + row * 73;
+        const fill = (row + col) % 2 ? PEACH : DEEP;
+        el('rect', {x: x - 30, y: y - 30, width: 60, height: 60, rx: 10, fill: fill}, g);
+      }
+    }
+  } else {
+    const blobs = [[232, 236, 152, 3, 0.7, DEEP], [400, 340, 136, 4, 0.66, MID],
+                   [252, 418, 124, 3, 0.72, PEACH]];
+    for (const b of blobs) el('path', {d: lobePath(b[0], b[1], b[2], b[3], b[4], 0.7), fill: b[5]}, g);
+  }
+}
+
+// ---------------- 每帧 ----------------
+document.getElementById('title').textContent = P.title;
+document.getElementById('sub').textContent = P.sub;
+document.getElementById('title').style.fontSize = P.title_size + 'px';
+document.getElementById('sub').style.fontSize = P.sub_size + 'px';
+
+const card = document.getElementById('card');
+card.style.width = P.sticker.w + 'px';
+card.style.height = P.sticker.w + 'px';
+const pill = document.getElementById('pill');
+pill.style.width = P.label.w + 'px';
+pill.style.height = P.label.h + 'px';
+pill.style.borderRadius = P.label.radius;
+
+const bgEl = document.getElementById('bg');
+const stickerEl = document.getElementById('sticker');
+const labelEl = document.getElementById('label');
+const labelInner = document.getElementById('pill');
+const titleEl = document.getElementById('title');
+const subEl = document.getElementById('sub');
+
+function frame(t) {
+  t = clamp(t, 0, DUR);
+
+  // 背景：每块图案错峰由小弹出，整层持续放大到尺寸过头
+  const zp = t / DUR;
+  const gz = 1 + 1.35 * Math.pow(zp, 0.9);
+  const drift = zp * 18;
+  bgEl.style.transform = `translate(${(-drift * 0.5).toFixed(2)}px, ${(-drift).toFixed(2)}px) scale(${gz.toFixed(4)})`;
+  for (const b of BGPARTS) {
+    const own = ease.outCubic(seg(t, b.birth, b.birth + b.grow));
+    const sc = Math.max(0, own) * (0.55 + 0.45 * own) * b.R;
+    b.el.setAttribute('transform',
+      `translate(${b.cx.toFixed(1)} ${b.cy.toFixed(1)}) rotate(${b.rot}) scale(${sc.toFixed(3)})`);
+    if (b.el.getAttribute('fill') === 'none') {
+      b.el.setAttribute('stroke-width', (0.05 + 0.09 * own).toFixed(3));
+    }
+    b.el.setAttribute('opacity', String(Math.min(1, own * 1.4) * (b.el.getAttribute('fill') === MID ? 0.8 : 0.94)));
+  }
+
+  // 贴纸卡：弹满 → 静止微浮 → 急缩
+  const inP = ease.outBack(seg(t, P.enter[0], P.enter[1]), 1.9);
+  const outP = ease.inCubic(seg(t, P.exit[0], P.exit[1]));
+  let s = Math.max(0.02, 0.02 + 0.98 * inP);
+  s *= 1 - 0.985 * outP;
+  const floatP = seg(t, P.enter[1], P.exit[0]);
+  const rot = P.sticker.rot + 1.1 * Math.sin(t * 1.35) * floatP;
+  const fs = 1 + 0.008 * Math.sin(t * 1.9) * floatP;
+  const cx = P.sticker.cx * W, cy = P.sticker.cy * H;
+  const rise = P.page === 'C03' ? (1 - clamp(inP, 0, 1)) * 210 : 0;
+  stickerEl.style.transform =
+    `translate(${(cx - W / 2).toFixed(2)}px, ${(cy - H / 2 + rise).toFixed(2)}px) rotate(${rot.toFixed(3)}deg) scale(${(s * fs).toFixed(4)})`;
+  stickerEl.style.opacity = String(clamp(1 - outP * 1.05, 0, 1));
+
+  // 标签：胶囊先放大铺开，大字后弹，副行最后出现；结尾一起缩没
+  const pillIn = ease.outBack(seg(t, P.label_in[0], P.label_in[0] + 0.42), 1.5);
+  const titleIn = ease.outBack(seg(t, P.label_in[0] + 0.16, P.label_in[0] + 0.40), 2.2);
+  const subIn = ease.outCubic(seg(t, P.label_in[0] + 0.30, P.label_in[1]));
+  const ls = Math.max(0.02, 0.18 + 0.82 * pillIn) * (1 - 0.97 * outP);
+  const lcx = P.label.cx * W, lcy = P.label.cy * H;
+  labelEl.style.transform =
+    `translate(${(lcx - W / 2).toFixed(2)}px, ${(lcy - H / 2).toFixed(2)}px) scale(${ls.toFixed(4)})`;
+  labelEl.style.opacity = String(clamp(1 - outP * 1.1, 0, 1));
+  labelInner.style.transformOrigin = '50% 50%';
+  titleEl.style.transform = `scale(${Math.max(0.02, 0.35 + 0.65 * titleIn).toFixed(4)})`;
+  titleEl.style.opacity = String(clamp(titleIn * 1.6, 0, 1));
+  subEl.style.transform = `translateY(${(1 - subIn) * 18}px) scale(${Math.max(0.4, 0.8 + 0.2 * subIn).toFixed(3)})`;
+  subEl.style.opacity = String(clamp(subIn * 1.4, 0, 1));
+}
+
+window.DEMO = {width: W, height: H, fps: P.fps, duration: DUR};
+window.__ready = false;
+window.renderAt = async t => { frame(t); };
+(async () => {
+  buildBg();
+  buildCard();
+  await document.fonts.load('400 120px TitleFace', P.title + P.sub);
+  await document.fonts.load('800 40px SubFace', P.sub);
+  await document.fonts.ready;
+  frame(0);
+  window.__ready = true;
+})().catch(e => { window.__error = String(e); });
+</script>
+</body>
+</html>

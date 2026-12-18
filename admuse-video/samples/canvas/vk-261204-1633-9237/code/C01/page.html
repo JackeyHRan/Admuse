@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>黑白之间 · 滑动文字</title>
+<style>
+@font-face{font-family:XiHei;src:url(../../assets/fonts/XiHei.otf) format('opentype');font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1080px;overflow:hidden;background:#fff}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1080px;overflow:hidden;background:#fff}
+#squash{position:absolute;left:0;top:0;width:1080px;height:1080px;transform-origin:50% 50%}
+.plate{position:absolute;left:0;top:0;width:1080px;height:1080px;object-fit:cover;
+       filter:grayscale(1) contrast(1.45) brightness(.95);will-change:transform}
+#tint{position:absolute;left:0;top:0;width:1080px;height:1080px;
+      background:radial-gradient(120% 110% at 28% 14%,rgba(255,255,255,.20),rgba(0,0,0,.06) 62%,rgba(0,0,0,.16))}
+.c{position:absolute;left:0;top:0;width:1080px;height:1080px;font-family:XiHei,sans-serif;
+   --ink:#0d0d0d;--paper:#efece7;--disc:#0d0d0d;--discink:#efece7;--dim:#2a2a2a}
+.c.light{--ink:#efece7;--paper:#0d0d0d;--disc:#efece7;--discink:#0d0d0d;--dim:#d8d4cd}
+#win1,#win2{position:absolute;left:0;top:0;width:1080px;height:1080px;overflow:hidden;
+            -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.panel{position:absolute;background:#0d0d0d}
+.rule{position:absolute;height:3px;background:var(--ink);transform-origin:0 50%}
+.ruleTick{position:absolute;width:0;height:0;border-style:solid;border-width:8px 0 8px 14px;
+          border-color:transparent transparent transparent var(--ink)}
+.title1,.title2{position:absolute;left:0;top:0;width:1080px;height:0;white-space:nowrap;color:var(--ink)}
+.title1 span,.title2 span{position:absolute;top:0;line-height:1;font-weight:700;letter-spacing:0;
+                          will-change:transform}
+.iconRing,.iconSq{position:absolute;left:0;top:0}
+.badge{position:absolute;left:0;top:0;will-change:transform}
+.badge .disc{position:absolute;left:0;top:0;border-radius:50%;background:var(--disc)}
+.badge .ringIn{position:absolute;border-radius:50%;border:5px solid var(--discink)}
+.badge .lt{position:absolute;width:100%;text-align:center;color:var(--discink);line-height:1;font-weight:700}
+.badge .sub{position:absolute;width:100%;text-align:center;color:var(--discink);opacity:.92}
+.badge .arc{position:absolute;left:0;top:0}
+.foot{position:absolute;left:0;top:0;width:1080px;height:0}
+.foot .line{position:absolute;height:2px;background:var(--ink);transform-origin:0 50%}
+.foot .tick{position:absolute;width:16px;height:16px;background:var(--ink);transform:rotate(45deg)}
+.foot .lab{position:absolute;width:1080px;text-align:center;color:var(--ink);font-weight:700}
+#whiteOut{position:absolute;left:0;top:0;width:1080px;height:1080px;background:#f7f6f4;opacity:0}
+</style>
+
+<div id="stage">
+  <div id="squash">
+    <img class="plate" id="plateA" src="../../assets/plate/plate_a.png" alt="">
+    <img class="plate" id="plateB" src="../../assets/plate/plate_b.png" alt="">
+    <img class="plate" id="plateC" src="../../assets/plate/plate_c.png" alt="">
+    <img class="plate" id="plateD" src="../../assets/plate/plate_d.png" alt="">
+    <div id="tint"></div>
+    <div class="c dark" id="cDark"></div>
+    <div class="panel" id="panel"></div>
+    <div class="panel" id="panel2"></div>
+    <div id="win1"><div class="c light" id="cLight1"></div></div>
+    <div id="win2"><div class="c light" id="cLight2"></div></div>
+  </div>
+  <div id="whiteOut"></div>
+</div>
+
+<script>
+const W = 1080, H = 1080, FPS = 24, DUR = 10;
+window.DEMO = {width: W, height: H, fps: FPS, duration: DUR};
+window.__ready = false;
+
+// ---------- 目标文案（全部自有，不含原片任何文字） ----------
+const COPY = {
+  title1: ['黑', '白', '之', '间'],
+  title2: ['字', '有', '节', '奏'],
+  foot: '动态排版设计',
+  badgeTop: ['排版', '练习'],
+  badgeSub: '1080×1080',
+  arc: 'MOTION TYPE · '
+};
+
+// ---------- 数学 ----------
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, p) => a + (b - a) * p;
+const seg = (t, a, b) => b <= a ? (t >= b ? 1 : 0) : clamp((t - a) / (b - a), 0, 1);
+const easeOutCubic = p => 1 - Math.pow(1 - p, 3);
+const easeOutQuart = p => 1 - Math.pow(1 - p, 4);
+const easeInQuart = p => p * p * p * p;
+const easeInCubic = p => p * p * p;
+const easeInOutCubic = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const easeInOutSine = p => -(Math.cos(Math.PI * p) - 1) / 2;
+const easeOutQuad = p => 1 - (1 - p) * (1 - p);
+// 分段关键帧：[[t, 值, 缓动], ...]
+function keys(list, t) {
+  if (t <= list[0][0]) return list[0][1];
+  for (let i = 1; i < list.length; i++) {
+    if (t <= list[i][0]) {
+      const [t0, v0] = list[i - 1], [t1, v1, e] = list[i];
+      const p = (t - t0) / Math.max(1e-6, t1 - t0);
+      return lerp(v0, v1, (e || (x => x))(clamp(p, 0, 1)));
+    }
+  }
+  return list[list.length - 1][1];
+}
+
+// ---------- 构建内容层（每个副本一份，颜色由 .dark / .light 决定） ----------
+function buildContent(root) {
+  // 顶部细线 + 箭头标记
+  const rule = document.createElement('div'); rule.className = 'rule';
+  const ruleTick = document.createElement('div'); ruleTick.className = 'ruleTick';
+  root.appendChild(rule); root.appendChild(ruleTick);
+
+  // 两行超粗标题：逐字 span
+  const mk = cls => {
+    const d = document.createElement('div'); d.className = cls;
+    COPY[cls === 'title1' ? 'title1' : 'title2'].forEach(ch => {
+      const s = document.createElement('span'); s.textContent = ch; d.appendChild(s);
+    });
+    root.appendChild(d); return d;
+  };
+  const title1 = mk('title1'), title2 = mk('title2');
+
+  // 圆环图形
+  const ring = document.createElement('div'); ring.className = 'iconRing';
+  ring.innerHTML = `<svg width="320" height="320" viewBox="0 0 320 320">
+    <g fill="none" stroke="var(--ink)" stroke-width="13">
+      <circle cx="160" cy="160" r="132"/>
+      <path d="M160 6 v58 M160 256 v58 M6 160 h58 M256 160 h58"/>
+    </g>
+    <circle cx="160" cy="160" r="30" fill="var(--ink)"/>
+    <g fill="none" stroke="var(--ink)" stroke-width="10">
+      <path d="M74 74 a120 120 0 0 1 30 -22" />
+      <path d="M246 246 a120 120 0 0 1 -30 22" />
+    </g></svg>`;
+  root.appendChild(ring);
+
+  // 叠置方形图形
+  const sq = document.createElement('div'); sq.className = 'iconSq';
+  sq.innerHTML = `<svg width="400" height="400" viewBox="0 0 400 400">
+    <rect x="86" y="86" width="228" height="228" fill="none" stroke="var(--ink)" stroke-width="15"/>
+    <rect x="80" y="80" width="240" height="240" fill="none" stroke="var(--ink)" stroke-width="15"
+          transform="rotate(45 200 200)"/>
+    <rect x="136" y="136" width="128" height="128" fill="none" stroke="var(--ink)" stroke-width="12"
+          transform="rotate(45 200 200)"/>
+    <rect x="176" y="176" width="48" height="48" fill="var(--ink)" transform="rotate(45 200 200)"/></svg>`;
+  root.appendChild(sq);
+
+  // 圆盘徽章
+  const badge = document.createElement('div'); badge.className = 'badge';
+  badge.innerHTML = `<div class="disc" style="width:100%;height:100%;left:0;top:0"></div>
+    <div class="ringIn" style="left:9%;top:9%;width:82%;height:82%"></div>
+    <div class="lt" style="left:0;top:26%;font-size:96px"></div>
+    <div class="lt" style="left:0;top:46%;font-size:96px"></div>
+    <div class="sub" style="left:0;top:66%;font-size:38px"></div>`;
+  badge.querySelectorAll('.lt')[0].textContent = COPY.badgeTop[0];
+  badge.querySelectorAll('.lt')[1].textContent = COPY.badgeTop[1];
+  badge.querySelector('.sub').textContent = COPY.badgeSub;
+  root.appendChild(badge);
+
+  // 底部信息带
+  const foot = document.createElement('div'); foot.className = 'foot';
+  foot.innerHTML = `<div class="line"></div><div class="tick"></div><div class="tick"></div>
+    <div class="lab"></div>`;
+  foot.querySelector('.lab').textContent = COPY.foot;
+  root.appendChild(foot);
+
+  return {rule, ruleTick, title1, title2, ring, sq, badge, foot};
+}
+
+// ---------- 单帧状态 ----------
+function state(t) {
+  const st = {};
+
+  // 底图：A(0–2.5) B(2.5–5.0) C(5.0–5.46) D(5.46–10)
+  const pa = t / 2.5;
+  st.plates = {
+    A: {show: t < 2.5, tx: lerp(-14, 30, pa), ty: lerp(10, -18, pa), s: lerp(1.08, 1.02, pa)},
+    B: {show: t >= 2.5 && t < 5.0, tx: lerp(-40, 42, (t - 2.5) / 2.5), ty: lerp(-20, 22, (t - 2.5) / 2.5), s: lerp(1.06, 1.14, (t - 2.5) / 2.5)},
+    C: {show: t >= 5.0 && t < 5.46, tx: lerp(-18, 8, (t - 5.0) / 0.46), ty: 0, s: 1.04},
+    D: {show: t >= 5.46, tx: lerp(-26, 34, (t - 5.46) / 4.54), ty: lerp(8, -12, (t - 5.46) / 4.54), s: lerp(1.05, 1.10, (t - 5.46) / 4.54)}
+  };
+
+  // 顶部细线：随时间加长，末端带箭头标记
+  st.rule = {x: 0.055 * W, y: 0.081 * H, w: (0.09 + 0.80 * clamp(t / 9.6, 0, 1)) * W,
+             show: t > 0.42, tick: t > 0.55};
+
+  // 底部信息带
+  const fg = easeOutQuad(seg(t, 0.42, 0.62));
+  st.foot = {show: t > 0.42, x: 0.055 * W, y: 0.784 * H,
+             w: (0.05 + 0.86 * clamp(t / 9.4, 0, 1)) * W * (0.35 + 0.65 * fg),
+             labY: 0.885 * H, op: fg};
+
+  // 图形：圆环（定场 / 换位）、叠置方形
+  st.ring = {show: (t >= 0 && t < 4 / FPS) || (t >= 5.212 && t < 5.462),
+             x: (W - 320) / 2, y: (H - 320) / 2 - 6, s: 1, op: 1};
+  const sqIn = easeOutCubic(seg(t, 0.167, 0.417));
+  const sqOut = seg(t, 0.5, 0.545);
+  const sqIn2 = easeOutCubic(seg(t, 5.0, 5.13));
+  if (t >= 0.167 && t < 0.545) {
+    st.sq = {show: true, x: (W - 400) / 2, y: (H - 400) / 2 - 4,
+             s: lerp(0.78, 1.0, sqIn) * (1 + 0.06 * sqOut), op: 1 - sqOut};
+  } else if (t >= 5.0 && t < 5.212) {
+    st.sq = {show: true, x: (W - 400) / 2, y: (H - 400) / 2 - 4,
+             s: lerp(1.14, 1.0, sqIn2), op: 1};
+  } else {
+    st.sq = {show: false, x: 0, y: 0, s: 1, op: 0};
+  }
+
+  // 黑面板 / 横条（窗口 1）与竖条（窗口 2），单位：画面比例
+  let pTop = 0.235, pBot = 0.765, pLeft = null, pRight = null;   // 标题段的面板纵向范围
+  if (t >= 0.583 && t < 2.5) {
+    pLeft = keys([[0.583, -0.32], [0.625, -0.32, easeOutQuart], [0.833, 0, easeOutCubic],
+                  [1.208, 0.30, easeInOutCubic], [1.375, 0.767, easeInOutCubic],
+                  [2.02, 0.767], [2.22, 1.02, easeInOutCubic]], t);
+    pRight = Math.min(1.0, pLeft + 0.31);
+    pTop = 0.235; pBot = 0.765;
+  } else if (t >= 2.5 && t < 2.9) {
+    // 整屏黑 -> 黑面从上往下退成底部黑条
+    pLeft = 0; pRight = 1;
+    pTop = keys([[2.5, 0], [2.67, 0, x => x], [2.92, 0.62, easeInOutCubic]], t);
+    pBot = 1;
+  } else if (t >= 2.9 && t < 4.545) {
+    pLeft = 0; pRight = 1;
+    pTop = keys([[2.9, 1.0], [3.17, 1.0, x => x], [3.67, 0.52, easeInOutCubic],
+                 [3.92, 0.52, x => x], [4.05, 1.0, easeInOutCubic],
+                 [4.55, 1.0, x => x], [4.72, 0.50, easeInOutCubic]], t);
+    pBot = 1;
+  } else if (t >= 5.46 && t < 8.96) {
+    const l0 = keys([[5.46, -0.35], [5.55, -0.35, x => x], [5.78, 0, easeOutCubic],
+                     [6.84, 0, x => x], [7.06, 0.28, easeInOutCubic], [7.30, 0.0, easeInOutCubic],
+                     [7.70, 0, x => x], [7.90, 0.52, easeInOutCubic], [8.17, 0.50, x => x],
+                     [8.50, 1.02, easeInCubic], [8.96, 1.02, x => x]], t);
+    pLeft = l0;
+    const fullBlack = t >= 7.40 && t <= 8.04;
+    pRight = fullBlack ? 1.0 : Math.min(1.02, l0 + 0.35);
+    if (fullBlack) { pTop = 0; pBot = 1; }
+    else {
+      const k1 = seg(t, 7.32, 7.40), k2 = seg(t, 8.04, 8.12);
+      const shrink = k1 * (1 - k2);
+      pTop = 0.235 * (1 - shrink);
+      pBot = 1 - 0.235 * (1 - shrink);
+    }
+  }
+  st.panel = (pLeft === null) ? {show: false} :
+    {show: true, left: pLeft * W, right: pRight * W, top: pTop * H, bottom: pBot * H};
+
+  // S06 的竖向黑条
+  let vLeft = null;
+  if (t >= 3.9 && t < 4.54) {
+    vLeft = keys([[3.9, 0.10], [4.36, 0.55, easeInOutCubic], [4.52, 0.98, easeInCubic]], t);
+  }
+  st.panel2 = (vLeft === null) ? {show: false} :
+    {show: true, left: vLeft * W, right: (vLeft + 0.15) * W, top: 0, bottom: H};
+
+  // 第一行标题
+  const tracking1 = 0.04 + 0.28 * easeOutCubic(seg(t, 1.05, 2.3));
+  const t1Show = t >= 0.583 && t < 2.9;
+  st.title1 = {show: t1Show, y: 0.47 * H - 66, size: 132, track: tracking1 * 132,
+               push: pushOf(t, 0.583, 2.4), op: 1};
+  // 第二行标题
+  const tracking2 = 0.03 + 0.24 * easeOutCubic(seg(t, 2.95, 4.2));
+  st.title2 = {show: t >= 2.9 && t < 4.72, y: 0.47 * H - 66, size: 132, track: tracking2 * 132,
+               push: pushOf(t, 2.9, 4.6), op: 1};
+
+  // 徽章
+  const bShow = t >= 5.74 && t < 9.62;
+  const bScale = t < 9.0 ? 1 : Math.max(0.02, lerp(1, 0.0, Math.pow(seg(t, 9.0, 9.42), 2.4)));
+  const bOp = t < 9.5 ? 1 : 1 - seg(t, 9.5, 9.62);
+  st.badge = {show: bShow, cx: 0.48 * W, cy: 0.455 * H, d: 0.56 * W * bScale, op: bOp,
+              enter: easeOutCubic(seg(t, 5.74, 5.92))};
+
+  // 压扁转场与片尾留白
+  const sq7 = t >= 4.545 && t < 5.0 ? lerp(1, 0.012, easeInOutCubic(seg(t, 4.55, 4.79))) : 1;
+  const sq13 = t >= 9.52 ? lerp(1, 0.010, easeInOutCubic(seg(t, 9.52, 9.73))) : 1;
+  st.squashY = Math.min(sq7, sq13);
+  st.whiteOut = Math.max(t < 5.0 ? seg(t, 4.58, 4.86) : 0, seg(t, 9.56, 9.82));
+  st.titleBlackFrame = 0;
+  return st;
+}
+
+// 面板边缘经过处把字推开：右缘右侧的字按距离推开，形成字距缺口
+function pushOf(t, t0, t1) {
+  return {amp: 46, decay: 78};
+}
+
+// ---------- 把状态画到某一层 ----------
+let built = [];
+function paint(c, st) {
+  const n = c.nodes;
+  // 顶部细线
+  n.rule.style.display = st.rule.show ? 'block' : 'none';
+  n.ruleTick.style.display = st.rule.tick ? 'block' : 'none';
+  if (st.rule.show) {
+    n.rule.style.left = st.rule.x + 'px';
+    n.rule.style.top = st.rule.y + 'px';
+    n.rule.style.width = st.rule.w + 'px';
+    n.ruleTick.style.left = (st.rule.x + st.rule.w + 14) + 'px';
+    n.ruleTick.style.top = (st.rule.y - 7) + 'px';
+  }
+  // 底部信息带
+  n.foot.style.display = st.foot.show ? 'block' : 'none';
+  if (st.foot.show) {
+    const line = n.foot.querySelector('.line');
+    line.style.left = st.foot.x + 'px';
+    line.style.top = st.foot.y + 'px';
+    line.style.width = st.foot.w + 'px';
+    line.style.opacity = st.foot.op;
+    const ticks = n.foot.querySelectorAll('.tick');
+    ticks[0].style.left = (st.foot.x - 10) + 'px';
+    ticks[0].style.top = (st.foot.y + 22) + 'px';
+    ticks[1].style.left = (st.foot.x + st.foot.w - 6) + 'px';
+    ticks[1].style.top = (st.foot.y + 22) + 'px';
+    ticks[0].style.opacity = ticks[1].style.opacity = st.foot.op;
+    const lab = n.foot.querySelector('.lab');
+    lab.style.top = st.foot.labY + 'px';
+    lab.style.fontSize = '46px';
+    lab.style.letterSpacing = '0.14em';
+    lab.style.opacity = st.foot.op;
+  }
+  // 图形
+  n.ring.style.display = st.ring.show ? 'block' : 'none';
+  if (st.ring.show) {
+    n.ring.style.transform = `translate(${st.ring.x}px,${st.ring.y}px) scale(${st.ring.s})`;
+  }
+  n.sq.style.display = st.sq.show ? 'block' : 'none';
+  if (st.sq.show) {
+    n.sq.style.transform = `translate(${st.sq.x}px,${st.sq.y}px) scale(${st.sq.s})`;
+    n.sq.style.opacity = st.sq.op;
+  }
+  // 标题
+  paintTitle(n.title1, st.title1, st.edge);
+  paintTitle(n.title2, st.title2, st.edge);
+  // 徽章
+  const b = st.badge;
+  n.badge.style.display = b.show ? 'block' : 'none';
+  if (b.show) {
+    n.badge.style.width = b.d + 'px';
+    n.badge.style.height = b.d + 'px';
+    n.badge.style.transform = `translate(${b.cx - b.d / 2}px,${b.cy - b.d / 2}px) scale(${0.86 + 0.14 * b.enter})`;
+    n.badge.style.opacity = b.op;
+    const k = b.d / 560;
+    n.badge.querySelectorAll('.lt').forEach((el, i) => {
+      el.style.fontSize = (84 * k) + 'px';
+      el.style.top = (i === 0 ? 22 : 40) + '%';
+      el.style.letterSpacing = '0.04em';
+    });
+    n.badge.querySelector('.sub').style.fontSize = (33 * k) + 'px';
+    n.badge.querySelector('.sub').style.top = '62%';
+    n.badge.querySelector('.ringIn').style.borderWidth = Math.max(1.2, 3.6 * k) + 'px';
+  }
+}
+
+function paintTitle(el, s, edge) {
+  el.style.display = s.show ? 'block' : 'none';
+  if (!s.show) return;
+  el.style.top = s.y + 'px';
+  const spans = el.children;
+  const adv = s.size;                       // 中文字宽≈字号
+  const total = spans.length * adv + (spans.length - 1) * s.track;
+  const x0 = (W - total) / 2;
+  for (let i = 0; i < spans.length; i++) {
+    const cx = x0 + i * (adv + s.track) + adv / 2;
+    let push = 0;
+    if (edge !== null && cx > edge) push = s.push.amp * Math.exp(-(cx - edge) / s.push.decay);
+    spans[i].style.fontSize = s.size + 'px';
+    spans[i].style.left = (x0 + i * (adv + s.track) + push) + 'px';
+    spans[i].style.opacity = s.op;
+  }
+}
+
+// ---------- 组装 ----------
+const cDark = document.getElementById('cDark');
+const cLight1 = document.getElementById('cLight1');
+const cLight2 = document.getElementById('cLight2');
+const panelEl = document.getElementById('panel');
+const panel2El = document.getElementById('panel2');
+const win1 = document.getElementById('win1');
+const win2 = document.getElementById('win2');
+const squashEl = document.getElementById('squash');
+const whiteOut = document.getElementById('whiteOut');
+const plates = {
+  A: document.getElementById('plateA'), B: document.getElementById('plateB'),
+  C: document.getElementById('plateC'), D: document.getElementById('plateD')
+};
+
+for (const c of [cDark, cLight1, cLight2]) c.nodes = buildContent(c);
+
+window.renderAt = async t => {
+  const st2 = state(t);
+  st2.edge = (st2.title1.show || st2.title2.show)
+    ? (st2.panel2.show ? st2.panel2.right : (st2.panel.show && st2.panel.top > 0.2 * H ? st2.panel.right : null))
+    : null;
+
+  for (const k of Object.keys(plates)) {
+    const p = st2.plates[k];
+    const el = plates[k];
+    el.style.display = p.show ? 'block' : 'none';
+    if (p.show) el.style.transform = `translate(${p.tx}px,${p.ty}px) scale(${p.s})`;
+  }
+  // 面板
+  if (st2.panel.show) {
+    panelEl.style.display = 'block';
+    panelEl.style.left = st2.panel.left + 'px';
+    panelEl.style.top = st2.panel.top + 'px';
+    panelEl.style.width = Math.max(0, st2.panel.right - st2.panel.left) + 'px';
+    panelEl.style.height = Math.max(0, st2.panel.bottom - st2.panel.top) + 'px';
+    win1.style.display = 'block';
+    win1.style.left = st2.panel.left + 'px';
+    win1.style.top = st2.panel.top + 'px';
+    win1.style.width = Math.max(0, st2.panel.right - st2.panel.left) + 'px';
+    win1.style.height = Math.max(0, st2.panel.bottom - st2.panel.top) + 'px';
+    cLight1.style.transform = `translate(${-st2.panel.left}px,${-st2.panel.top}px)`;
+  } else {
+    panelEl.style.display = 'none';
+    win1.style.display = 'none';
+  }
+  if (st2.panel2.show) {
+    panel2El.style.display = 'block';
+    panel2El.style.left = st2.panel2.left + 'px';
+    panel2El.style.top = 0;
+    panel2El.style.width = Math.max(0, st2.panel2.right - st2.panel2.left) + 'px';
+    panel2El.style.height = H + 'px';
+    win2.style.display = 'block';
+    win2.style.left = st2.panel2.left + 'px';
+    win2.style.top = 0;
+    win2.style.width = Math.max(0, st2.panel2.right - st2.panel2.left) + 'px';
+    win2.style.height = H + 'px';
+    cLight2.style.transform = `translate(${-st2.panel2.left}px,0px)`;
+  } else {
+    panel2El.style.display = 'none';
+    win2.style.display = 'none';
+  }
+  paint(cDark, st2);
+  paint(cLight1, st2);
+  paint(cLight2, st2);
+  squashEl.style.transform = `scale(1,${st2.squashY})`;
+  whiteOut.style.opacity = st2.whiteOut;
+  return null;
+};
+
+(async () => {
+  await document.fonts.load('700 182px XiHei', COPY.title1.join('') + COPY.title2.join('') + COPY.foot + COPY.badgeTop.join(''));
+  await document.fonts.ready;
+  for (const img of Object.values(plates)) await img.decode();
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => { window.__error = String(e); });
+</script>
+</html>

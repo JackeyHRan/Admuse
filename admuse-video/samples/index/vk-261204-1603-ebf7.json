@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1603-ebf7",
+ "job": "",
+ "note": "时尚商品目录视频",
+ "created": "2026-12-07",
+ "name_en": "Fashion catalog",
+ "tags_en": ["Fashion and accessories", "Social promo", "Landscape", "Fashion catalog"],
+ "tags": [
+  "服饰鞋包",
+  "社媒促销视频",
+  "横屏",
+  "时尚目录"
+ ],
+ "code": "samples/canvas/vk-261204-1603-ebf7/vk-261204-1603-ebf7.py"
+}

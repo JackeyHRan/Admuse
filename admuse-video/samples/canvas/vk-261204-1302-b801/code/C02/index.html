@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C02 第二张版式（9.54–20.01）</title>
+<style>
+@font-face{font-family:'HST';src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype');font-weight:900;font-display:block}
+@font-face{font-family:'NSC';src:url('../../assets/fonts/NotoSansSC.ttf') format('truetype');font-weight:400;font-display:block}
+html,body{margin:0;padding:0;background:#000;overflow:hidden}
+#stage{display:block;width:1920px;height:1080px}
+</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script>
+<script>
+const K = window.KIT;
+const W = 1920, H = 1080, FPS = 24, FRAMES = 251;
+window.DEMO = {width: W, height: H, fps: FPS, duration: (FRAMES - 0.02) / FPS};
+
+const stage = document.getElementById('stage');
+const ctx = stage.getContext('2d');
+const off = document.createElement('canvas'); off.width = W; off.height = H;
+const octx = off.getContext('2d');
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+const bctx = bg.getContext('2d');
+const small = document.createElement('canvas'); small.width = W / 2; small.height = H / 2;
+const smctx = small.getContext('2d');
+
+/* 第二张版式的散景：黑底上的青蓝光斑，整组缓慢上移 */
+const DISCS = [
+  {x: 0.78, y: 0.00, r: 0.26, color: [74, 210, 238], a: 0.95, dx: -0.0008, dy: -0.0016, tw: 0.40, ph: 0.7},
+  {x: 0.98, y: 0.18, r: 0.22, color: [96, 226, 240], a: 0.9, dx: -0.0012, dy: -0.0012, tw: 0.52, ph: 2.1},
+  {x: 0.64, y: 0.58, r: 0.22, color: [206, 238, 248], a: 0.85, dx: 0.0006, dy: -0.0022, tw: 0.34, ph: 1.4},
+  {x: 0.26, y: 0.88, r: 0.26, color: [186, 226, 242], a: 0.8, dx: 0.0010, dy: -0.0020, tw: 0.44, ph: 3.2},
+  {x: 0.66, y: 0.26, r: 0.17, color: [178, 90, 104], a: 0.7, dx: -0.0006, dy: -0.0014, tw: 0.48, ph: 0.2},
+  {x: 0.45, y: 0.12, r: 0.14, color: [150, 76, 96], a: 0.6, dx: 0.0008, dy: -0.0012, tw: 0.6, ph: 2.7},
+  {x: 0.10, y: 0.06, r: 0.20, color: [56, 96, 168], a: 0.75, dx: 0.0012, dy: -0.0010, tw: 0.5, ph: 1.0},
+  {x: 0.02, y: 0.78, r: 0.22, color: [46, 84, 150], a: 0.8, dx: 0.0008, dy: -0.0018, tw: 0.42, ph: 3.7},
+  {x: 0.92, y: 0.82, r: 0.09, color: [232, 246, 250], a: 0.8, dx: -0.0006, dy: -0.0026, tw: 0.66, ph: 0.4},
+  {x: 0.54, y: 0.42, r: 0.06, color: [214, 240, 250], a: 0.5, dx: 0.0004, dy: -0.0010, tw: 0.72, ph: 2.9}
+];
+
+const TXT = {
+  x: Math.round(W * 0.105),
+  title1: {text: '字体随你换', size: 78, family: 'HST', color: '#ffffff', base: 366},
+  title2: {text: '样式随你调', size: 78, family: 'HST', color: '#f5c9bf', base: 464},
+  sub1: {text: '粗细、颜色、行距一处改全改', size: 42, family: 'NSC', color: '#ffffff', base: 636},
+  sub2: {text: '边改边看效果，不用等导出', size: 42, family: 'NSC', color: '#ffffff', base: 700}
+};
+const END = 10.458;
+
+function drawText(c, t) {
+  K.line(c, {text: TXT.title1.text, x: TXT.x, baselineY: TXT.title1.base, size: TXT.title1.size,
+    family: TXT.title1.family, weight: 900, color: TXT.title1.color,
+    tracking: K.lerp(30, 2, K.ease.out2(K.seg(t, 0.50, 1.28))),
+    charAlpha: K.reveal(t, 0.50, 5, 0.058, 0.18).charAlpha});
+  K.line(c, {text: TXT.title2.text, x: TXT.x, baselineY: TXT.title2.base, size: TXT.title2.size,
+    family: TXT.title2.family, weight: 900, color: TXT.title2.color,
+    tracking: K.lerp(26, 2, K.ease.out2(K.seg(t, 0.58, 1.36))),
+    charAlpha: K.reveal(t, 0.58, 5, 0.058, 0.18).charAlpha});
+  K.line(c, {text: TXT.sub1.text, x: TXT.x, baselineY: TXT.sub1.base, size: TXT.sub1.size,
+    family: TXT.sub1.family, weight: 400, color: TXT.sub1.color, alpha: 0.86,
+    tracking: K.lerp(30, 14, K.ease.out2(K.seg(t, 0.80, 1.46))),
+    charAlpha: K.reveal(t, 0.80, 13, 0.022, 0.20).charAlpha});
+  K.line(c, {text: TXT.sub2.text, x: TXT.x, baselineY: TXT.sub2.base, size: TXT.sub2.size,
+    family: TXT.sub2.family, weight: 400, color: TXT.sub2.color, alpha: 0.86,
+    tracking: K.lerp(30, 14, K.ease.out2(K.seg(t, 0.89, 1.55))),
+    charAlpha: K.reveal(t, 0.89, 12, 0.022, 0.20).charAlpha});
+}
+
+function scene(t) {
+  const p = K.clamp(t / END, 0, 1);
+  const scale = K.lerp(1.02, 1.10, K.ease.smooth(p));
+  const bright = K.lerp(0.55, 1.0, K.ease.out(K.clamp(t / 0.45, 0, 1)));
+
+  bctx.setTransform(1, 0, 0, 1, 0, 0);
+  bctx.clearRect(0, 0, W, H);
+  const vg = bctx.createLinearGradient(0, 0, 0, H);
+  vg.addColorStop(0, '#101a33');
+  vg.addColorStop(0.5, '#0b1226');
+  vg.addColorStop(1, '#070d1c');
+  bctx.fillStyle = vg;
+  bctx.fillRect(0, 0, W, H);
+  K.bokehLayer(bctx, W, H, DISCS, t, {scale, bright});
+
+  smctx.clearRect(0, 0, small.width, small.height);
+  smctx.drawImage(bg, 0, 0, small.width, small.height);
+
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.globalCompositeOperation = 'source-over';
+  octx.globalAlpha = 1;
+  octx.filter = 'none';
+  octx.clearRect(0, 0, W, H);
+  octx.drawImage(bg, 0, 0);
+  octx.save();
+  octx.globalCompositeOperation = 'lighter';
+  octx.globalAlpha = 0.26;
+  octx.filter = 'blur(20px)';
+  octx.drawImage(small, 0, 0, W, H);
+  octx.restore();
+  K.vignette(octx, W, H, 0.5);
+  drawText(octx, t);
+}
+
+window.renderAt = async t => {
+  scene(t);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.filter = 'none';
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(off, 0, 0);
+  /* 入场：接着上一张版式的拉伸惯性，从亮残影收敛 */
+  const inn = 1 - K.ease.out(K.seg(t, 0.0, 0.34));
+  if (inn > 0.01) {
+    K.smear(ctx, off, W, H, {
+      amount: inn, dx: 0.35, dy: 1, dist: 620, zoom: 0.3,
+      gain: 0.85, flash: 0.05, blur: 10, copies: 18, background: '#0b1226'
+    });
+  }
+  /* 出场：整幅纵向拉伸发虚 */
+  const out = K.ease.in(K.seg(t, 10.28, END));
+  if (out > 0.002) {
+    K.smear(ctx, off, W, H, {
+      amount: out, dx: 0.05, dy: 1, dist: 1000, zoom: 0.36,
+      gain: 1.0, flash: 0.0, blur: 12, copies: 22, background: '#080e1c'
+    });
+  }
+};
+
+(async () => {
+  await document.fonts.load('900 78px HST', '字体随你换样式随你调');
+  await document.fonts.load('400 42px NSC', '粗细颜色行距一处改全改边改边看效果不用等导出');
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>

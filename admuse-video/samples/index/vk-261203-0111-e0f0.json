@@ -1,0 +1,18 @@
+{
+ "id": "vk-261203-0111-e0f0",
+ "job": "",
+ "note": "疯抢带货广告",
+ "created": "2026-12-07",
+ "name_en": "Glass teapot shopping rush",
+ "tags_en": ["Home and everyday goods", "Skill demo", "Direct-response ad", "Pre-roll", "Portrait", "crowd-frenzy-preroll-hardad-v1", "Shopping rush"],
+ "tags": [
+  "家居日用",
+  "技能样片",
+  "硬广",
+  "前贴",
+  "竖屏",
+  "crowd-frenzy-preroll-hardad-v1",
+  "疯抢带货"
+ ],
+ "code": "samples/canvas/vk-261203-0111-e0f0/vk-261203-0111-e0f0.py"
+}

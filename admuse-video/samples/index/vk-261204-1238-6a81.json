@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1238-6a81",
+ "job": "",
+ "note": "文艺复兴油画特效片",
+ "created": "2026-12-07",
+ "name_en": "Renaissance painting",
+ "tags_en": ["Entertainment and media", "Popular effect template", "Landscape", "Renaissance painting"],
+ "tags": [
+  "文娱传媒",
+  "热门特效模版",
+  "横屏",
+  "复古油画"
+ ],
+ "code": "samples/canvas/vk-261204-1238-6a81/vk-261204-1238-6a81.py"
+}

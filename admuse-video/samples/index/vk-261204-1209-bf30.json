@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1209-bf30",
+ "job": "",
+ "note": "球队吉祥物特效片",
+ "created": "2026-12-07",
+ "name_en": "Team mascot",
+ "tags_en": ["Sports and fitness", "Popular effect template", "Portrait", "Team mascot"],
+ "tags": [
+  "体育健身",
+  "热门特效模版",
+  "竖屏",
+  "球队吉祥物"
+ ],
+ "code": "samples/canvas/vk-261204-1209-bf30/vk-261204-1209-bf30.py"
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C01 美漫风四格漫画页 · 中文叙述框与大字标题</title>
+<style>
+@font-face{font-family:'KuaiLe';src:url('fonts/ZCOOLKuaiLe-Regular.ttf') format('truetype')}
+@font-face{font-family:'XiHei';src:url('fonts/XiHei.otf') format('opentype')}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#dcc9b3}
+#stage{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 46%,#e3d2bd 0%,#d9c5ad 62%,#d2bda4 100%)}
+/* 底片：一族漫画页，宽 88% 居中，四周留奶油纸边，交片时居中裁成 1080x1484 */
+#page{position:absolute;left:65px;top:306.76px;width:950px;height:1306.48px;
+  box-shadow:0 6px 44px rgba(97,74,52,.20),0 1px 3px rgba(97,74,52,.16)}
+#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.card{position:absolute;background:#fbf6ec;border:3.5px solid #2a2521;border-radius:3px;
+  padding:11px 13px;font-family:'KuaiLe',sans-serif;color:#221e1b;letter-spacing:1px;
+  line-height:1.34;box-shadow:1px 1.5px 0 rgba(42,37,33,.35)}
+.card .tail{position:absolute;width:0;height:0}
+#tA{left:2.7%;top:5.2%;width:26.5%;font-size:29px}
+#tA .tail{left:26px;bottom:-20px;border-left:0 solid transparent;border-right:19px solid transparent;
+  border-top:20px solid #2a2521}
+#tA .tail::after{content:'';position:absolute;left:-7px;top:-20px;width:0;height:0;
+  border-left:0 solid transparent;border-right:12px solid transparent;border-top:14px solid #fbf6ec}
+#tB{left:69.5%;top:40.2%;width:28%;font-size:23px;padding:9px 11px;line-height:1.3}
+#tC{left:5%;top:54.2%;width:23%;font-size:29px}
+#tC .tail{left:28px;bottom:-19px;border-left:0 solid transparent;border-right:18px solid transparent;
+  border-top:19px solid #2a2521}
+#tC .tail::after{content:'';position:absolute;left:-6px;top:-19px;width:0;height:0;
+  border-left:0 solid transparent;border-right:11px solid transparent;border-top:13px solid #fbf6ec}
+#tD{position:absolute;left:56%;top:76.5%;width:42%;transform:rotate(-11deg);transform-origin:0 0;
+  font-family:'XiHei',sans-serif;font-size:96px;line-height:1;color:#1d1a17;
+  -webkit-text-stroke:9px #fdf8ef;paint-order:stroke fill;letter-spacing:3px;
+  text-shadow:3px 5px 0 rgba(42,37,33,.26)}
+</style>
+<div id="stage">
+  <div id="page">
+    <video id="bg" muted playsinline preload="auto" src="bg.mp4"></video>
+    <div class="card" id="tA">这个价<br>等了小半年<i class="tail"></i></div>
+    <div class="card" id="tB">上次囤这么爽<br>还是去年双十一</div>
+    <div class="card" id="tC">删了又改<br>天都快黑了<i class="tail"></i></div>
+    <div id="tD">来逛我</div>
+  </div>
+</div>
+<script src="media.js"></script>
+<script>
+window.DEMO = {width:1080, height:1920, fps:24, duration:5.375};
+window.__ready = false;
+const bg = document.querySelector('#bg');
+window.renderAt = async (t) => {
+  await VKMedia.seekVideo(bg, Math.min(t, 5.375 - 1 / 24), {fps: DEMO.fps});
+};
+(async () => {
+  await document.fonts.load("29px 'KuaiLe'", '这个价等了小半年删了又改天都快黑了来逛我上次囤这么爽还是去年双十一');
+  await document.fonts.load("104px 'XiHei'", '来逛我');
+  await document.fonts.ready;
+  await VKMedia.readyVideo(bg);
+  await renderAt(0);
+  window.__ready = true;
+})().catch(error => {window.__error = String(error)});
+</script>
+</html>

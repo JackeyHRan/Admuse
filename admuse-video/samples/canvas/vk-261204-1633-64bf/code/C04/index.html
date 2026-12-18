@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C04 影棚照片 + 斜切色块与促销字</title>
+<style>
+  @font-face{font-family:SHeavy;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype')}
+  @font-face{font-family:PHBold;src:url('../../assets/fonts/AlibabaPuHuiTi-3-85-Bold.ttf') format('truetype')}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0;overflow:hidden;background:#2a7777}
+  #photo{position:absolute;inset:0;overflow:hidden}
+  #bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;transform-origin:116% 30%}
+  #slabs{position:absolute;inset:0}
+  #light{position:absolute;inset:0;background:#38ada8;clip-path:polygon(72% 0,100% 0,100% 100%,16% 100%)}
+  #dark{position:absolute;inset:0;background:#2a7777;clip-path:polygon(93% 0,100% 0,100% 100%,60% 100%)}
+  .blob{position:absolute;border-radius:50%}
+  #txt{position:absolute;right:86px;bottom:96px;text-align:right;font-family:SHeavy;color:#ffffff;line-height:1;
+       text-shadow:5px 5px 0 rgba(30,86,86,.85)}
+  #tag{font-family:PHBold;font-size:34px;letter-spacing:.14em;color:rgba(255,255,255,.82);
+       text-shadow:3px 3px 0 rgba(30,86,86,.7);margin-bottom:22px}
+  #p1{font-size:78px;letter-spacing:.04em}
+  #p2{font-size:86px;letter-spacing:.04em;margin-top:12px}
+  #coverL{position:absolute;inset:0;background:#2a7777}
+  #coverS{position:absolute;inset:0;
+    background:repeating-linear-gradient(45deg,#2a7777 0 44px,rgba(42,119,119,0) 44px 62px)}
+  #mark{position:absolute;right:77px;bottom:34px;text-align:right;font-family:PHBold;color:rgba(255,255,255,.34);line-height:1;z-index:9}
+  #mark .sm{font-size:24px;letter-spacing:.22em}
+  #mark .bg{font-size:66px;font-style:italic;margin-top:6px}
+</style>
+<div id="stage">
+  <div id="photo"><video id="bg" src="bg.mp4" muted playsinline preload="auto"></video></div>
+  <div id="slabs">
+    <div id="light"></div>
+    <div class="blob" id="b1" style="background:#2f9d9a"></div>
+    <div class="blob" id="b2" style="background:#2a8484"></div>
+    <div class="blob" id="b3" style="background:#2f9d9a"></div>
+    <div id="dark"></div>
+    <div class="blob" id="b4" style="background:#2e8282"></div>
+    <div class="blob" id="b5" style="background:#2e8282"></div>
+  </div>
+  <div id="txt">
+    <div id="tag">柔软亲肤</div>
+    <div id="p1">新品上架</div>
+    <div id="p2">米白新色</div>
+  </div>
+  <div id="coverL"></div>
+  <div id="coverS"></div>
+  <div id="mark"><div class="sm">初白</div><div class="bg">服饰</div></div>
+</div>
+<script src="../../assets/anim.js"></script>
+<script src="../../assets/media.js"></script>
+<script>
+const {seg, ease, keys} = VKAnim;
+const FRAMES = 233, FPS = 24, W = 1920, H = 1080;
+window.DEMO = {width:1920, height:1080, fps:FPS, duration: FRAMES / FPS};
+window.__ready = false;
+const DUR = FRAMES / FPS;
+const bg = document.querySelector('#bg');
+const light = document.querySelector('#light');
+const dark = document.querySelector('#dark');
+const txt = document.querySelector('#txt');
+const tag = document.querySelector('#tag');
+const p1 = document.querySelector('#p1');
+const p2 = document.querySelector('#p2');
+const coverL = document.querySelector('#coverL');
+const coverS = document.querySelector('#coverS');
+
+/* 色块圆团：位置与半径（归一化） */
+const BLOBS = [
+  ['#b1', 0.72, 0.26, 0.10],
+  ['#b2', 0.94, 0.58, 0.13],
+  ['#b3', 0.46, 1.04, 0.11],
+  ['#b4', 0.80, 0.88, 0.07],
+  ['#b5', 0.98, 0.12, 0.06],
+];
+const blobs = BLOBS.map(([id, x, y, r]) => {
+  const el = document.querySelector(id);
+  el.style.width = el.style.height = (r * 2 * W) + 'px';
+  el.dataset.x = x; el.dataset.y = y;
+  return el;
+});
+
+function poly(pts) {
+  return 'polygon(' + pts.map(p => `${(p[0] * 100).toFixed(2)}% ${(p[1] * 100).toFixed(2)}%`).join(',') + ')';
+}
+
+window.renderAt = async t => {
+  await VKMedia.seekVideo(bg, t, {fps:FPS});
+
+  /* 照片：裁到大腿以上的中景，再缓慢推近 1.35 → 1.48 */
+  const z = 1.30 + 0.08 * ease.out(seg(t, 0, DUR));
+  bg.style.transform = `scale(${z.toFixed(4)})`;
+
+  /* 斜切色块：从右下扫入，随后整体缓慢左移 */
+  const inP = ease.out(seg(t, 0.25, 1.05));
+  const drift = -0.055 * seg(t, 1.05, DUR);
+  const shift = (fl, dx) => fl.map(p => [p[0] + dx, p[1]]);
+  const lx = (1 - inP) * 0.85 + drift;
+  const dx2 = (1 - inP) * 0.95 + drift;
+  light.style.clipPath = poly(shift([[0.72, 0], [1.06, 0], [1.06, 1], [0.16, 1]], lx));
+  dark.style.clipPath = poly(shift([[0.93, 0], [1.06, 0], [1.06, 1], [0.60, 1]], dx2));
+  blobs.forEach(el => {
+    const bx = parseFloat(el.dataset.x) + lx * 1.0;
+    const by = parseFloat(el.dataset.y);
+    el.style.left = (bx * W - parseFloat(el.style.width) / 2) + 'px';
+    el.style.top = (by * H - parseFloat(el.style.height) / 2) + 'px';
+  });
+
+  /* 促销文案：小字先入，两行大字依次压入 */
+  const tIn = ease.out(seg(t, 1.40, 1.66));
+  tag.style.opacity = tIn.toFixed(3);
+  const a = ease.outBack(seg(t, 1.66, 1.94));
+  const b = ease.outBack(seg(t, 1.98, 2.26));
+  p1.style.transform = `translateY(${((1 - a) * 46).toFixed(1)}px)`;
+  p1.style.opacity = Math.min(1, seg(t, 1.66, 1.80)).toFixed(3);
+  p2.style.transform = `translateY(${((1 - b) * 46).toFixed(1)}px)`;
+  p2.style.opacity = Math.min(1, seg(t, 1.98, 2.12)).toFixed(3);
+  txt.style.display = t >= 1.40 ? 'block' : 'none';
+
+  /* 片尾斜条纹扫过：深青从右下角盖满整屏 */
+  const wp = ease.inOut(seg(t, 9.00, DUR));
+  const x0 = 1.45 - 2.30 * wp;          // 前沿在 100% 高度的横坐标
+  if (t >= 9.00) {
+    coverL.style.display = 'block';
+    coverL.style.clipPath = poly([[x0, 1], [x0 + 1, 0], [1.6, 0], [1.6, 1]]);
+    coverS.style.display = 'block';
+    coverS.style.clipPath = poly([[x0, 1], [x0 + 1, 0], [x0 + 1.26, 0], [x0 + 0.26, 1]]);
+  } else {
+    coverL.style.display = 'none';
+    coverS.style.display = 'none';
+  }
+};
+(async () => {
+  await document.fonts.ready;
+  await VKMedia.readyVideo(bg);
+  await window.renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>

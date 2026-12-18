@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1110-6bae",
+ "job": "",
+ "note": "白底子弹时间特效片",
+ "created": "2026-12-07",
+ "name_en": "White studio orbit",
+ "tags_en": ["General", "Ad effects", "Portrait", "White studio orbit"],
+ "tags": [
+  "通用",
+  "广告特效",
+  "竖屏",
+  "白底环拍"
+ ],
+ "code": "samples/canvas/vk-261204-1110-6bae/vk-261204-1110-6bae.py"
+}

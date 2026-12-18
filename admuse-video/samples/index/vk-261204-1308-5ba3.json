@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1308-5ba3",
+ "job": "",
+ "note": "动态图形叠字幻灯片",
+ "created": "2026-12-07",
+ "name_en": "Layered type slideshow",
+ "tags_en": ["General", "Product slideshow", "Landscape", "Layered type"],
+ "tags": [
+  "通用",
+  "商品幻灯片",
+  "横屏",
+  "叠字幻灯"
+ ],
+ "code": "samples/canvas/vk-261204-1308-5ba3/vk-261204-1308-5ba3.py"
+}

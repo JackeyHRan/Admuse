@@ -1,0 +1,84 @@
+{
+  "routes": [
+    {
+      "id": "replica",
+      "name": "拆解复刻",
+      "doc": "routes/replica.md",
+      "executor": "clip-replica（$CLIP_REPLICA_DIR/SKILL.md）",
+      "delivers": "画布里的 Shot（`voice` 通道 + 台词 + 人设 + 提示词）",
+      "main": true,
+      "overlay": true,
+      "group": "generate",
+      "requires_any": []
+    },
+    {
+      "id": "ref",
+      "name": "1:1 复刻（原片驱动替换）",
+      "doc": "routes/ref.md",
+      "executor": "ad-viral-replicate-v2（$AD_VIRAL_REPLICATE_DIR/SKILL.md）",
+      "delivers": "assets/edit/<单元 id>.mp4（裁回原片窗口的替换结果；模型默认 h3，用户点名 sd2.5 用 sd25）+ 画布里以它为 source 的 Shot",
+      "main": true,
+      "overlay": false,
+      "group": "generate",
+      "requires_any": [
+        "dense_action",
+        "beat_sync",
+        "camera_move",
+        "blocking"
+      ],
+      "needs": "edit_lock"
+    },
+    {
+      "id": "code",
+      "name": "代码生成",
+      "doc": "routes/code.md",
+      "executor": "子动画 → 动效组 → 页面汇总后分派（见 routes/code.md）",
+      "delivers": "页面 HTML + assets/code/<page>.mp4（静音），按派生覆盖登记实际交回；精修页另交本页拆解与同帧对照（rea/vb/<page>）",
+      "main": true,
+      "overlay": true,
+      "tiers": {
+        "standard": {
+          "name": "标准档",
+          "doc": "routes/code-standard.md",
+          "executor": "本作业 agent 自行规划（vk doc native-video）",
+          "rank": 0,
+          "requires_any": []
+        },
+        "precise": {
+          "name": "精修档",
+          "doc": "routes/code-precise.md",
+          "executor": "video-breakdown（$VIDEO_BREAKDOWN_DIR/SKILL.md）",
+          "rank": 1,
+          "requires_any": [
+            "stagger",
+            "reassembly",
+            "mask_morph",
+            "linked_motion",
+            "cut_crossing",
+            "zoom_ui",
+            "counter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bgm",
+      "name": "配乐生成",
+      "doc": "routes/bgm.md",
+      "executor": "vk bgmgen（ACE-Step 1.5，模型 acestep-v15-xl-sft）",
+      "delivers": "远程音频地址（渲染不读本地音频）+ 实测记录 + 画布 BgmCue，一段一条",
+      "main": false,
+      "overlay": false,
+      "music": true
+    },
+    {
+      "id": "material",
+      "name": "真实素材",
+      "doc": "routes/material.md",
+      "executor": "本技能 routes/material.md（取文件 → 确认授权 → 按窗口裁切）",
+      "delivers": "assets/material/<id>.mp4 + 对应 Shot；图片先按窗口渲成视频",
+      "main": true,
+      "overlay": true
+    }
+  ]
+}

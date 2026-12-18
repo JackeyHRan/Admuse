@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1515-9169",
+ "job": "",
+ "note": "抽奖公告视频",
+ "created": "2026-12-07",
+ "name_en": "Giveaway announcement",
+ "tags_en": ["Retail and e-commerce", "Social promo", "Square", "Giveaway"],
+ "tags": [
+  "零售电商",
+  "社媒促销视频",
+  "方图",
+  "抽奖公告"
+ ],
+ "code": "samples/canvas/vk-261204-1515-9169/vk-261204-1515-9169.py"
+}

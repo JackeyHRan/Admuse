@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1245-4f48",
+ "job": "",
+ "note": "线稿变实物",
+ "created": "2026-12-07",
+ "name_en": "Sketch to product",
+ "tags_en": ["General", "Model-only generation", "Model-only prompt", "Portrait", "Sketch to product"],
+ "tags": [
+  "通用",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "线稿成实物"
+ ],
+ "code": "samples/canvas/vk-261204-1245-4f48/vk-261204-1245-4f48.py"
+}

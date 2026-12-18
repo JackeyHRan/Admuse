@@ -1,0 +1,15 @@
+{
+ "id": "vk-261203-2136-1f7e",
+ "job": "",
+ "note": "雪花商品展示短片",
+ "created": "2026-12-07",
+ "name_en": "Product in falling snow",
+ "tags_en": ["Beauty and personal care", "Christmas", "Portrait", "Snowfall reveal"],
+ "tags": [
+  "美妆个护",
+  "圣诞节点",
+  "竖屏",
+  "雪花展示"
+ ],
+ "code": "samples/canvas/vk-261203-2136-1f7e/vk-261203-2136-1f7e.py"
+}

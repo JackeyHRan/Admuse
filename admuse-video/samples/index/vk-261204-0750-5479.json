@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-0750-5479",
+ "job": "",
+ "note": "旋转开场短片",
+ "created": "2026-12-07",
+ "name_en": "Spinning opener",
+ "tags_en": ["General", "Hook template", "Tutorial hook", "Portrait", "Spinning opener"],
+ "tags": [
+  "通用",
+  "钩子模板",
+  "教程式开场",
+  "竖屏",
+  "旋转开场"
+ ],
+ "code": "samples/canvas/vk-261204-0750-5479/vk-261204-0750-5479.py"
+}

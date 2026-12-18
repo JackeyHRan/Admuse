@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1141-b198",
+ "job": "",
+ "note": "日杂封面特效片",
+ "created": "2026-12-07",
+ "name_en": "Japanese magazine cover",
+ "tags_en": ["Entertainment and media", "Popular effect template", "Portrait", "Japanese cover"],
+ "tags": [
+  "文娱传媒",
+  "热门特效模版",
+  "竖屏",
+  "日杂封面"
+ ],
+ "code": "samples/canvas/vk-261204-1141-b198/vk-261204-1141-b198.py"
+}

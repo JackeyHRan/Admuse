@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1237-98b3",
+ "job": "",
+ "note": "粉云冲浪特效片",
+ "created": "2026-12-07",
+ "name_en": "Surfing pink clouds",
+ "tags_en": ["General", "Popular effect template", "Portrait", "Pink cloud surf"],
+ "tags": [
+  "通用",
+  "热门特效模版",
+  "竖屏",
+  "粉云冲浪"
+ ],
+ "code": "samples/canvas/vk-261204-1237-98b3/vk-261204-1237-98b3.py"
+}

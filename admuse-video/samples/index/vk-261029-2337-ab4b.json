@@ -1,0 +1,14 @@
+{
+  "id": "vk-261029-2337-ab4b",
+  "job": "",
+  "note": "双人讲解桥段：车内开场、室内接话、工单级标题与贴纸",
+  "name_en": "Car conversation to indoor pitch",
+  "tags_en": ["Food and beverage", "Ad", "bridge-information-ad", "Two-person pitch"],
+  "tags": [
+    "食品饮料",
+    "广告",
+    "bridge-information-ad",
+    "双人讲解"
+ ],
+  "code": "samples/canvas/vk-261029-2337-ab4b/vk-261029-2337-ab4b.py"
+}

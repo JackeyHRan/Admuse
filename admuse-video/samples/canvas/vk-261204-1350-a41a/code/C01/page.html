@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C01 · 金色促销快拍</title>
+<style>
+@font-face{font-family:ScriptH;src:url(fonts/MaShanZheng-Regular.ttf);font-weight:400}
+@font-face{font-family:DispBold;src:url(fonts/XiHei.otf);font-weight:700}
+@font-face{font-family:BodySC;src:url(fonts/NotoSansSC.ttf);font-weight:400}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#EFCD4B}
+#stage{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden}
+.layer{position:absolute}
+#bg{inset:0;background:#EFCD47}
+#grain{inset:0;opacity:.04;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");}
+#portrait{left:0;top:1320px;width:1080px;height:600px;display:block}
+#card{left:0;top:0;width:816px;height:816px;border-radius:50%;background:#FFFFFF;transform-origin:50% 50%}
+.txt{position:absolute;white-space:nowrap;color:#111111;left:540px;transform:translateX(-50%)}
+#kicker{top:704px;font-family:DispBold;font-size:44px;letter-spacing:.42em;font-weight:700;line-height:1;text-indent:.12em}
+#title{top:790px;font-family:DispBold;font-size:117px;font-weight:700;line-height:1;letter-spacing:.14em;text-indent:.14em}
+#body1{top:951px;font-family:BodySC;font-size:34px;line-height:1;color:#1a1a1a;letter-spacing:.02em}
+#body2{top:1000px;font-family:BodySC;font-size:34px;line-height:1;color:#1a1a1a;letter-spacing:.06em}
+#ctaShadow,#cta{position:absolute;left:378px;top:1134px;width:321px;height:75px}
+#ctaShadow{background:#141414;opacity:.92}
+#cta{background:#F99815;display:flex;align-items:center;justify-content:center}
+#ctaText{font-family:DispBold;font-size:36px;color:#FFFFFF;letter-spacing:.06em;line-height:1}
+#headline{position:absolute;left:540px;top:200px;transform:translateX(-50%);white-space:nowrap;
+  font-family:ScriptH;font-size:190px;line-height:1;color:#FFFFFF;opacity:0}
+#hearts{position:absolute;inset:0}
+.heart{position:absolute;left:0;top:0;transform-origin:50% 50%}
+#veil{inset:0;background:#EFCD47;opacity:0}
+</style>
+<div id="stage">
+  <div class="layer" id="bg"></div>
+  <div class="layer" id="grain"></div>
+  <img class="layer" id="portrait" src="portrait.png">
+  <div class="layer" id="card"></div>
+  <div class="txt" id="kicker">夏日心动精选好物</div>
+  <div class="txt" id="title">限时特惠</div>
+  <div class="txt" id="body1">黑色经典款，百搭不挑人又显脸小</div>
+  <div class="txt" id="body2">出街一副就足够</div>
+  <div id="ctaShadow"></div>
+  <div id="cta"><span id="ctaText">立即抢购</span></div>
+  <div id="headline">一眼就心动</div>
+  <div class="layer" id="hearts"></div>
+  <div class="layer" id="veil"></div>
+</div>
+<script src="anim.js"></script>
+<script>
+const {seg, ease, clamp, lerp} = VKAnim;
+window.DEMO = {width:1080, height:1920, fps:24, duration:241/24};
+window.__ready = false;
+
+const F = f => f/24;   // 原片帧号 → 秒
+
+// 圆卡直径：原片逐帧实测值（360 宽画幅，×3 换算到 1080），帧号→直径
+const CARD = [[0,0],[1,0],[2,12],[3,60],[4,300],[5,408],[6,438],[7,450],[8,420],[9,378],[10,360],
+              [11,342],[12,336],[13,336],[14,432],[15,540],[16,606],[17,660],[18,696],[19,732],
+              [20,756],[21,780],[22,792],[23,804],[24,813],[25,816],[240,816]];
+function table(list){          // 逐帧查表 + 帧间线性插值
+  return t => {
+    const f = t*24;
+    if (f <= list[0][0]) return list[0][1];
+    for (let i=1;i<list.length;i++){
+      if (f <= list[i][0]){
+        const p = (f-list[i-1][0])/(list[i][0]-list[i-1][0]);
+        return lerp(list[i-1][1], list[i][1], p);
+      }
+    }
+    return list[list.length-1][1];
+  };
+}
+const cardD = table(CARD);
+
+function wipe(el, t, a, b, rise){   // 从左往右擦出 + 小幅上移落位
+  const p = seg(t, a, b);
+  el.style.clipPath = p >= 1 ? 'none' : `inset(-30% ${(1-p)*100}% -30% 0)`;
+  if (rise){
+    el.style.transform = `translateX(-50%) translateY(${(1-ease.out(p))*rise}px)`;
+  }
+  return p;
+}
+
+const HEARTS = [  // [起始帧, 末帧, x(360画幅), 上浮距离(360画幅), 最大直径(360画幅)]
+  [4,14,206.2,62,13.6],[6,21,163.5,80,18.6],[8,27,192.9,60,24.5],[8,14,200.3,20,5.2],
+  [8,23,251.6,108,12.5],[15,27,264.7,64,12.2],[17,31,220.7,84,18.0],[20,34,288.1,90,15.7],
+  [23,37,242.2,58,16.4]
+];
+const HEART_PATH = 'M50 92 C20 70 4 52 4 33 C4 16 16 5 30 5 C39 5 46 10 50 18 C54 10 61 5 70 5 C84 5 96 16 96 33 C96 52 80 70 50 92 Z';
+function buildHearts(){
+  const host = document.querySelector('#hearts');
+  HEARTS.forEach(h=>{
+    const d = document.createElement('div');
+    d.className = 'heart';
+    d.style.width = (h[4]*3).toFixed(1)+'px'; d.style.height = (h[4]*3).toFixed(1)+'px';
+    d.innerHTML = `<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="${HEART_PATH}" fill="#E23B41"/></svg>`;
+    host.appendChild(d);
+  });
+}
+
+window.renderAt = async t => {
+  const f = t*24;
+
+  // 圆卡：两段放大
+  const D = cardD(t);
+  const card = document.querySelector('#card');
+  card.style.width = D+'px'; card.style.height = D+'px';
+  card.style.left = (540-D/2)+'px'; card.style.top = (960-D/2)+'px';
+
+  // 首行标签：擦出 + 字距收紧
+  const kick = document.querySelector('#kicker');
+  const pk = wipe(kick, t, F(16), F(33), 0);
+  kick.style.letterSpacing = (0.66 + (0.42-0.66)*ease.out(pk)).toFixed(4)+'em';
+  kick.style.textIndent = kick.style.letterSpacing;
+  kick.style.opacity = pk <= 0 ? 0 : 1;
+
+  // 主标题：擦出
+  const title = document.querySelector('#title');
+  const pt = wipe(title, t, F(20), F(25), 24);
+  title.style.opacity = pt <= 0 ? 0 : 1;
+
+  // 正文两行：先第一行再第二行
+  const b1 = document.querySelector('#body1'), b2 = document.querySelector('#body2');
+  const p1 = wipe(b1, t, F(23), F(34), 96);
+  const p2 = wipe(b2, t, F(33), F(44), 96);
+  b1.style.opacity = p1 <= 0 ? 0 : 1;
+  b2.style.opacity = p2 <= 0 ? 0 : 1;
+
+  // 橙色按钮：从下方升起，带过冲
+  const rise = seg(t, F(35), F(45));
+  const lift = rise <= 0 ? 96 : lerp(96, 0, ease.outBack(rise));
+  const cta = document.querySelector('#cta'), sh = document.querySelector('#ctaShadow');
+  cta.style.top = (1134+lift)+'px'; sh.style.top = (1134+lift+12)+'px';
+  cta.style.opacity = rise <= 0 ? 0 : 1; sh.style.opacity = rise <= 0 ? 0 : 0.92;
+  const ctaIn = seg(t, F(35), F(40));
+  document.querySelector('#ctaText').style.opacity = ctaIn <= 0 ? 0 : 1;
+
+  // 顶部手写标语：固定字号，由中间向左右两侧横向擦出
+  const hs = seg(t, F(16), F(35));
+  const head = document.querySelector('#headline');
+  const cut = (1-ease.out(hs))*50;
+  head.style.clipPath = hs >= 1 ? 'none' : `inset(-25% ${cut.toFixed(2)}% -25% ${cut.toFixed(2)}%)`;
+  head.style.opacity = seg(t, F(16), F(19)).toFixed(3);
+
+  // 下缘人像：整层淡入
+  document.querySelector('#portrait').style.opacity = ease.smooth(seg(t, F(7), F(12))).toFixed(3);
+
+  // 红心：错峰上浮 + 逐个淡出
+  const nodes = document.querySelectorAll('.heart');
+  HEARTS.forEach((h,i)=>{
+    const [s, e, x, dist, size] = h;
+    const node = nodes[i];
+    if (!node) return;
+    const p = seg(t, F(s), F(s + (e-s)*0.72));      // 上浮 + 放大
+    const fin = seg(t, F(s), F(s+2));
+    const out = seg(t, F(e-4), F(e));               // 末了淡出
+    const cy = 1914 - dist*3*ease.out(p);
+    const sc = 0.45 + 0.55*ease.out(p);
+    const drift = (p-0.5)*14*((i%2)?1:-1);
+    node.style.transform = `translate(${(x*3 - size*1.5 + drift).toFixed(1)}px, ${(cy - size*1.5).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+    node.style.opacity = (ease.smooth(fin) * (1-out)).toFixed(3);
+  });
+
+  // 片尾金色遮罩
+  document.querySelector('#veil').style.opacity = seg(t, F(227), F(240)).toFixed(3);
+};
+
+(async () => {
+  buildHearts();
+  await document.fonts.load('400 212px ScriptH', '一眼就心动');
+  await document.fonts.load('700 117px DispBold', '限时特惠夏日心动精选好物立即抢购');
+  await document.fonts.load('400 34px BodySC', '黑色经典款，百搭不挑人又显脸小出街一副就足够');
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>

@@ -1,0 +1,15 @@
+{
+ "id": "vk-261203-1629-90ee",
+ "job": "",
+ "note": "货车广告",
+ "created": "2026-12-07",
+ "name_en": "Truck billboard",
+ "tags_en": ["Food and beverage", "Ad effects", "Landscape", "Truck billboard"],
+ "tags": [
+  "食品饮料",
+  "广告特效",
+  "横屏",
+  "货车广告"
+ ],
+ "code": "samples/canvas/vk-261203-1629-90ee/vk-261203-1629-90ee.py"
+}

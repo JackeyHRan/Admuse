@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-0158-458d",
+ "job": "",
+ "note": "定格动画木偶穿衣特效片",
+ "created": "2026-12-07",
+ "name_en": "Stop-motion puppet makeover",
+ "tags_en": ["Fashion and accessories", "Visual effects", "Portrait", "Puppet makeover"],
+ "tags": [
+  "服饰鞋包",
+  "视觉特效",
+  "竖屏",
+  "木偶穿衣"
+ ],
+ "code": "samples/canvas/vk-261204-0158-458d/vk-261204-0158-458d.py"
+}

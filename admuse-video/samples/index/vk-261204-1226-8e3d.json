@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1226-8e3d",
+ "job": "",
+ "note": "AI爆改我的家",
+ "created": "2026-12-07",
+ "name_en": "Home makeover",
+ "tags_en": ["Home and everyday goods", "Model-only generation", "Model-only prompt", "Portrait", "Home makeover"],
+ "tags": [
+  "家居日用",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "旧家爆改"
+ ],
+ "code": "samples/canvas/vk-261204-1226-8e3d/vk-261204-1226-8e3d.py"
+}

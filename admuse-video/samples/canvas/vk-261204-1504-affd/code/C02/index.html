@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'H';src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype')}
+@font-face{font-family:'B';src:url('../../assets/fonts/NotoSansSC-Bold.otf') format('opentype')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+#cover{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.blk{position:absolute;width:130px;height:130px;background-image:url('../../assets/img/wall.png');
+     background-size:1920px 1080px;background-repeat:no-repeat;transform-origin:50% 50%}
+#num{position:absolute;font-family:'H';color:#fff;font-size:290px;line-height:1;white-space:nowrap;
+     text-shadow:0 8px 40px rgba(0,0,0,.28)}
+#tag{position:absolute;left:90px;top:196px;width:88px;height:690px;background:#000;
+     display:flex;align-items:center;justify-content:center}
+#tag span{font-family:'H';color:#fff;font-size:52px;letter-spacing:.28em;
+          writing-mode:vertical-rl;text-orientation:upright}
+#note{position:absolute;right:96px;bottom:104px;text-align:right;font-family:'B';
+      font-size:42px;line-height:1.52;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+</style></head>
+<body><div id="stage">
+  <video id="bg" src="bg.mp4" muted playsinline preload="auto"></video>
+  <div id="cover"></div>
+  <div id="num">01</div>
+  <div id="tag"><span>街头人像</span></div>
+  <div id="note">一个人，一堵墙<br>一段路，一束光<br>走哪儿算哪儿</div>
+</div>
+<script>
+const DEMO={width:1920,height:1080,fps:24,duration:7.4583333};
+window.DEMO=DEMO;
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const lerp=(a,b,p)=>a+(b-a)*p;
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const easeOut=p=>1-Math.pow(1-p,3);
+const easeInOut=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+
+// 帧精确取视频画面（不用播放、不用 rAF）
+const video=document.getElementById('bg');
+function readyVideo(v,timeout=20000){
+  if(v.error)return Promise.reject(Error('video: '+v.error.message));
+  if(v.readyState>=2)return Promise.resolve();
+  return new Promise((res,rej)=>{
+    const done=()=>{clean();res()};
+    const fail=()=>{clean();rej(Error('video decode: '+(v.error&&v.error.message||'timeout')))};
+    const clean=()=>{clearTimeout(tm);v.removeEventListener('loadeddata',done);v.removeEventListener('error',fail)};
+    const tm=setTimeout(fail,timeout);
+    v.addEventListener('loadeddata',done);v.addEventListener('error',fail);
+    v.load();
+  });
+}
+async function seekVideo(v,t,fps){
+  await readyVideo(v);
+  const target=Math.min(Math.max(t,0),Math.max(0,v.duration-1/fps));
+  v.pause();
+  if(Math.abs(v.currentTime-target)<1e-6&&!v.seeking)return;
+  await new Promise((res,rej)=>{
+    const done=()=>{clean();res()};
+    const fail=()=>{clean();rej(Error('seek fail at '+target))};
+    const clean=()=>{clearTimeout(tm);v.removeEventListener('seeked',done);v.removeEventListener('error',fail)};
+    const tm=setTimeout(fail,20000);
+    v.addEventListener('seeked',done);v.addEventListener('error',fail);
+    if(Math.abs(v.currentTime-target)>=1e-6)v.currentTime=target;
+  });
+}
+
+// 方块覆盖层：满屏小格墙，随后逐块散开露出人物
+const cover=document.getElementById('cover');
+const BW=130,BH=135,COLS=16,ROWS=8,blocks=[];
+for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  const d=document.createElement('div');d.className='blk';
+  d.style.left=(c*BW)+'px';d.style.top=(r*BH)+'px';
+  d.style.width=(BW+2)+'px';d.style.height=(BH+2)+'px';
+  d.style.backgroundPosition=(-c*BW)+'px '+(-r*BH)+'px';
+  d.dataset.rank=String(((blocks.length*53+17)%(COLS*ROWS))/(COLS*ROWS));
+  cover.appendChild(d);blocks.push(d);
+}
+const num=document.getElementById('num');
+const tag=document.getElementById('tag');
+const note=document.getElementById('note');
+
+window.renderAt=async t=>{
+  await seekVideo(video,t,DEMO.fps);
+  // 小格墙满屏 -> 逐块像素散开
+  cover.style.transform='scale('+lerp(1.0,1.055,seg(t,0,2.1))+')';
+  for(const d of blocks){
+    const r=parseFloat(d.dataset.rank);
+    const a=1.40+r*0.58;
+    const p=easeInOut(seg(t,a,a+0.16));
+    d.style.opacity=(1-p).toFixed(3);
+    const s=lerp(1,0.55,p);
+    d.style.transform='scale('+s+')';
+  }
+  // 大号序号：浮出 -> 移到右侧固定
+  const np=easeOut(seg(t,0.10,0.52));
+  const nx=lerp(740,1418,easeInOut(seg(t,1.25,1.80)));
+  num.style.left=nx+'px';
+  num.style.top=(lerp(430,352,np))+'px';
+  num.style.opacity=clamp(np*1.4);
+  num.style.transform='scale('+lerp(0.86,1,np)+')';
+  num.style.transformOrigin='0% 50%';
+  // 左侧竖排黑条标签
+  const tp=easeOut(seg(t,0.22,0.62));
+  tag.style.left=lerp(-140,90,tp)+'px';
+  tag.style.opacity=tp;
+  // 右下角三行小字
+  const ep=clamp((t-4.02)/0.34);
+  note.style.opacity=ep;
+  note.style.transform='translateY('+lerp(16,0,ep)+'px)';
+};
+(async()=>{
+  await document.fonts.load('290px H','01');
+  await document.fonts.load('52px H','街头人像');
+  await document.fonts.load('42px B','一个人，一堵墙一段路，一束光走哪儿算哪儿');
+  await Promise.all([
+    new Promise(r=>{const im=new Image();im.onload=r;im.onerror=r;im.src='../../assets/img/wall.png';}),
+    readyVideo(video)]);
+  await document.fonts.ready;
+  await window.renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</body></html>

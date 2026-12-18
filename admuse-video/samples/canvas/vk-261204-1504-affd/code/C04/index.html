@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'H';src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype')}
+@font-face{font-family:'B';src:url('../../assets/fonts/NotoSansSC-Bold.otf') format('opentype')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#fff}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#fff}
+#left{position:absolute;left:0;top:0;width:1190px;height:1080px;overflow:hidden;background:#fff}
+#column{display:none}
+.strip{position:absolute;top:0;height:3400px;background-image:url('../../assets/img/wall.png');
+       background-size:1190px 669px;background-repeat:repeat-y}
+#panel{position:absolute;left:1190px;top:0;width:730px;height:1080px;background:#0a0a0a}
+#circle{position:absolute;left:365px;top:302px;width:380px;height:380px;border-radius:50%;
+        background-image:url('../../assets/img/cardR2.png');background-size:172%;background-position:50% 14%;
+        transform:translate(-50%,-50%);background-color:#222}
+#mark{position:absolute;left:365px;top:560px;transform:translateX(-50%);
+      font-family:'H';color:#fff;font-size:36px;letter-spacing:.26em;text-indent:.26em;white-space:nowrap}
+#flash{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#fff}
+#mask{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden}
+</style></head>
+<body><div id="stage">
+  <div id="left"><div id="column"></div><div id="mask"></div></div>
+  <div id="panel">
+    <div id="circle"></div>
+    <div id="mark">街头人像 · 01</div>
+  </div>
+  <div id="flash"></div>
+</div>
+<script>
+const DEMO={width:1920,height:1080,fps:24,duration:4.5};
+window.DEMO=DEMO;
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const lerp=(a,b,p)=>a+(b-a)*p;
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const easeOut=p=>1-Math.pow(1-p,3);
+const easeInOut=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+
+const left=document.getElementById('left');
+const panel=document.getElementById('panel');
+const column=document.getElementById('column');
+const circle=document.getElementById('circle');
+const mark=document.getElementById('mark');
+const flash=document.getElementById('flash');
+const mask=document.getElementById('mask');
+
+// 左栏竖切片刷入
+const strips=[],N=8,W=1190/N,STW=Math.ceil(W)+1;
+mask.style.position='absolute';mask.style.left='0';mask.style.top='0';
+mask.style.width='1190px';mask.style.height='1500px';
+for(let i=0;i<N;i++){
+  const d=document.createElement('div');d.className='strip';
+  d.style.width=STW+'px';d.style.left=(i*W).toFixed(2)+'px';
+  d.style.backgroundPosition=(-i*W).toFixed(2)+'px 0px';
+  mask.appendChild(d);strips.push(d);
+}
+
+window.renderAt=async t=>{
+  // 左栏：竖切片依次落下 -> 合并成一整面墙
+  for(let i=0;i<N;i++){
+    const p=easeOut(seg(t,0.14+i*0.030,0.14+i*0.030+0.26));
+    strips[i].style.clipPath='inset(0px 0px '+lerp(3400,0,p)+'px 0px)';
+  }
+  // 墙柱缓慢上移（竖幅滚动）
+  const roll=lerp(0,-190,seg(t,0.75,4.5));
+  mask.style.top=roll+'px';
+  // 整页在后半段轻微放大上移（S12）
+  const z=seg(t,3.2917,4.5);
+  left.style.transform='scale('+lerp(1,1.025,z)+') translateY('+lerp(0,-10,z)+'px)';
+  left.style.transformOrigin='50% 50%';
+  // 右栏黑板压入
+  const pp=easeOut(seg(t,0.30,0.78));
+  panel.style.transform='translateX('+lerp(730,0,pp)+'px)';
+  // 圆形人像窗
+  const cp=easeOut(seg(t,0.92,1.36));
+  circle.style.opacity=cp;
+  circle.style.transform='translate(-50%,-50%) scale('+lerp(0.72,1,cp)+')';
+  const mp=clamp((t-1.20)/0.30);
+  mark.style.opacity=mp;
+  mark.style.transform='translateX(-50%) translateY('+lerp(18,0,mp)+'px)';
+  // 收尾转白
+  flash.style.opacity=clamp((t-4.14)/0.28);
+};
+(async()=>{
+  await document.fonts.load('36px H','街头人像');
+  await Promise.all([
+    new Promise(r=>{const im=new Image();im.onload=r;im.onerror=r;im.src='../../assets/img/wall.png';}),
+    new Promise(r=>{const im=new Image();im.onload=r;im.onerror=r;im.src='../../assets/img/cardR2.png';})]);
+  await document.fonts.ready;
+  await window.renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</body></html>

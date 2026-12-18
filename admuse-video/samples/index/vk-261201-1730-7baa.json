@@ -1,0 +1,16 @@
+{
+ "id": "vk-261201-1730-7baa",
+ "job": "",
+ "note": "录屏促销演示片",
+ "created": "2026-12-07",
+ "name_en": "Screen recording with an offer",
+ "tags_en": ["Home and everyday goods", "Screen-recording promo", "App demo", "Portrait", "Remake"],
+ "tags": [
+  "家居日用",
+  "录屏促销",
+  "App演示",
+  "竖屏",
+  "复刻"
+ ],
+ "code": "samples/canvas/vk-261201-1730-7baa/vk-261201-1730-7baa.py"
+}

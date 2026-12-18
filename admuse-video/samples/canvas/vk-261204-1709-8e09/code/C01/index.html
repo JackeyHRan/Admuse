@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>悬浮手机 App 样机位</title>
+<style>
+@font-face{font-family:'NotoSansSC';src:url('fonts/NotoSansSC.ttf') format('truetype');font-weight:400;font-style:normal}
+@font-face{font-family:'NotoSansSC';src:url('fonts/NotoSansSC-Bold.otf') format('opentype');font-weight:700 900;font-style:normal}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#05070c}
+body{font-family:'NotoSansSC',sans-serif;-webkit-font-smoothing:antialiased}
+
+#stage{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;background:#05070c}
+
+/* ---------- 背景：通用虚拟棚（左上冷蓝、右下暗红、四周压暗） ---------- */
+#bg{position:absolute;inset:-60px;will-change:transform}
+#bg .base{position:absolute;inset:0;
+  background:linear-gradient(178deg,#16223c 0%,#0f1a2e 26%,#0a1220 52%,#060a12 78%,#04060b 100%)}
+#bg .haze{position:absolute;left:-12%;top:-30%;width:74%;height:120%;
+  background:
+    radial-gradient(closest-side at 32% 46%, rgba(74,112,164,0.20), rgba(44,72,118,0.09) 46%, rgba(8,14,26,0) 78%)}
+#bg .glow{position:absolute;left:50%;top:-10%;width:60%;height:120%;
+  background:
+    radial-gradient(ellipse 72% 56% at 92% 96%, rgba(198,26,4,0.30), rgba(120,16,3,0.11) 50%, rgba(20,5,2,0) 86%),
+    linear-gradient(90deg, rgba(150,24,6,0) 0%, rgba(152,24,6,0.06) 40%, rgba(160,26,6,0.13) 57%, rgba(178,28,6,0.24) 83%, rgba(192,30,6,0.33) 100%)}
+#bg .glow2{position:absolute;right:-4%;top:-10%;width:24%;height:74%;
+  background:linear-gradient(180deg, rgba(46,38,58,0) 0%, rgba(46,38,58,0.16) 12%, rgba(104,26,10,0.16) 58%, rgba(140,38,12,0) 100%)}
+#bg .pool{position:absolute;left:36%;top:76%;width:48%;height:24%;
+  background:radial-gradient(closest-side, rgba(64,104,160,0.14), rgba(30,56,100,0.04) 55%, rgba(0,0,0,0) 80%)}
+#bg .vignette{position:absolute;inset:0;
+  background:radial-gradient(118% 98% at 50% 46%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.6) 80%, rgba(0,0,0,0.9) 100%)}
+#grain{position:absolute;inset:0;opacity:0.06;mix-blend-mode:overlay;pointer-events:none}
+
+/* ---------- 3D 机身 ---------- */
+#scene{position:absolute;left:0;top:0;width:1920px;height:1080px;perspective:1130px;perspective-origin:1084px 527px}
+#phone{position:absolute;left:1084px;top:527px;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;left:50%;top:50%;transform-style:preserve-3d;backface-visibility:visible}
+
+/* 正面（边框 + 屏幕） */
+.face.front{width:410px;height:715px;border-radius:44px;
+  transform:translate(-50%,-50%) translateZ(13px);
+  background:linear-gradient(158deg,#252932 0%,#14161d 42%,#0d0f14 72%,#191c23 100%);
+  box-shadow:inset 0 0 0 1.3px rgba(178,196,222,0.34), 0 0 26px rgba(110,150,205,0.10)}
+/* 背面 */
+.face.back{transform:rotateY(180deg) translateZ(11px);
+  background:linear-gradient(202deg,#191d24 0%,#0c0e13 55%,#14181e 100%);
+  box-shadow:inset 0 0 0 1.2px rgba(150,168,196,0.22)}
+/* 左右侧边厚面 */
+.face.side{width:22px;height:672px;border-radius:11px;
+  background:linear-gradient(180deg,#565c69 0%,#23262e 16%,#15171d 48%,#22252d 82%,#4e535f 100%)}
+.face.side.left{transform:rotateY(-90deg) translateZ(205px);
+  background:linear-gradient(90deg,#0c0f14 0%,#151a21 42%,#2b323d 82%,#3c4453 100%)}
+.face.side.right{transform:rotateY(90deg) translateZ(205px);
+  background:linear-gradient(270deg,#0c0f14 0%,#141920 44%,#252c37 84%,#343c49 100%)}
+/* 侧键 */
+.key{position:absolute;border-radius:3px;
+  background:linear-gradient(180deg,#787f8d,#33373f 50%,#666d7a);
+  box-shadow:inset 0 1px 0 rgba(226,238,255,0.35)}
+
+/* 屏幕 */
+#screen{position:absolute;left:14px;top:18px;width:382px;height:679px;border-radius:32px;overflow:hidden;
+  transform:translateZ(0.5px);
+  background:linear-gradient(176deg,#2C7EB0 0%,#2572A2 34%,#1E6795 72%,#185A84 100%);
+  color:#fff}
+#screen .gloss{position:absolute;left:-40%;top:-26%;width:150%;height:56%;
+  background:linear-gradient(118deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.018) 38%, rgba(255,255,255,0) 66%);
+  transform:rotate(-3deg)}
+#screen .shade{position:absolute;inset:0;background:radial-gradient(120% 92% at 50% 16%, rgba(255,255,255,0.03), rgba(0,0,0,0) 58%)}
+#camera{position:absolute;left:50%;top:11px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%, #33445c 0%, #0b0e15 62%, #05070b 100%);
+  box-shadow:inset 0 0 0 1px rgba(190,208,232,0.20)}
+
+/* 状态栏 */
+.sb{position:absolute;left:20px;right:19px;top:13px;height:20px;display:flex;align-items:center;justify-content:space-between;
+  font-size:14.5px;font-weight:700;letter-spacing:0.3px;color:rgba(255,255,255,0.96)}
+.sb .r{display:flex;align-items:center;gap:5px}
+.sig{width:16px;height:11px;position:relative}
+.sig i{position:absolute;bottom:0;width:2.4px;border-radius:1px;background:#fff}
+.wifi{width:15px;height:11px}
+.batt{width:24px;height:11px;border-radius:3px;border:1.4px solid rgba(255,255,255,0.88);position:relative}
+.batt::after{content:'';position:absolute;right:-3px;top:3px;width:2px;height:4px;border-radius:0 1px 1px 0;background:rgba(255,255,255,0.88)}
+.batt i{position:absolute;left:1.6px;top:1.6px;bottom:1.6px;width:62%;border-radius:2px;background:#fff}
+
+/* 头部 */
+.head{position:absolute;left:22px;right:22px;top:46px}
+.head .date{font-size:14.5px;font-weight:400;color:rgba(255,255,255,0.74);letter-spacing:0.6px}
+.head .row{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.head h1{font-size:32px;font-weight:900;letter-spacing:0.8px}
+.avatar{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.20);
+  box-shadow:inset 0 0 0 1.2px rgba(255,255,255,0.55);display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:700;color:#fff}
+
+/* 进度环 */
+.ringwrap{position:absolute;left:0;right:0;top:132px;height:196px;display:flex;align-items:center;justify-content:center}
+.ring{position:relative;width:190px;height:190px}
+.ring svg{position:absolute;inset:0;width:190px;height:190px}
+.ring .num{position:absolute;left:0;right:0;top:60px;text-align:center;font-size:42px;font-weight:900;letter-spacing:1px}
+.ring .cap{position:absolute;left:0;right:0;top:112px;text-align:center;font-size:15px;font-weight:400;color:rgba(255,255,255,0.80);letter-spacing:2px}
+
+/* 任务清单 */
+.tasks{position:absolute;left:20px;right:20px;top:344px}
+.task{display:flex;align-items:center;gap:10px;height:54px;margin-bottom:11px;padding:0 15px;border-radius:15px;
+  background:rgba(255,255,255,0.145);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.15)}
+.tick{width:24px;height:24px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,0.62)}
+.tick.on{background:#ffffff;box-shadow:none}
+.tick .dot{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,0.12)}
+.task .txt{font-size:20px;font-weight:400;letter-spacing:0.3px}
+.task.done .txt{color:rgba(255,255,255,0.80)}
+.task .meta{margin-left:auto;font-size:14px;color:rgba(255,255,255,0.62)}
+
+/* 底部导航 */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:74px;display:flex;align-items:flex-start;padding-top:12px;
+  background:linear-gradient(180deg, rgba(16,52,84,0) 0%, rgba(14,48,80,0.34) 45%, rgba(12,42,72,0.62) 100%)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:rgba(255,255,255,0.66)}
+.tab.on{color:#ffffff}
+.tab .ic{width:22px;height:22px}
+.tab span{font-size:13.5px;font-weight:400;letter-spacing:1px}
+.tab.on span{font-weight:700}
+.homebar{position:absolute;left:50%;bottom:8px;width:110px;height:4px;margin-left:-55px;border-radius:3px;background:rgba(255,255,255,0.60)}
+</style>
+
+<div id="stage">
+  <div id="bg">
+    <div class="base"></div>
+    <div class="haze"></div>
+    <div class="pool"></div>
+    <div class="vignette"></div>
+    <div class="glow"></div>
+    <div class="glow2"></div>
+  </div>
+  <div id="grain"></div>
+  <div id="scene">
+    <div id="phone">
+      <div class="face front">
+        <div id="screen">
+          <div class="gloss"></div>
+          <div class="shade"></div>
+          <div id="camera"></div>
+          <div class="sb">
+            <div class="sb-l">9:41</div>
+            <div class="r">
+              <div class="sig"><i style="left:0;height:5px"></i><i style="left:5px;height:8px"></i><i style="left:10px;height:11px"></i><i style="left:15px;height:14px"></i></div>
+              <svg class="wifi" viewBox="0 0 19 14" fill="none">
+                <path d="M1 4.3C3.4 2.1 6.1 1 9.5 1S15.6 2.1 18 4.3" stroke="white" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M4 7.7C5.5 6.3 7.4 5.6 9.5 5.6s4 .7 5.5 2.1" stroke="white" stroke-width="1.9" stroke-linecap="round"/>
+                <circle cx="9.5" cy="11.5" r="1.9" fill="white"/>
+              </svg>
+              <div class="batt"><i></i></div>
+            </div>
+          </div>
+
+          <div class="head">
+            <div class="date">3 月 12 日 周三</div>
+            <div class="row">
+              <h1>今日计划</h1>
+              <div class="avatar">林</div>
+            </div>
+          </div>
+
+          <div class="ringwrap">
+            <div class="ring">
+              <svg viewBox="0 0 190 190">
+                <circle cx="95" cy="95" r="83" stroke="rgba(255,255,255,0.24)" stroke-width="13" fill="none"/>
+                <circle cx="95" cy="95" r="83" stroke="#ffffff" stroke-width="13" fill="none"
+                        stroke-linecap="round" stroke-dasharray="521.5" stroke-dashoffset="130.4"
+                        transform="rotate(-90 95 95)"/>
+              </svg>
+              <div class="num">3/4</div>
+              <div class="cap">已完成</div>
+            </div>
+          </div>
+
+          <div class="tasks">
+            <div class="task done">
+              <div class="tick on"><svg width="14" height="14" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" stroke="#2A78A9" stroke-width="2.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="txt">晨跑 3 公里</div>
+              <div class="meta">06:40</div>
+            </div>
+            <div class="task done">
+              <div class="tick on"><svg width="14" height="14" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" stroke="#2A78A9" stroke-width="2.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="txt">读 20 页书</div>
+              <div class="meta">12:10</div>
+            </div>
+            <div class="task">
+              <div class="tick"><div class="dot"></div></div>
+              <div class="txt">写日报</div>
+              <div class="meta">20:30</div>
+            </div>
+          </div>
+
+          <div class="tabbar">
+            <div class="tab on">
+              <svg class="ic" viewBox="0 0 30 30" fill="none"><path d="M5 13.4L15 5l10 8.4V24a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 24z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+              <span>今日</span>
+            </div>
+            <div class="tab">
+              <svg class="ic" viewBox="0 0 30 30" fill="none"><rect x="5" y="6.5" width="20" height="18" rx="3" stroke="currentColor" stroke-width="2.2"/><path d="M5 12.5h20M10.5 4v5M19.5 4v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>计划</span>
+            </div>
+            <div class="tab">
+              <svg class="ic" viewBox="0 0 30 30" fill="none"><path d="M6 23.5V16M15 23.5V8M24 23.5v-11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+              <span>数据</span>
+            </div>
+            <div class="tab">
+              <svg class="ic" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="11" r="4.6" stroke="currentColor" stroke-width="2.2"/><path d="M6.5 25c1.5-4.4 4.7-6.6 8.5-6.6s7 2.2 8.5 6.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>我的</span>
+            </div>
+          </div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <div class="face back"></div>
+      <div class="face side left">
+        <div class="key" style="left:-2px;top:118px;width:4px;height:40px"></div>
+        <div class="key" style="left:-2px;top:181px;width:4px;height:68px"></div>
+        <div class="key" style="left:-2px;top:265px;width:4px;height:68px"></div>
+      </div>
+      <div class="face side right">
+        <div class="key" style="right:-2px;top:186px;width:4px;height:94px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="anim.js"></script>
+<script>
+// 成片：1920x1080 / 24fps / 235 帧（原片 9.7926s → round(9.7926*24)=235 帧）
+window.DEMO = {width:1920, height:1080, fps:24, duration:235/24};
+window.__ready = false;
+
+const {keys, clamp} = window.VKAnim;
+
+// 机身绕自身长轴的偏航角：由原片屏面投影比逐帧反解（-65° → 正对 ≈4.9s → +60°）
+const YAW = keys([
+  [0.00,-65.4],[0.50,-61.7],[1.00,-56.4],[1.50,-51.3],[2.00,-46.8],[2.50,-40.4],
+  [3.00,-36.1],[3.50,-29.5],[4.00,-21.0],[4.40,-10.0],[4.90,0],[5.40,9.0],
+  [5.80,18.0],[6.00,22.9],[6.50,28.3],[7.00,33.2],[7.50,38.6],[8.00,43.4],
+  [8.50,48.4],[9.00,53.2],[9.50,58.3],[9.7926,60.3]
+], {smooth:true});
+
+// 机身中心随转动的小幅右移与下沉（原片屏面中心 1067→1109 / 527→537）
+const CX = keys([[0,1067],[1,1068],[3,1072],[5,1080],[7,1096],[9.7926,1109]], {smooth:true});
+const CY = keys([[0,527],[3,527.5],[5,530],[7,534],[9.7926,537]], {smooth:true});
+
+const SCALE = 1.16;   // 机身整体尺度：按原片机身剪影占画面高度的比例反推
+const bg = document.querySelector('#bg');
+const phone = document.querySelector('#phone');
+
+// 极淡的颗粒，避免大面积渐变出现色带（静态，不随帧变化）
+(() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const img = g.createImageData(128,128);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = 110 + Math.random()*90;
+    img.data[i] = img.data[i+1] = img.data[i+2] = v;
+    img.data[i+3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  document.querySelector('#grain').style.backgroundImage = `url(${c.toDataURL()})`;
+})();
+
+window.renderAt = async t => {
+  const yaw = YAW(t);
+  const drift = clamp(t / window.DEMO.duration);
+
+  // 整幅背景极缓平移（约 5px/s、方向 -29°）与轻微收缩
+  bg.style.transform = `translate(${-4.4*t}px, ${2.4*t}px) scale(${1.012 - 0.0037*9.8*drift})`;
+
+  phone.style.left = CX(t) + 'px';
+  phone.style.top  = CY(t) + 'px';
+  // 先绕屏幕平面转 13°（原片机身长轴相对竖直恒定倾斜 13°），再绕自身长轴偏航
+  phone.style.transform = `scale(${SCALE}) rotate(13deg) rotateY(${yaw}deg)`;
+};
+
+(async () => {
+  await document.fonts.ready;
+  await document.fonts.load('900 32px NotoSansSC', '今日计划');
+  await document.fonts.load('400 20px NotoSansSC', '晨跑 3 公里');
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>

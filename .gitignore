@@ -1,0 +1,51 @@
+# environments and caches
+.venv/
+venv/
+*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/
+# LaTeX build products
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/*.toc
+paper/*.lof
+paper/*.lot
+paper/*.xdv
+*.tmp
+# local diagnostics and private scanner vocabulary are never release inputs
+**/rebuild-logs/
+**/validation-logs/
+.public-scan-words*
+.launch-work/
+paper/figures/fig_*.png
+studio/frontend/node_modules/
+studio/frontend/dist/
+admuse-video/node/node_modules/
+workspace/
+__pycache__/
+
+production
+runtime
+.npm-cache
+.vk
+
+.agents
+.dev
+.env
+skills-lock.json
+qa
+
+.DS_Store
+.dsh
+# Generated technical report and local study exports
+paper/main.pdf
+paper/paper-out-*/
+paper/sources/launch/out/
+.paper-build-image

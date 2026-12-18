@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1241-ee5f",
+ "job": "",
+ "note": "子弹时间",
+ "created": "2026-12-07",
+ "name_en": "Bullet time",
+ "tags_en": ["General", "Model-only generation", "Model-only prompt", "Portrait", "Bullet time"],
+ "tags": [
+  "通用",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "子弹时间"
+ ],
+ "code": "samples/canvas/vk-261204-1241-ee5f/vk-261204-1241-ee5f.py"
+}

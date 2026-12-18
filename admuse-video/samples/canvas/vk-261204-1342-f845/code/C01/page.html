@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>野径漫游 · 快拍模板</title>
+<style>
+@font-face{font-family:HeavyCN;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype');font-weight:900}
+@font-face{font-family:BoldCN;src:url('../../assets/fonts/NotoSansSC-Bold.otf') format('opentype');font-weight:700}
+@font-face{font-family:XiaoWei;src:url('../../assets/fonts/ZCOOLXiaoWei-Regular.ttf') format('truetype')}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0B2134}
+#stage{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;background:#0B2134;
+  font-family:HeavyCN;color:#fff;-webkit-font-smoothing:antialiased}
+.layer{position:absolute;inset:0}
+svg{position:absolute;inset:0;width:1080px;height:1920px}
+.win{position:absolute;inset:0;overflow:hidden}
+.win img{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.sheen{position:absolute;left:0;top:1180px;width:1080px;height:300px;opacity:0;
+  background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(214,232,246,.30),rgba(255,255,255,0))}
+.mirror{transform:scaleX(-1);transform-origin:540px 960px}
+#wm{position:absolute;left:236px;top:150px;font-family:BoldCN;font-weight:700;font-size:40px;
+  letter-spacing:10px;color:#fff;opacity:0}
+#copy{position:absolute;inset:0;text-align:center}
+#copy>div{position:absolute;left:0;width:1080px}
+#copy .l1{top:634px;font-family:XiaoWei;font-size:78px;letter-spacing:12px;opacity:0}
+#copy .l2{top:744px;font-family:HeavyCN;font-size:148px;line-height:1.08;letter-spacing:16px;opacity:0}
+#copy .l3{top:1086px;font-family:BoldCN;font-weight:700;font-size:66px;letter-spacing:8px;opacity:0}
+.badgeHalf{position:absolute;left:540px;top:958px;width:600px;height:600px;margin:-300px 0 0 -300px;
+  border-radius:50%;background:#fff;display:none;flex-direction:column;align-items:center;
+  justify-content:center;color:#0B2134}
+#badge{position:absolute;left:540px;top:958px;width:600px;height:600px;margin:-300px 0 0 -300px;
+  border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;opacity:0;color:#0B2134}
+#badge .b1,.badgeHalf .b1{font-family:HeavyCN;font-size:136px;line-height:1.04;letter-spacing:10px;text-align:center}
+#badge .b2,.badgeHalf .b2{font-family:BoldCN;font-weight:700;font-size:50px;letter-spacing:4px;margin-top:20px}
+#glow{position:absolute;left:540px;top:958px;width:1180px;height:1180px;margin:-590px 0 0 -590px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.92) 0%,rgba(255,255,255,.72) 46%,rgba(255,255,255,0) 72%);
+  opacity:0;display:none}
+#navyEnd{position:absolute;inset:0;background:#0B2134;opacity:0}
+.half{position:absolute;inset:0;display:none}
+</style>
+<div id="stage">
+  <div id="chev" class="layer"><svg id="chevSvg" viewBox="0 0 1080 1920"></svg></div>
+  <div id="hex" class="layer"><svg id="hexSvg" viewBox="0 0 1080 1920"></svg></div>
+
+  <div id="halfTop" class="half"></div>
+  <div id="halfBot" class="half"></div>
+
+  <div class="layer" id="sceneA"></div>
+  <div class="layer" id="sceneB"></div>
+
+  <div id="copy"><div class="l1">秋天的最后一趟</div><div class="l2">周六<br>上山见</div><div class="l3">@野径漫游</div></div>
+  <div id="glow"></div>
+  <div id="badge"><div class="b1">野径<br>漫游</div><div class="b2">第 07 期</div></div>
+  <div id="badgeL" class="badgeHalf"></div>
+  <div id="badgeR" class="badgeHalf"></div>
+  <div id="wm">野径漫游</div>
+  <div id="navyEnd"></div>
+</div>
+<script src="anim.js"></script>
+<script>
+const W=1080,H=1920;
+window.DEMO={width:W,height:H,fps:24,duration:20.083};
+const A=VKAnim;
+const NAVY='#0B2134', ORANGE='#F39122', RED='#E1303C', GOLD='#E2A63A';
+const seg=A.seg, ease=A.ease;
+const out=ease.out, inOut=ease.inOut, back=ease.outBack;
+
+/* ================= 版式几何（1080x1920；源自 360x640 原片 3 倍换算） ================= */
+const PY_T=258, PY_B=1500, PY_TR=186, PY_BR=1755;      // 照片窗上下边线（左边/右边）
+function panelPoly(w){
+  const top=(y)=>PY_T+(PY_TR-PY_T)*(y/W), bot=(y)=>PY_B+(PY_BR-PY_B)*(y/W);
+  return [[0,PY_T],[w,top(w)],[w,bot(w)],[0,PY_B]];
+}
+const polyStr=pts=>'polygon('+pts.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')';
+
+/* 斜带：x - 2.75y 在 [u0,u1] 之间的平行带 */
+const SLOPE=2.75;
+function band(u0,u1){ return [[u0,0],[u1,0],[u1+SLOPE*H,H],[u0+SLOPE*H,H]]; }
+function svgPoly(points,fill,more=''){
+  return `<polygon points="${points.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${fill}" ${more}/>`;
+}
+function graphicMarkup(){
+  return svgPoly([[0,0],[435,120],[0,255]],ORANGE)          // 左上角块
+       + svgPoly(band(114,357),RED)                          // 上方斜红带
+       + svgPoly([[0,1553],[1080,1947],[1080,1859],[0,1465]],RED)  // 下方斜红带
+       + svgPoly([[274,1565],[1080,1755],[1080,1859]],ORANGE);     // 右下角块
+}
+const DASH_PTS='66,352 1016,290 1016,1706 66,1452';
+
+/* ================= 场景构造 ================= */
+function buildScene(host, imgSrc, mirrored){
+  host.innerHTML=
+    `<div class="win"><img class="photo" src="${imgSrc}"><div class="sheen"></div></div>`+
+    `<svg class="graphic" viewBox="0 0 1080 1920">${graphicMarkup()}</svg>`+
+    `<svg class="dash" viewBox="0 0 1080 1920"><polygon class="dashPoly" points="${DASH_PTS}" fill="none"
+       stroke="${GOLD}" stroke-width="9" stroke-dasharray="46 34"/></svg>`;
+  const p={
+    root:host,
+    win:host.querySelector('.win'),
+    photo:host.querySelector('.photo'),
+    graphic:host.querySelector('.graphic'),
+    dashPoly:host.querySelector('.dashPoly'),
+    sheen:host.querySelector('.sheen'),
+  };
+  if(mirrored){ p.graphic.classList.add('mirror'); host.querySelector('.dash').classList.add('mirror'); }
+  p.dashPoly.style.opacity=0;
+  return p;
+}
+
+/* ================= 折线转场图案 ================= */
+(function(){
+  const svg=document.getElementById('chevSvg');
+  const cx=540, cy=960, halfW=700, depth=330, thick=112, step=232;
+  const col=[RED,ORANGE];
+  let o=[];
+  for(let i=0;i<9;i++){
+    const d=i*step, c=col[i%2];
+    o.push(svgPoly([[cx-halfW,cy-d-depth],[cx,cy-d],[cx+halfW,cy-d-depth],
+                    [cx+halfW,cy-d-depth-thick],[cx,cy-d-thick],[cx-halfW,cy-d-depth-thick]],c));
+    o.push(svgPoly([[cx-halfW,cy+d+depth],[cx,cy+d],[cx+halfW,cy+d+depth],
+                    [cx+halfW,cy+d+depth+thick],[cx,cy+d+thick],[cx-halfW,cy+d+depth+thick]],c));
+  }
+  o.push(svgPoly([[cx-170,cy],[cx,cy-92],[cx+170,cy],[cx,cy+92]],RED));
+  svg.innerHTML=o.join('');
+  svg.style.transformOrigin=cx+'px '+cy+'px';
+})();
+
+/* ================= 同心六边形 ================= */
+(function(){
+  const svg=document.getElementById('hexSvg');
+  const cx=540, cy=960, R=1500, k=0.866;
+  const ring=r=>[[cx-r,cy],[cx-r*0.5,cy-r*k],[cx+r*0.5,cy-r*k],[cx+r,cy],[cx+r*0.5,cy+r*k],[cx-r*0.5,cy+r*k]];
+  const cols=[RED,ORANGE,RED,ORANGE,RED,ORANGE,RED,ORANGE,RED,ORANGE,RED,NAVY];
+  let o=[];
+  for(let i=0;i<cols.length;i++) o.push(svgPoly(ring(R*(1-i*0.075)),cols[i]));
+  svg.innerHTML=o.join('');
+  svg.style.transformOrigin=cx+'px '+cy+'px';
+})();
+
+/* ================= 场景实例 ================= */
+const PA=buildScene(document.getElementById('sceneA'),'photoA_raw.png',false);
+const PB=buildScene(document.getElementById('sceneB'),'photoB_raw.png',true);
+const HT=buildScene(document.getElementById('halfTop'),'photoA_raw.png',false);
+const HB=buildScene(document.getElementById('halfBot'),'photoA_raw.png',false);
+const halfTop=document.getElementById('halfTop'), halfBot=document.getElementById('halfBot');
+halfTop.style.clipPath='polygon(0px 0px,1080px 0px,1080px 962px,0px 962px)';
+halfBot.style.clipPath='polygon(0px 958px,1080px 958px,1080px 1920px,0px 1920px)';
+
+const sceneA=PA.root, sceneB=PB.root;
+const copy=document.getElementById('copy'), badge=document.getElementById('badge');
+const glow=document.getElementById('glow'), wm=document.getElementById('wm');
+const badgeL=document.getElementById('badgeL'), badgeR=document.getElementById('badgeR');
+badgeL.innerHTML=badge.innerHTML; badgeR.innerHTML=badge.innerHTML;
+const chev=document.getElementById('chev'), hex=document.getElementById('hex');
+const navyEnd=document.getElementById('navyEnd'), chevSvg=document.getElementById('chevSvg'), hexSvg=document.getElementById('hexSvg');
+const l1=copy.querySelector('.l1'), l2=copy.querySelector('.l2'), l3=copy.querySelector('.l3');
+
+/* 版式 A 的同一套绘制（主场景 + 两个半边副本） */
+function drawA(p,t){
+  p.win.style.clipPath=polyStr(panelPoly(W));
+  p.photo.style.transformOrigin='540px 960px';
+  p.photo.style.transform='scale('+(1+0.16*inOut(seg(t,1.0,8.2))).toFixed(4)+')';
+  p.win.style.opacity=out(seg(t,0.02,0.34)).toFixed(3);
+  const br=0.14+0.38*out(seg(t,0.05,1.05));
+  if(p.sheen){
+    const sp=out(seg(t,0.10,0.86));
+    p.sheen.style.top=(1180-400*sp).toFixed(1)+'px';
+    p.sheen.style.opacity=(0.85*Math.sin(Math.PI*seg(t,0.10,0.86))).toFixed(3);
+  }
+  p.photo.style.filter='brightness('+br.toFixed(3)+') saturate(.82) contrast(1.06)';
+  const pBar=out(seg(t,0.50,0.95));
+  p.graphic.style.transform='translate('+(1350*(1-pBar)).toFixed(1)+'px,'+(491*(1-pBar)).toFixed(1)+'px)';
+  p.graphic.style.opacity=pBar>0.002?1:0;
+  p.dashPoly.style.opacity=out(seg(t,1.70,2.02)).toFixed(3);
+}
+function lineIn(el,t,t0,dy){
+  const p=out(seg(t,t0,t0+0.30));
+  el.style.opacity=p.toFixed(3);
+  el.style.transform='translateY('+((1-p)*dy).toFixed(1)+'px)';
+}
+
+window.__ready=false;
+window.renderAt=async t=>{
+
+  /* ---- 折线转场 8.35–9.95 ---- */
+  const chevVis=t>8.30&&t<9.88;
+  chev.style.display=chevVis?'block':'none';
+  if(chevVis){
+    const s=A.keys([[8.35,1.00,'in'],[9.20,1.90],[9.65,3.40],[9.95,7.00]])(t);
+    chevSvg.style.transform='scale('+s.toFixed(3)+')';
+    chev.style.opacity=(t>9.30?1-ease.in(seg(t,9.30,9.72)):1).toFixed(3);
+  }
+
+  /* ---- 版式 A ---- */
+  const aOn=t<9.0;
+  sceneA.style.display=(aOn&&t<8.38)?'block':'none';
+  if(aOn) drawA(PA,t);
+
+  /* 分屏剥开 */
+  const splitOn=t>=8.38&&t<8.80;
+  halfTop.style.display=splitOn?'block':'none';
+  halfBot.style.display=splitOn?'block':'none';
+  if(splitOn){
+    drawA(HT,t); drawA(HB,t);
+    const d=1500*ease.in(seg(t,8.38,8.74));
+    const op=1-ease.in(seg(t,8.50,8.74));
+    halfTop.style.transform='translateY('+(-d).toFixed(1)+'px)';
+    halfBot.style.transform='translateY('+d.toFixed(1)+'px)';
+    halfTop.style.opacity=op.toFixed(3); halfBot.style.opacity=op.toFixed(3);
+  }
+
+  /* 水印 */
+  wm.style.opacity=(0.17*out(seg(t,0.30,1.0))).toFixed(3);
+
+  /* 文案 */
+  lineIn(l1,t,1.05,26); lineIn(l2,t,1.85,34); lineIn(l3,t,2.55,26);
+  const copyOut=ease.in(seg(t,7.20,8.20));
+  copy.style.transform='translateX('+(-1500*copyOut).toFixed(1)+'px)';
+  copy.style.display=(t<8.4)?'block':'none';
+
+  /* ---- 版式 B 10.3–19.15 ---- */
+  const bOn=t>9.9;
+  sceneB.style.display=bOn?'block':'none';
+  if(bOn){
+    const sc=1-0.72*ease.in(seg(t,18.42,18.92));
+    sceneB.style.transformOrigin='540px 960px';
+    sceneB.style.transform='translate('+(540*(1-sc)*0.6).toFixed(1)+'px,0px) scale('+sc.toFixed(4)+')';
+    sceneB.style.opacity=(1-ease.in(seg(t,18.52,18.90))).toFixed(3);
+
+    const fadeB=out(seg(t,10.28,11.05));
+    PB.photo.style.filter='brightness('+(0.13+0.34*fadeB).toFixed(3)+') saturate(.84) contrast(1.05)';
+    PB.win.style.opacity=fadeB.toFixed(3);
+    PB.photo.style.transformOrigin='540px 960px';
+    PB.photo.style.transform='scale('+(1+0.10*inOut(seg(t,10.9,18.4))).toFixed(4)+')';
+    const pBarB=out(seg(t,10.90,11.32));
+    PB.graphic.style.transform='scaleX(-1) translate('+(1350*(1-pBarB)).toFixed(1)+'px,'+(491*(1-pBarB)).toFixed(1)+'px)';
+    PB.graphic.style.opacity=pBarB>0.002?1:0;
+    PB.dashPoly.style.opacity=out(seg(t,11.60,12.00)).toFixed(3);
+  }
+
+  /* ---- 圆牌 11.05–18.38 ---- */
+  const badgeOn=t>10.95&&t<18.40;
+  badge.style.display=badgeOn?'flex':'none';
+  glow.style.display=(t>10.95&&t<11.50)?'block':'none';
+  if(badgeOn){
+    const grow=0.52+0.48*back(seg(t,11.05,11.62));
+    const split=ease.in(seg(t,17.90,18.35));
+    const dx=620*split;
+    const op=(1-ease.in(seg(t,18.12,18.38))).toFixed(3);
+    const half=split>0.002;
+    badge.style.display=half?'none':'flex';
+    badgeL.style.display=half?'flex':'none';
+    badgeR.style.display=half?'flex':'none';
+    if(half){
+      badgeL.style.clipPath='polygon(0px 0px,300px 0px,300px 600px,0px 600px)';
+      badgeR.style.clipPath='polygon(300px 0px,600px 0px,600px 600px,300px 600px)';
+      badgeL.style.transform='translate('+(-dx).toFixed(1)+'px,0px) scale('+grow.toFixed(4)+') rotate(-10deg)';
+      badgeR.style.transform='translate('+dx.toFixed(1)+'px,0px) scale('+grow.toFixed(4)+') rotate(10deg)';
+      badgeL.style.opacity=op; badgeR.style.opacity=op;
+    }
+    badge.style.transform='translate(0px,0px) scale('+grow.toFixed(4)+')';
+    badge.style.opacity=op;
+    glow.style.opacity=(0.80*Math.sin(Math.PI*seg(t,10.95,11.45))).toFixed(3);
+    glow.style.transform='scale('+(1.35-0.35*seg(t,10.95,11.45)).toFixed(3)+')';
+  } else { badge.style.opacity=0; glow.style.opacity=0;
+    badgeL.style.display='none'; badgeR.style.display='none'; }
+
+  /* ---- 六边形 18.00–19.95 ---- */
+  const hexOn=t>17.95;
+  hex.style.display=hexOn?'block':'none';
+  if(hexOn){
+    const s=A.keys([[18.00,0.10,'in'],[18.90,0.90],[19.40,1.85],[19.78,3.20],[19.95,4.60]])(t);
+    hexSvg.style.transform='scale('+s.toFixed(3)+')';
+  }
+  navyEnd.style.opacity=out(seg(t,19.72,19.92)).toFixed(3);
+};
+
+(async()=>{
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));
+  await renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</html>

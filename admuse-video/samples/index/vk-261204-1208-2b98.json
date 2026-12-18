@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1208-2b98",
+ "job": "",
+ "note": "双十一猫猫购物袋奇幻空间",
+ "created": "2026-12-07",
+ "name_en": "Shopping bag fantasy",
+ "tags_en": ["Beauty and personal care", "Model-only generation", "Model-only prompt", "Landscape", "Shopping bag fantasy"],
+ "tags": [
+  "美妆个护",
+  "裸生成",
+  "裸生成提示词",
+  "横屏",
+  "猫猫购物袋"
+ ],
+ "code": "samples/canvas/vk-261204-1208-2b98/vk-261204-1208-2b98.py"
+}

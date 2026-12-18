@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C06 · 片尾近黑帧</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#150a1e}
+</style>
+<div id="stage"></div>
+<script src="anim.js"></script>
+<script>
+const FPS=24, DUR=6/FPS;
+window.DEMO={width:1920,height:1080,fps:FPS,duration:DUR};
+window.__ready=false;
+window.renderAt=async t=>{
+  // c06-field：极暗深紫平铺整屏，全帧静止（压暗的余波）
+};
+(async()=>{
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</html>

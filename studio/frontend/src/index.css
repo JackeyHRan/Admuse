@@ -1,0 +1,849 @@
+@import "tailwindcss";
+
+@theme {
+  /* Apple HIG 亮色中性底板（冷调微灰画布 + 纯白卡片 + 细描边） */
+  --color-bg: #f5f5f7;              /* 工作区画布底色 */
+  --color-sidebar: #f8f8fa;         /* 次级侧栏 / 会话列表底色 */
+  --color-card: #ffffff;            /* 主卡片 / 浮层纯白底 */
+  --color-raise: #f2f2f7;           /* 次级填充（iOS systemGray6，兼容吸顶表头不透明底） */
+  --color-press: #e5e5ea;           /* 按下 / active 底（systemGray5） */
+  --color-line: #e6e6eb;            /* 细分割线 / 卡片描边 */
+  --color-line2: #d2d2d7;           /* 控件边框 / 输入框描边 */
+  --color-bubble: #eaf3ff;          /* 用户消息浅蓝气泡底 */
+  --color-stage: #1d1d1f;           /* 视频台面 / 深色工具条：两种主题都保持深色，文字用白 */
+
+  /* 文本层级（Apple SF/PingFang 四级灰阶，避免纯黑刺眼） */
+  --color-ink: #1d1d1f;             /* 主标题 / 正文主色 */
+  --color-ink2: #424245;            /* 模块标题 / 次级正文 */
+  --color-ink3: #6e6e73;            /* 次要说明 */
+  --color-ink4: #86868b;            /* 辅助信息 / 占位 / 时间戳 */
+
+  /* 强调色：Apple System Blue（聚焦/选中/进度/链接），品牌渐变留给生成式主 CTA */
+  --color-acc: #007aff;
+  --color-accd: #0062cc;            /* 链接 / 激活导航深蓝文字 */
+  --color-accs: rgba(0, 122, 255, 0.10); /* 选中浅蓝柔光底 */
+
+  /* 语义色（Apple HIG 明亮语义色 + 柔和通透浅底） */
+  --color-ok: #19be6b;
+  --color-okd: #0e8a4c;
+  --color-oks: rgba(25, 190, 107, 0.12);
+  --color-bad: #ff3b30;
+  --color-badd: #d72c22;
+  --color-bads: rgba(255, 59, 48, 0.10);
+  --color-warn: #ff9500;
+  --color-warnd: #c96f00;
+  --color-warns: rgba(255, 149, 0, 0.12);
+
+  /* 特效花字与排队状态标识色 + 深色文字 + 浅底 */
+  --color-violet: #7b5bf0;
+  --color-violetd: #6242d9;
+  --color-violets: rgba(123, 91, 240, 0.10);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Source Han Sans CN", sans-serif;
+  --font-brand: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+
+  /* 弥散层级阴影（静息克制、悬浮柔和、弹层通透带细环） */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.025);
+  --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.07), 0 2px 6px rgba(0, 0, 0, 0.03);
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.05), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+
+/* ── 深色主题 ───────────────────────────────────────────────────────────────
+   @theme 里的亮色值是默认值，深色只换令牌：组件上的 bg-card / text-ink / border-line
+   自动跟随，不需要在每个组件里写两套。生效值只有 light / dark 两种，由 src/lib/theme.ts
+   写到 <html data-theme>（首帧由 index.html 内联脚本先算一次，避免闪白）。
+   深色不用纯黑：画布最深、卡片比画布亮一档，分层靠描边 + 压制后的阴影。 */
+html[data-theme="dark"] {
+  --color-bg: #17171a;              /* 画布 */
+  --color-sidebar: #1b1b1f;         /* 侧栏 / 会话列表 */
+  --color-card: #212126;            /* 卡片 / 浮层 */
+  --color-raise: #2b2b31;           /* 次级填充 */
+  --color-press: #36363d;           /* 按下 / active */
+  --color-line: #32323a;            /* 细分割线 / 卡片描边 */
+  --color-line2: #45454e;           /* 控件边框 */
+  --color-bubble: #1b3757;          /* 用户消息气泡 */
+  --color-stage: #0c0c0e;           /* 视频台面 / 深色工具条：在深色底上再压一档，与卡片区分 */
+
+  --color-ink: #f5f5f7;
+  --color-ink2: #d2d2d8;
+  --color-ink3: #9c9ca4;
+  --color-ink4: #7e7e88;
+
+  --color-acc: #0a84ff;
+  --color-accd: #5fabff;            /* 链接 / 激活文字：深色底上蓝要提亮才够对比 */
+  --color-accs: rgba(10, 132, 255, 0.18);
+
+  --color-ok: #30d158;
+  --color-okd: #45d97a;
+  --color-oks: rgba(48, 209, 88, 0.16);
+  --color-bad: #ff453a;
+  --color-badd: #ff8177;
+  --color-bads: rgba(255, 69, 58, 0.16);
+  --color-warn: #ff9f0a;
+  --color-warnd: #ffbe5c;
+  --color-warns: rgba(255, 159, 10, 0.16);
+
+  --color-violet: #a78bfa;
+  --color-violetd: #c3b1ff;
+  --color-violets: rgba(167, 139, 250, 0.18);
+
+  /* 深色底没有亮部反光，阴影加重、扩散收小，弹层用一圈浅描边代替亮色环 */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.32);
+  --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.62), 0 4px 12px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* 深色下把亮度写死在规则里的地方单独改：毛玻璃、骨架屏、悬停高光、扫光字、编辑器光边 */
+html[data-theme="dark"] .skel {
+  background: linear-gradient(110deg, #2b2b31 24%, #36363d 50%, #2b2b31 76%);
+  background-size: 200% 100%;
+}
+html[data-theme="dark"] .card-lift:hover {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(10, 132, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html[data-theme="dark"] .ai-composer-glow {
+  background-image:
+    linear-gradient(var(--color-card), var(--color-card)),
+    conic-gradient(from var(--ai-angle), #ffae19 0%, #ff574d 24%, #b946ff 50%, #0a84ff 76%, #5ac8fa 90%, #ffae19 100%);
+}
+/* 用 background-image 而不是简写 background：简写会把基础样式里的 background-clip:text 重置成 border-box，
+   文字变透明、渐变填满整个盒子，看起来就是一个色块 */
+html[data-theme="dark"] .ai-shimmer-text {
+  background-image: linear-gradient(105deg, #9c9ca4 30%, #f5f5f7 48%, #5fabff 54%, #9c9ca4 72%);
+  background-size: 240% 100%;
+}
+html[data-theme="dark"] .ai-shimmer-warn {
+  background-image: linear-gradient(105deg, #c47a13 28%, #ffbe5c 50%, #c47a13 72%);
+  background-size: 240% 100%;
+}
+html[data-theme="dark"] select:not([multiple]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239c9ca4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] .grad-cta {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 12px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .grad-cta:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 5px 16px rgba(0, 0, 0, 0.5);
+}
+html[data-theme="dark"] .studio-ambient-canvas {
+  background-image:
+    radial-gradient(ellipse 65% 240px at 22% -40px, rgba(10, 132, 255, 0.16), transparent 72%),
+    radial-gradient(ellipse 55% 220px at 80% -30px, rgba(255, 87, 77, 0.10), rgba(175, 82, 222, 0.09) 48%, transparent 74%);
+}
+
+/* 应用外壳：文档本身不滚（滚动都发生在各页自己的滚动区：对话列表、工单详情、资产库…）。
+   手机浏览器工具栏收放、键盘顶起时，整页不会跟着滑、底部也不会空出一块；
+   #root 贴住视口而不是用百分比高度，避免视口高度换算（dvh）在工具栏动画期间被算小。 */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+#root { position: fixed; inset: 0; }
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.58;
+  letter-spacing: -0.006em;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-ink) 20%, transparent); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-ink) 34%, transparent); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 原生单选下拉：收掉系统粗糙箭头，换 Apple 细箭头 */
+select:not([multiple]) {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 24px;
+}
+
+video { background: #000; }
+
+/* 键盘焦点环（可交互元素统一） */
+:focus-visible { outline: 2px solid rgba(0, 122, 255, 0.45); outline-offset: 1px; }
+input:focus, textarea:focus, button:focus:not(:focus-visible), [role="tab"]:focus:not(:focus-visible) { outline: none; }
+
+/* 可点击元素的光标提示：Tailwind v4 的 preflight 不再给 button 预设 pointer，这里统一补回（禁用态保持默认箭头） */
+button:not(:disabled):not([aria-disabled="true"]),
+[role="button"]:not([aria-disabled="true"]),
+summary,
+label[for] { cursor: pointer; }
+
+/* Apple 毛玻璃材质（顶栏 / 底栏 / 侧栏 / 悬浮菜单）：底色取自令牌，两种主题同一处生效 */
+.glass-bar {
+  background: color-mix(in srgb, var(--color-card) 80%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+.glass-sidebar {
+  background: color-mix(in srgb, var(--color-sidebar) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+.glass-pop {
+  background: color-mix(in srgb, var(--color-card) 90%, transparent);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+}
+
+/* 品牌生成式渐变 CTA（黄→珊瑚红→紫，带柔光高光边） */
+.grad-cta {
+  background-image: linear-gradient(135deg, #ffae19 0%, #ff574d 48%, #b946ff 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 10px rgba(255, 87, 77, 0.22);
+}
+.grad-cta:hover:not(:disabled) {
+  background-image: linear-gradient(135deg, #f3a20f 0%, #f2493f 48%, #a835f0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 5px 14px rgba(255, 87, 77, 0.28);
+}
+.grad-cta:active:not(:disabled) {
+  background-image: linear-gradient(135deg, #e49508 0%, #e03e34 48%, #9828df 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 6px rgba(255, 87, 77, 0.2);
+}
+
+/* 卡片 hover 轻抬升（Apple 弹性曲线 + 顶部柔光高亮）+ 可点击卡片按压反馈 */
+.card-lift {
+  transition: box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
+}
+.card-lift:hover {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.085), 0 2px 10px rgba(0, 122, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  transform: translateY(-2.5px);
+}
+a.card-lift:active, button.card-lift:active {
+  transform: translateY(-0.5px) scale(0.988);
+  transition-duration: 90ms;
+}
+
+/* 主工作台冷启动景深承接 + 顶部空间极光柔Wash */
+@keyframes studio-workspace-enter {
+  from { opacity: 0.82; transform: scale(0.984); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.studio-root-entering {
+  animation: studio-workspace-enter 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.studio-ambient-canvas {
+  background-image:
+    radial-gradient(ellipse 65% 240px at 22% -40px, rgba(0, 122, 255, 0.095), transparent 72%),
+    radial-gradient(ellipse 55% 220px at 80% -30px, rgba(255, 87, 77, 0.075), rgba(175, 82, 222, 0.055) 48%, transparent 74%);
+  background-repeat: no-repeat;
+}
+
+/* 对话空态 Hero 棱镜旋转光环 + Apple Intelligence 渐变字 */
+.ai-hero-orbit {
+  background: conic-gradient(from var(--ai-angle), rgba(0, 122, 255, 0.52), rgba(129, 140, 248, 0.56), rgba(236, 72, 153, 0.48), rgba(255, 174, 25, 0.48), rgba(56, 189, 248, 0.52), rgba(0, 122, 255, 0.52));
+  filter: blur(26px);
+  animation: ai-spin 5.5s linear infinite;
+}
+@keyframes ai-hero-gradient-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+.ai-hero-title-gradient {
+  background-image: linear-gradient(
+    108deg,
+    #007aff 0%,
+    #3b82f6 18%,
+    #6366f1 36%,
+    #8b5cf6 52%,
+    #d946ef 70%,
+    #ec4899 86%,
+    #ff6b6b 100%
+  );
+  background-size: 260% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ai-hero-gradient-flow 6s ease-in-out infinite alternate;
+}
+@supports (background-image: linear-gradient(in oklab, #000, #fff)) {
+  .ai-hero-title-gradient {
+    background-image: linear-gradient(
+      108deg in oklab,
+      #007aff 0%,
+      #3b82f6 18%,
+      #6366f1 36%,
+      #8b5cf6 52%,
+      #d946ef 70%,
+      #ec4899 86%,
+      #ff6b6b 100%
+    );
+  }
+}
+
+/* 骨架屏（Apple 珍珠柔光流光 shimmer） */
+@keyframes skel-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.skel {
+  background: linear-gradient(110deg, #ececf1 24%, #f8f8fc 50%, #ececf1 76%);
+  background-size: 200% 100%;
+  animation: skel-shimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  border-radius: 10px;
+}
+
+/* Apple 12 刻度活动指示器 */
+@keyframes apple-spinner { to { transform: rotate(360deg); } }
+.apple-spinner { animation: apple-spinner 0.85s steps(12, end) infinite; }
+
+/* Apple Intelligence 进行中旋转光环边框（绝不加 overflow:hidden / transform，避免裁切或困住上浮菜单） */
+@property --ai-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes ai-spin { to { --ai-angle: 360deg; } }
+@keyframes ai-aura-breathe {
+  0%, 100% {
+    box-shadow: 0 4px 20px rgba(0, 122, 255, 0.08), 0 0 18px rgba(185, 70, 255, 0.11);
+  }
+  50% {
+    box-shadow: 0 6px 26px rgba(255, 87, 77, 0.12), 0 0 24px rgba(0, 122, 255, 0.15);
+  }
+}
+.ai-composer-glow {
+  border-color: transparent !important;
+  background-image:
+    linear-gradient(#ffffff, #ffffff),
+    conic-gradient(from var(--ai-angle), #ffae19 0%, #ff574d 24%, #b946ff 50%, #007aff 76%, #5ac8fa 90%, #ffae19 100%);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  animation: ai-spin 4.2s linear infinite, ai-aura-breathe 2.8s ease-in-out infinite;
+}
+
+/* AI 状态文字金属扫光（思考中 / 执行中 / 生成中） */
+@keyframes ai-text-shimmer {
+  0% { background-position: 120% 50%; }
+  100% { background-position: -40% 50%; }
+}
+.ai-shimmer-text {
+  background: linear-gradient(105deg, #6e6e73 30%, #1d1d1f 48%, #007aff 54%, #6e6e73 72%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ai-text-shimmer 2.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.ai-shimmer-warn {
+  background: linear-gradient(105deg, #b86200 28%, #ffb340 50%, #b86200 72%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ai-text-shimmer 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* 弹层 / 抽屉 / 提示对称入场与退场动画 */
+@keyframes chip-pop { from { opacity: 0; transform: scale(0.92) translateY(2px); } to { opacity: 1; transform: none; } }
+.chip-pop { animation: chip-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+.backdrop-in { animation: backdrop-in 0.18s ease-out forwards; }
+.backdrop-out { animation: backdrop-out 0.15s ease-in forwards; pointer-events: none; }
+
+@keyframes modal-in { from { opacity: 0; transform: scale(0.965) translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes modal-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.965) translateY(6px); } }
+.modal-in { animation: modal-in 0.22s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.modal-out { animation: modal-out 0.15s cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96) translateY(4px); } to { opacity: 1; transform: none; } }
+.pop-in { animation: pop-in 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes drawer-in { from { transform: translateX(-100%); } to { transform: none; } }
+.drawer-in { animation: drawer-in 0.24s cubic-bezier(0.32, 0.72, 0, 1); }
+
+@keyframes fp-out { from { transform: translateX(0); opacity: 1; } to { transform: translateX(28px); opacity: 0; } }
+.file-prev-out { animation: fp-out 0.16s cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
+
+@keyframes pin-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.pin-in { animation: pin-in 0.22s ease-out; }
+@keyframes pin-out { to { opacity: 0; transform: translateY(4px); } }
+.pin-out { animation: pin-out 0.28s ease forwards; }
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px) scale(0.96); } }
+.toast-in { animation: toast-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.toast-out { animation: toast-out 0.15s cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
+
+/* 对话切换呼吸动效：顶栏标题柔滑过渡、空态/历史会话轻盈浮现、底部可视轮次错峰微涌（backwards 不锁末态 transform） */
+@keyframes chat-header-swap {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+.chat-header-swap {
+  animation: chat-header-swap 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes chat-stage-breathe {
+  0% { opacity: 0; transform: translateY(12px) scale(0.99); }
+  65% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+.chat-stage-breathe {
+  animation: chat-stage-breathe 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes chat-draft-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.chat-draft-orb {
+  animation: chat-draft-float 4.8s ease-in-out infinite;
+}
+
+@keyframes chat-turn-rise {
+  from { opacity: 0; transform: translateY(12px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+.chat-session-stream {
+  animation: chat-stage-breathe 280ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.chat-session-stream > *:nth-last-child(5) { animation: chat-turn-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) 12ms backwards; }
+.chat-session-stream > *:nth-last-child(4) { animation: chat-turn-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) 26ms backwards; }
+.chat-session-stream > *:nth-last-child(3) { animation: chat-turn-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) 40ms backwards; }
+.chat-session-stream > *:nth-last-child(2) { animation: chat-turn-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) 54ms backwards; }
+.chat-session-stream > *:nth-last-child(1) { animation: chat-turn-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) 68ms backwards; }
+.chat-session-stream > *:first-child:nth-last-child(1) { animation-delay: 0ms; }
+
+@keyframes chat-loader-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.chat-loader-capsule {
+  animation: chat-loader-in 220ms cubic-bezier(0.22, 1, 0.36, 1) 90ms backwards;
+}
+
+@keyframes chat-bubble-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+.chat-bubble-in {
+  animation: chat-bubble-in 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* ─── Agent 流式输出呼吸感与步骤演进动效 ─── */
+@keyframes chat-user-send-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.chat-user-send-in {
+  animation: chat-user-send-in 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes chat-step-breathe {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.chat-step-breathe {
+  animation: chat-step-breathe 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes chat-subpanel-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.chat-subpanel-in {
+  animation: chat-subpanel-in 210ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes chat-meta-settle {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+.chat-meta-settle {
+  animation: chat-meta-settle 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes ai-caret-breathe {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.84); }
+}
+/* 紧贴流式 Markdown 末尾的灵动发光呼吸圆点 */
+.md-streaming > p:last-child::after,
+.md-streaming > ul:last-child > li:last-child::after,
+.md-streaming > ol:last-child > li:last-child::after,
+.md-streaming > blockquote:last-child p:last-child::after,
+.md-streaming > h1:last-child::after,
+.md-streaming > h2:last-child::after,
+.md-streaming > h3:last-child::after,
+.md-streaming > h4:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 5px;
+  vertical-align: 1px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.98) 0%, #6366f1 55%, #06b6d4 100%);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.55);
+  animation: ai-caret-breathe 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.ai-thinking-preview-mask {
+  mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 20px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 20px), transparent 100%);
+}
+
+@keyframes ai-tool-card-breathe {
+  0%, 100% {
+    border-color: color-mix(in srgb, var(--color-acc) 22%, var(--color-line));
+    box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.045), 0 0 0 0 color-mix(in srgb, var(--color-acc) 0%, transparent);
+  }
+  50% {
+    border-color: color-mix(in srgb, var(--color-acc) 44%, var(--color-line));
+    box-shadow: 0 6px 20px -4px color-mix(in srgb, var(--color-acc) 16%, transparent), 0 0 0 2.5px color-mix(in srgb, var(--color-acc) 8%, transparent);
+  }
+}
+@keyframes ai-tool-card-breathe-dark {
+  0%, 100% {
+    border-color: color-mix(in srgb, var(--color-acc) 34%, var(--color-line));
+    box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.45), 0 0 0 0 color-mix(in srgb, var(--color-acc) 0%, transparent);
+  }
+  50% {
+    border-color: color-mix(in srgb, var(--color-acc) 58%, var(--color-line));
+    box-shadow: 0 6px 22px -4px color-mix(in srgb, var(--color-acc) 26%, transparent), 0 0 0 2.5px color-mix(in srgb, var(--color-acc) 14%, transparent);
+  }
+}
+.ai-live-tool-card {
+  border-color: color-mix(in srgb, var(--color-acc) 26%, var(--color-line));
+  animation: ai-tool-card-breathe 2.8s ease-in-out infinite;
+}
+html[data-theme="dark"] .ai-live-tool-card {
+  border-color: color-mix(in srgb, var(--color-acc) 36%, var(--color-line));
+  animation: ai-tool-card-breathe-dark 2.8s ease-in-out infinite;
+}
+
+@keyframes chat-action-swap {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.chat-action-swap {
+  animation: chat-action-swap 180ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* ─── 新会话技能「风流动舞台」左右柔雾遮罩与卡片微浮 ─── */
+.breeze-stage-mask {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+@media (max-width: 640px) {
+  .breeze-stage-mask {
+    mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  }
+}
+.breeze-card {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 220ms ease,
+              background-color 220ms ease,
+              opacity 220ms ease;
+}
+.breeze-card:hover {
+  transform: translateY(-2px);
+}
+
+@keyframes copy-check-pop {
+  0% { transform: scale(0.65); opacity: 0.4; }
+  65% { transform: scale(1.16); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.copy-check-pop { animation: copy-check-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes fab-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.fab-dot { animation: fab-dot 1.2s ease-in-out infinite; }
+
+/* iOS UISwitch 按下时圆钮液体微拉伸 */
+.ui-switch-thumb {
+  transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), width 160ms cubic-bezier(0.22, 1, 0.36, 1), margin-left 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+button[role="switch"]:active .ui-switch-thumb { width: 26px; }
+button[role="switch"][aria-checked="true"]:active .ui-switch-thumb { margin-left: -4px; }
+
+/* 首屏网格卡片错峰编排（仅前 12 张带阶梯延迟，滚动增量批加 no-stagger 不回放） */
+@keyframes card-cascade-in {
+  from { opacity: 0; transform: translateY(7px) scale(0.992); }
+  to { opacity: 1; transform: none; }
+}
+.stagger-grid > * {
+  animation: card-cascade-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stagger-grid > *:nth-child(2) { animation-delay: 18ms; }
+.stagger-grid > *:nth-child(3) { animation-delay: 36ms; }
+.stagger-grid > *:nth-child(4) { animation-delay: 54ms; }
+.stagger-grid > *:nth-child(5) { animation-delay: 72ms; }
+.stagger-grid > *:nth-child(6) { animation-delay: 90ms; }
+.stagger-grid > *:nth-child(7) { animation-delay: 108ms; }
+.stagger-grid > *:nth-child(8) { animation-delay: 126ms; }
+.stagger-grid > *:nth-child(9) { animation-delay: 144ms; }
+.stagger-grid > *:nth-child(10) { animation-delay: 162ms; }
+.stagger-grid > *:nth-child(11) { animation-delay: 180ms; }
+.stagger-grid > *:nth-child(12) { animation-delay: 198ms; }
+.stagger-grid > *:nth-child(n+13),
+.stagger-grid > .no-stagger { animation: none; }
+
+/* 面板/子视图切换呼吸感落定 */
+@keyframes panel-breathe-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.996); }
+  to { opacity: 1; transform: none; }
+}
+.panel-breathe {
+  animation: panel-breathe-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 120ms 延迟渐显：极短加载不闪烁，稍慢时柔顺浮现 */
+@keyframes delayed-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.delayed-fade-in {
+  opacity: 0;
+  animation: delayed-appear 180ms ease-out 120ms forwards;
+}
+
+/* 活跃进度条流光扫过 */
+@keyframes progress-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+.progress-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.progress-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: progress-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+/* 不定进度流光条（submit_job 未回报百分比时，避免填充假进度） */
+@keyframes progress-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.progress-indeterminate {
+  position: relative;
+  overflow: hidden;
+}
+.progress-indeterminate::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 36%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-acc) 22%, transparent),
+    var(--color-acc),
+    color-mix(in srgb, var(--color-acc) 22%, transparent)
+  );
+  animation: progress-indeterminate 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+/* 在途/实时状态柔和呼吸光环 */
+@keyframes live-ring {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.24); }
+  50% { box-shadow: 0 0 0 5px rgba(59, 130, 246, 0); }
+}
+.live-ring-breathe {
+  animation: live-ring 2.2s ease-in-out infinite;
+}
+
+/* 长表格/列表虚拟可见优化 */
+.cv-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+
+/* 统一 Apple 风格轻量 Select 控件 */
+.studio-select {
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  background-color: var(--color-card);
+  padding-left: 10px;
+  padding-right: 28px;
+  font-size: 12.5px;
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.studio-select:hover {
+  border-color: var(--color-line2);
+}
+.studio-select:focus {
+  border-color: var(--color-acc);
+  box-shadow: 0 0 0 3px var(--color-accs);
+}
+
+/* 原生 View Transitions 跨路由柔滑切换 + 卡片/详情共享元素变形 */
+::view-transition-old(root) {
+  animation: 140ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out;
+}
+::view-transition-new(root) {
+  animation: 190ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in;
+}
+::view-transition-group(studio-hero-media) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  border-radius: 14px;
+  overflow: clip;
+}
+@keyframes vt-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes chat-user-flash {
+  0%   { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.45); background-color: rgba(0, 122, 255, 0.14); }
+  30%  { box-shadow: 0 0 0 5px rgba(0, 122, 255, 0.20); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0); }
+}
+.chat-user-flash { animation: chat-user-flash 1.7s ease-out 1; }
+
+.panel-resize-handle {
+  position: absolute;
+  z-index: 40;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.panel-resize-left, .panel-resize-right {
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+}
+.panel-resize-left { left: -4px; }
+.panel-resize-right { right: -4px; }
+.panel-resize-top, .panel-resize-bottom {
+  left: 0;
+  right: 0;
+  height: 8px;
+  cursor: row-resize;
+}
+.panel-resize-top { top: -4px; }
+.panel-resize-bottom { bottom: -4px; }
+.panel-resize-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--color-card);
+  opacity: 0;
+  box-shadow: 0 0 0 1px var(--color-line2);
+  pointer-events: none;
+}
+.panel-resize-left::after, .panel-resize-right::after { width: 3px; }
+.panel-resize-top::after, .panel-resize-bottom::after { height: 3px; }
+.panel-resize-handle.is-dragging::after { opacity: 1; }
+.panel-resize-handle:focus-visible::after { opacity: 1; background: var(--color-acc); }
+.panel-resize-handle[aria-disabled="true"] { pointer-events: none; }
+.panel-resize-shield { position: fixed; inset: 0; z-index: 1000; touch-action: none; }
+body.panel-resizing, body.panel-resizing * { cursor: inherit !important; user-select: none !important; }
+body.panel-resizing .panel-resizable { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-pop, .modal-in, .modal-out, .backdrop-in, .backdrop-out, .pop-in, .drawer-in,
+  .pin-in, .pin-out, .toast-in, .toast-out,
+  .chat-header-swap, .chat-stage-breathe, .chat-draft-orb, .chat-session-stream,
+  .chat-session-stream > *, .chat-loader-capsule, .chat-bubble-in,
+  .chat-user-send-in, .chat-step-breathe, .chat-subpanel-in, .chat-meta-settle, .chat-action-swap,
+  .file-prev-in, .file-prev-out, .copy-check-pop,
+  .fab-dot, .chat-user-flash, .stagger-grid > *, .apple-spinner,
+  .studio-root-entering, .ai-hero-orbit, .ai-hero-title-gradient,
+  .ai-live-tool-card, .md-streaming > *::after,
+  .panel-breathe, .delayed-fade-in, .progress-shimmer::after, .progress-indeterminate::after, .live-ring-breathe {
+    animation: none !important;
+  }
+  .progress-indeterminate::after {
+    width: 100%;
+    opacity: 0.35;
+  }
+  .ai-composer-glow {
+    animation: none !important;
+    border-color: rgba(255, 149, 0, 0.55) !important;
+    background-image: none !important;
+  }
+  .ai-shimmer-text, .ai-shimmer-warn {
+    animation: none !important;
+    background: none !important;
+    color: inherit !important;
+  }
+  ::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(studio-hero-media) {
+    animation: none !important;
+  }
+}
+
+/* ── .md：Markdown 渲染块（components/Markdown.tsx，marked+DOMPurify）────────
+   层级靠字号/字重/浓度，不用彩色标题；代码块沿用工具卡配色 */
+/* 兜底：签名链接、uuid、路径这类不含空格的长串必须能在列内折断，
+   否则会把整条对话流撑出横向滚动（气泡/工具卡另有各自的折行规则） */
+.md { overflow-wrap: anywhere; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p { margin: 0.4rem 0; }
+.md h1, .md h2, .md h3, .md h4 { margin: 1rem 0 0.5rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.38; color: var(--color-ink); }
+.md h1 { font-size: 20px; }
+.md h2 { font-size: 16px; }
+.md h3, .md h4 { font-size: 14px; color: var(--color-ink2); margin-top: 0.75rem; }
+.md ul, .md ol { margin: 0.4rem 0; padding-left: 1.25rem; }
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md li { margin: 0.15rem 0; }
+.md li > ul, .md li > ol { margin: 0.125rem 0; }
+.md blockquote { margin: 0.4rem 0; border-left: 2.5px solid var(--color-line2); padding-left: 0.75rem; color: var(--color-ink3); }
+.md a { color: var(--color-accd); text-decoration: underline; text-underline-offset: 2px; }
+.md a:hover { color: var(--color-acc); }
+.md img { max-width: 100%; border-radius: 12px; margin: 0.5rem 0; }
+.md table { margin: 0.75rem 0; width: 100%; border-collapse: collapse; font-size: 13px; }
+.md th, .md td { border: 1px solid var(--color-line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.md th { background: var(--color-raise); font-weight: 600; color: var(--color-ink2); }
+.md td { color: var(--color-ink2); }
+.md hr { border: none; border-top: 1px solid var(--color-line); margin: 0.75rem 0; }
+.md strong { font-weight: 600; color: var(--color-ink); }
+/* 行内代码允许断行：路径、命令、接口名常常是一整串不带空格的长词，
+   不折断会把手机上的整条对话流撑出横向滚动。 */
+.md :not(pre) > code { background: var(--color-raise); border-radius: 5px; padding: 1.5px 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; color: var(--color-ink2); overflow-wrap: anywhere; word-break: break-word; }
+
+.md .md-file { display: inline-block; max-width: 100%; background: var(--color-raise); border-radius: 5px; padding: 1px 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; color: var(--color-accd); text-decoration: none; border-bottom: 1px dashed color-mix(in srgb, var(--color-accd) 55%, transparent); word-break: break-all; }
+.md .md-file::after { font-size: 0.8em; opacity: 0.75; margin-left: 4px; }
+.md .md-file-prev::after { content: "▸"; }
+.md .md-file-dl::after { content: "⬇ 下载"; }
+.md .md-file:hover { color: var(--color-acc); background: color-mix(in srgb, var(--color-press) 80%, transparent); }
+.md .md-url-code, .md .md-url-hash { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; background: var(--color-accs); border-radius: 7px; padding: 1px 7px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; color: var(--color-accd); text-decoration: none; border: 1px solid color-mix(in srgb, var(--color-acc) 22%, transparent); word-break: break-all; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.md .md-url-code::after { content: "↗"; font-size: 0.82em; opacity: 0.75; flex-shrink: 0; }
+.md .md-url-hash::after { content: "▸"; font-size: 0.82em; opacity: 0.75; flex-shrink: 0; }
+.md .md-url-code:hover, .md .md-url-hash:hover { color: #fff; background: var(--color-acc); border-color: var(--color-acc); }
+.md .md-canvas-node { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; background: var(--color-accs); border-radius: 7px; padding: 1px 7px; font-size: 0.86em; font-weight: 500; color: var(--color-accd); text-decoration: none; border: 1px solid color-mix(in srgb, var(--color-acc) 22%, transparent); transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; cursor: pointer; }
+.md .md-canvas-node::before { content: "◎"; font-size: 0.82em; opacity: 0.78; flex-shrink: 0; }
+.md .md-canvas-node:hover { color: #fff; background: var(--color-acc); border-color: var(--color-acc); }
+.md a.md-ext-link { word-break: break-all; }
+/* 整块即路径的围栏代码：长路径允许换行（普通代码块保持 pre 不折行） */
+.md-code pre.md-code-path { white-space: pre-wrap; word-break: break-all; }
+
+@keyframes fp-in { from { transform: translateX(24px); opacity: 0.4; } to { transform: translateX(0); opacity: 1; } }
+.file-prev-in { animation: fp-in 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* 代码块卡片（renderer 自定义输出 .md-code） */
+.md-code { margin: 0.5rem 0; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-raise); overflow: hidden; }
+.md-code-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent); padding: 5px 12px; }
+.md-code-head span { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-ink3); }
+.md-code-head button { border: none; background: none; cursor: pointer; border-radius: 6px; padding: 2px 6px; font-size: 10px; color: var(--color-ink3); font-family: var(--font-sans); transition: background 0.15s, color 0.15s; }
+.md-code-head button:hover { background: color-mix(in srgb, var(--color-press) 80%, transparent); color: var(--color-ink2); }
+.md-code pre { margin: 0; max-height: 24rem; overflow: auto; padding: 12px; white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; color: var(--color-ink2); }
+

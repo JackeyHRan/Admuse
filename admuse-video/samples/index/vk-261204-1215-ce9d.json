@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1215-ce9d",
+ "job": "",
+ "note": "手绘漫画风巴黎香水广告",
+ "created": "2026-12-07",
+ "name_en": "Illustrated perfume spot",
+ "tags_en": ["Beauty and personal care", "Model-only generation", "Model-only prompt", "Portrait", "Comic perfume ad"],
+ "tags": [
+  "美妆个护",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "漫画香水"
+ ],
+ "code": "samples/canvas/vk-261204-1215-ce9d/vk-261204-1215-ce9d.py"
+}

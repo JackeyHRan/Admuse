@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C01 · 多图快拍（白底照片卡）</title>
+<style>
+@font-face{font-family:'CNSans';src:url('fonts/NotoSansSC-Bold.otf') format('opentype');font-weight:700;font-style:normal}
+@font-face{font-family:'CNSans';src:url('fonts/NotoSansSC.ttf') format('truetype');font-weight:400;font-style:normal}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fff}
+#stage{position:relative;width:1080px;height:1920px;background:#fff;overflow:hidden;font-family:'CNSans',sans-serif}
+#root{position:absolute;inset:0}
+
+/* 版式层：标题在最底层，照片卡压在上面，按钮最前 */
+#headline{position:absolute;left:0;right:0;top:162px;text-align:center;font-family:'CNSans',sans-serif;
+  font-weight:700;font-size:115px;line-height:126px;letter-spacing:0;color:#0a0a0a;z-index:1;white-space:nowrap}
+
+.card{position:absolute;left:540px;top:962px;width:678px;height:1200px;z-index:2;
+  box-shadow:0 12px 30px rgba(0,0,0,.16);
+  will-change:transform,opacity;transform-origin:50% 50%}
+.card img{display:block;width:100%;height:100%;object-fit:cover}
+#cardA{z-index:2}
+#cardB{z-index:3}
+#cardC{z-index:4}
+
+#cta{position:absolute;left:539px;top:1717px;transform:translate(-50%,-50%);z-index:6;
+  width:408px;height:87px;border:3px solid #0a0a0a;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'CNSans',sans-serif;font-weight:400;font-size:56px;letter-spacing:0.16em;
+  color:#0a0a0a;text-indent:0.16em}
+</style>
+<div id="stage">
+  <div id="root">
+    <div id="headline">纯棉本色</div>
+    <div class="card" id="cardA"><img id="imgA" alt=""></div>
+    <div class="card" id="cardB"><img id="imgB" alt=""></div>
+    <div class="card" id="cardC"><img id="imgC" alt=""></div>
+    <div id="cta">立即选购</div>
+  </div>
+</div>
+<script src="anim.js"></script>
+<script>
+window.DEMO={width:1080,height:1920,fps:24,duration:10.0417};
+window.__ready=false;
+
+const A=VKAnim;
+const el=id=>document.querySelector(id);
+const cardA=el('#cardA'),cardB=el('#cardB'),cardC=el('#cardC'),headline=el('#headline'),cta=el('#cta'),root=el('#root');
+
+// —— 时间线（秒）——
+// 卡片A：0–1.0s 从下方略放大处上移缩回卡位并淡入；2.958–4.083s 逆时针倾斜、左移、退到后排并留一条窄边
+const A_rot   = A.keys([[0,0],[2.958,0,-0.0],[4.083,-6]]);
+const A_dx    = A.keys([[0,0],[2.958,0],[4.083,-40]]);
+const A_dy    = A.keys([[0,30,'out'],[1.0,0,'out']]);
+const A_scale = A.keys([[0,1.06,'out'],[1.0,1.0],[4.083,0.98]]);
+const A_op    = A.keys([[0,0],[0.375,1],[2.958,1],[3.95,0]]);
+
+// 卡片B：3.042–4.083s 带顺时针倾斜从右缘滑入、交叉淡化、放大归位；稳态 +3°/右偏 30px
+const B_rot   = A.keys([[3.042,11,'out'],[4.083,3]]);
+const B_dx    = A.keys([[3.042,90,'out'],[4.083,24]]);
+const B_scale = A.keys([[3.042,1.06,'out'],[4.083,1.0]]);
+const B_op    = A.keys([[3.042,0],[3.60,1]]);
+
+// 卡片C：6.167–7.292s 从右缘带倾斜滑入、放大回正；稳态 -3°/左偏 30px
+const C_rot   = A.keys([[6.167,6,'out'],[7.292,-3]]);
+const C_dx    = A.keys([[6.167,60,'out'],[6.95,-18]]);
+const C_scale = A.keys([[6.167,1.16,'out'],[7.292,1.0]]);
+const C_op    = A.keys([[6.167,0],[6.65,1]]);
+
+// 标题 0.583–1.042s 淡入；按钮 1.958–2.375s 淡入；9.208–10.0417s 整屏淡出到白
+const HEAD_op = A.keys([[0.583,0],[1.042,1]]);
+const CTA_op  = A.keys([[1.958,0],[2.375,1]]);
+const ALL_op  = A.keys([[9.208,1],[10.0417,0]]);
+
+function place(node,rot,dx,dy,scale,op){
+  node.style.transform=`translate(-50%,-50%) translate(${dx.toFixed(2)}px,${(dy||0).toFixed(2)}px) rotate(${rot.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+  node.style.opacity=op.toFixed(4);
+}
+
+window.renderAt=async t=>{
+  const g=ALL_op(t);
+  root.style.opacity=g.toFixed(4);
+  place(cardA,A_rot(t),A_dx(t),A_dy(t),A_scale(t),A_op(t));
+  place(cardB,B_rot(t),B_dx(t),0,B_scale(t),B_op(t));
+  place(cardC,C_rot(t),C_dx(t),0,C_scale(t),C_op(t));
+  headline.style.opacity=HEAD_op(t).toFixed(4);
+  cta.style.opacity=CTA_op(t).toFixed(4);
+};
+
+function loadImg(node,src){
+  return new Promise((resolve,reject)=>{
+    node.onload=()=>resolve();
+    node.onerror=()=>reject(Error('图片加载失败: '+src));
+    node.src=src;
+  });
+}
+
+(async()=>{
+  await Promise.all([
+    document.fonts.load("700 120px CNSans", "纯棉本色"),
+    document.fonts.load("400 54px CNSans", "立即选购"),
+    loadImg(el('#imgA'),'media/card_a.png'),
+    loadImg(el('#imgB'),'media/card_b.png'),
+    loadImg(el('#imgC'),'media/card_c.png'),
+  ]);
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e&&e.stack||e)});
+</script>
+</html>

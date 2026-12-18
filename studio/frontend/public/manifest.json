@@ -1,0 +1,84 @@
+{
+  "name": "admuse studio · AI 视频 Agent 工作台",
+  "short_name": "admuse studio",
+  "description": "对话驱动的视频生产 Agent 工作台：看工单、改分镜、看渲染。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f5f7",
+  "theme_color": "#ffffff",
+  "categories": [
+    "productivity",
+    "photo",
+    "video"
+  ],
+  "icons": [
+    {
+      "src": "./pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "新建对话",
+      "short_name": "新对话",
+      "description": "发起一条新的视频生产对话",
+      "url": "./#/chat/new",
+      "icons": [
+        {
+          "src": "./pwa-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "工单列表",
+      "short_name": "工单",
+      "description": "查看成片工单与逐镜进度",
+      "url": "./#/jobs",
+      "icons": [
+        {
+          "src": "./pwa-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "资产库",
+      "short_name": "资产",
+      "description": "浏览样本、人设、特效与音乐资产",
+      "url": "./#/assets",
+      "icons": [
+        {
+          "src": "./pwa-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

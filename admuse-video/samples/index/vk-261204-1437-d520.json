@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1437-d520",
+ "job": "",
+ "note": "几何动态图形幻灯片",
+ "created": "2026-12-07",
+ "name_en": "Geometric motion graphics",
+ "tags_en": ["General", "Product slideshow", "Landscape", "Geometric slideshow"],
+ "tags": [
+  "通用",
+  "商品幻灯片",
+  "横屏",
+  "几何幻灯"
+ ],
+ "code": "samples/canvas/vk-261204-1437-d520/vk-261204-1437-d520.py"
+}

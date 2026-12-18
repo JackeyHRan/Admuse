@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1449-952a",
+ "job": "",
+ "note": "大赛主题促销视频",
+ "created": "2026-12-07",
+ "name_en": "Contest promotion",
+ "tags_en": ["Sports and fitness", "Social promo", "Square", "Contest promo"],
+ "tags": [
+  "体育健身",
+  "社媒促销视频",
+  "方图",
+  "大赛促销"
+ ],
+ "code": "samples/canvas/vk-261204-1449-952a/vk-261204-1449-952a.py"
+}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C05 · 圆盘与徽标收尾</title>
+<style>
+@font-face{font-family:HanHeavy;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf')}
+@font-face{font-family:Puhui;src:url('../../assets/fonts/AlibabaPuHuiTi-3-55-RegularL3.ttf')}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#220b31}
+#vec{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#blackout{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#0b0410;opacity:0}
+</style>
+<div id="stage">
+  <svg id="vec" viewBox="0 0 1920 1080">
+    <defs>
+      <clipPath id="growClip"><rect id="growRect" x="0" y="1080" width="1920" height="0"/></clipPath>
+    </defs>
+    <!-- c05-field：深紫平底 -->
+    <rect x="0" y="0" width="1920" height="1080" fill="#220b31"/>
+
+    <!-- c05-stripes：宽斜带 + 细斜线组 + 圆点串 -->
+    <g id="stripes" clip-path="url(#growClip)">
+      <g id="driftA">
+        <g transform="rotate(47 1030 540)">
+          <rect x="-40" y="540" width="2140" height="168" fill="#6b3f63" fill-opacity=".85"/>
+          <rect x="-40" y="530" width="2140" height="2.6" fill="#ffffff" fill-opacity=".18"/>
+        </g>
+      </g>
+      <g id="driftB" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-opacity=".55">
+        <path d="M1330 250 L 1480 100"/><path d="M1372 268 L 1522 118"/><path d="M1414 286 L 1564 136"/>
+        <path d="M1456 304 L 1606 154"/><path d="M1498 322 L 1648 172"/>
+
+        <path d="M1690 470 L 1840 320"/><path d="M1732 488 L 1882 338"/><path d="M1774 506 L 1924 356"/>
+        <path d="M1816 524 L 1966 374"/>
+
+        <path d="M60 900 L 210 750"/><path d="M102 918 L 252 768"/><path d="M144 936 L 294 786"/>
+        <path d="M186 954 L 336 804"/><path d="M228 972 L 378 822"/>
+      </g>
+      <g id="driftC" fill="#ffffff" fill-opacity=".85">
+        <g id="dotsA"></g><g id="dotsB"></g>
+      </g>
+    </g>
+
+    <!-- c05-disc：中央暗玫红圆盘 -->
+    <circle id="disc" cx="960" cy="540" r="0" fill="#69476c"/>
+    <!-- c05-ring：圆盘中心浮出的细亮圆环 -->
+    <circle id="ring" cx="960" cy="540" r="40" fill="none" stroke="#e9d6ea" stroke-width="3" opacity="0"/>
+    <!-- c05-badge：白色圆徽标（环内两行字） -->
+    <g id="badgeG" opacity="0">
+      <circle cx="960" cy="540" r="98" fill="none" stroke="#ffffff" stroke-width="10"/>
+      <text id="bLine1" x="960" y="532" text-anchor="middle" fill="#ffffff"
+            font-family="HanHeavy" font-size="48" letter-spacing="4">深夜</text>
+      <text id="bLine2" x="960" y="586" text-anchor="middle" fill="#ffffff"
+            font-family="Puhui" font-size="40" letter-spacing="6">现场</text>
+    </g>
+    <!-- c05-note：徽标下方一行小字 -->
+    <text id="note" x="960" y="712" text-anchor="middle" fill="#e7d3e8" opacity="0"
+          font-family="Puhui" font-size="34" letter-spacing="10">灯亮之时</text>
+  </svg>
+  <div id="blackout"></div>
+</div>
+<script src="anim.js"></script>
+<script>
+const FPS=24, DUR=121/FPS;
+window.DEMO={width:1920,height:1080,fps:FPS,duration:DUR};
+window.__ready=false;
+const {seg,ease}=VKAnim;
+const growRect=document.getElementById('growRect');
+const driftA=document.getElementById('driftA'), driftB=document.getElementById('driftB'), driftC=document.getElementById('driftC');
+const stripes=document.getElementById('stripes');
+const disc=document.getElementById('disc');
+const ring=document.getElementById('ring');
+const badgeG=document.getElementById('badgeG');
+const note=document.getElementById('note');
+const blackout=document.getElementById('blackout');
+
+(function(){
+  const mk=(host,cx,cy,n,step,r)=>{
+    let s='';
+    for(let i=0;i<n;i++) s+='<circle cx="'+(cx+i*step)+'" cy="'+(cy+i*3)+'" r="'+r+'"/>';
+    host.innerHTML=s;
+  };
+  mk(document.getElementById('dotsA'),1150,120,26,30,3.4);
+  mk(document.getElementById('dotsB'),150,700,24,30,3.0);
+})();
+
+window.renderAt=async t=>{
+  // c05-stripes：0.213–1.113 从下往上长出，之后持续沿斜向缓慢平移
+  const grow=ease.out(seg(t,0.213,1.113));
+  const h=grow*1120;
+  growRect.setAttribute('y',(1080-h).toFixed(1));
+  growRect.setAttribute('height',h.toFixed(1));
+  stripes.setAttribute('opacity',t<0.213?0:1);
+  const d=ease.smooth(seg(t,1.113,4.713))*46;
+  driftA.setAttribute('transform','translate('+d.toFixed(2)+','+(d*0.75).toFixed(2)+')');
+  driftB.setAttribute('transform','translate('+(d*0.8).toFixed(2)+','+(d*0.6).toFixed(2)+')');
+  driftC.setAttribute('transform','translate('+(d*0.9).toFixed(2)+','+(d*0.7).toFixed(2)+')');
+
+  // c05-disc：0.943–1.163 胀到 r=307，之后静止
+  const gd=ease.out(seg(t,0.943,1.163));
+  disc.setAttribute('r',(307*gd).toFixed(1));
+
+  // c05-ring：1.593–1.833 浮出，随徽标出现被替换
+  const kr=ease.out(seg(t,1.593,1.833));
+  const krOut=seg(t,1.713,1.9);
+  ring.setAttribute('opacity',(kr*(1-krOut)).toFixed(4));
+  ring.setAttribute('r',(30+18*kr).toFixed(1));
+
+  // c05-badge：1.713–2.113 弹出 → 2.113–2.413 再胀一点 → 静止
+  const pb=ease.outBack(seg(t,1.713,2.113));
+  const pb2=ease.out(seg(t,2.113,2.413));
+  const bs=(0.62+0.38*pb)*(1+0.06*pb2);
+  badgeG.setAttribute('opacity',t<1.713?0:1);
+  badgeG.setAttribute('transform','translate(960 540) scale('+bs.toFixed(4)+') translate(-960 -540)');
+  // c05-note：2.113–2.413 淡入
+  note.setAttribute('opacity',ease.out(seg(t,2.113,2.413)).toFixed(4));
+
+  // c05-blackout：4.713 起整幅压暗
+  blackout.style.opacity=(0.9*ease.in(seg(t,4.713,DUR))).toFixed(4);
+};
+(async()=>{
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</html>

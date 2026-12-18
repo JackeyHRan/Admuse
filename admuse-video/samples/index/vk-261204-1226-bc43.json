@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1226-bc43",
+ "job": "",
+ "note": "3D地图转场",
+ "created": "2026-12-07",
+ "name_en": "3D map transition",
+ "tags_en": ["Travel", "Model-only generation", "Model-only prompt", "Portrait", "3D map transition"],
+ "tags": [
+  "旅游出行",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "地图转场"
+ ],
+ "code": "samples/canvas/vk-261204-1226-bc43/vk-261204-1226-bc43.py"
+}

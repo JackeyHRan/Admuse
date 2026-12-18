@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Native code video</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1280px;height:720px;overflow:hidden}
+body{background:#111b2c;color:#edf5ff;font-family:system-ui,sans-serif}
+h1{position:absolute;left:64px;top:30px;font-size:48px}
+#card{position:absolute;left:64px;top:170px;width:790px;height:450px;border-radius:28px;overflow:hidden;background:linear-gradient(135deg,#284f65,#142a43)}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+svg{position:absolute;inset:0;width:100%;height:100%}
+#time{position:absolute;left:920px;top:210px;font-size:56px;color:#73e1c9}
+#caption{position:absolute;left:920px;top:300px;font-size:26px;line-height:1.7}
+#bar{position:absolute;left:64px;bottom:40px;height:8px;background:#73e1c9;border-radius:8px}
+</style>
+<h1>Code controls every frame</h1>
+<div id="card">
+  <!-- Set src="assets/generated.mp4" to use a generated clip as a component. -->
+  <video id="clip" muted playsinline preload="auto" style="display:none"></video>
+  <svg viewBox="0 0 790 450">
+    <path d="M30 310 Q240 0 420 240 T760 180" stroke="#79a4b9" stroke-width="5" fill="none"/>
+    <circle id="dot" cx="80" cy="220" r="48" fill="#73e1c9"/>
+    <text x="395" y="85" text-anchor="middle" fill="white" font-size="34">HTML · CSS · SVG · Video</text>
+  </svg>
+</div>
+<div id="time"></div><div id="caption">Native layout<br>Optional generated media<br>One render pipeline</div><div id="bar"></div>
+<script src="media.js"></script>
+<script>
+window.DEMO={width:1280,height:720,fps:30,duration:6};
+window.__ready=false;
+const clip=document.querySelector('#clip');
+const withClip=Boolean(clip.getAttribute('src'));
+window.renderAt=async t=>{
+  const p=Math.min(1,Math.max(0,t/DEMO.duration));
+  document.querySelector('#time').textContent=t.toFixed(2)+' s';
+  document.querySelector('#bar').style.width=(1152*p)+'px';
+  document.querySelector('#dot').setAttribute('cx',70+650*p);
+  document.querySelector('#dot').setAttribute('cy',240-110*Math.sin(p*Math.PI*2));
+  document.querySelector('#card').style.transform=`rotate(${Math.sin(t)*1.2}deg)`;
+  if(withClip) await VKMedia.seekVideo(clip,t,{fps:DEMO.fps,loop:true});
+};
+(async()=>{
+  await document.fonts.ready;
+  if(withClip){clip.style.display='block';await VKMedia.readyVideo(clip);}
+  await renderAt(0);
+  window.__ready=true;
+})().catch(error=>{window.__error=String(error)});
+</script>
+</html>

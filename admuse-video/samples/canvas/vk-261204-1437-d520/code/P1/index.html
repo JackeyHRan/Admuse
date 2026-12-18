@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>P1 · 几何动效幻灯片</title>
+<style>
+  @font-face{font-family:'SerifCN';src:url('../../assets/fonts/SourceHanSerifSC-Bold.otf') format('opentype');font-weight:700}
+  @font-face{font-family:'SansCN';src:url('../../assets/fonts/NotoSansSC-Bold.otf') format('opentype');font-weight:700}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+  canvas{display:block;width:1920px;height:1080px}
+  video{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<video id="bg" muted playsinline preload="auto" src="bg.mp4"></video>
+<script src="media.js"></script>
+<script>
+'use strict';
+const W = 1920, H = 1080, FPS = 24, DUR = 40.1667;
+window.DEMO = {width: W, height: H, fps: FPS, duration: DUR};
+window.__ready = false;
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d', {alpha: false});
+const bg = document.getElementById('bg');
+
+// ── 配色 ───────────────────────────────────────────────────────────────
+const GOLD = '#F0AD32', GOLD_D = '#C98A20', NAVY = '#16224A', INK = '#0C1730';
+const WHITE = '#FFFFFF';
+
+// ── 幻灯片时间表（页面局部秒；每张 = 一段连续人像底片）─────────────────
+const SLIDES = [
+  {id: 'A', start: 0.0000,  end: 9.2083},
+  {id: 'B', start: 9.2083,  end: 19.4583},
+  {id: 'C', start: 19.4583, end: 29.5000},
+  {id: 'D', start: 29.5000, end: 40.1667},
+];
+const SLIDE_LEN = {A: 9.2083, B: 10.2500, C: 10.0417, D: 10.6667};
+
+// ── 工具 ───────────────────────────────────────────────────────────────
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const seg = (t, a, b) => b <= a ? (t >= b ? 1 : 0) : clamp01((t - a) / (b - a));
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const lerp = (a, b, p) => a + (b - a) * p;
+const px = f => Math.round(f * W);
+const py = f => Math.round(f * H);
+
+// 半调网点图案
+const dotTiles = {};
+function dotsPattern(color, cell, r) {
+  const key = color + cell + r;
+  if (dotTiles[key]) return dotTiles[key];
+  const o = document.createElement('canvas');
+  o.width = o.height = cell;
+  const g = o.getContext('2d');
+  g.fillStyle = color;
+  g.beginPath(); g.arc(cell / 2, cell / 2, r, 0, Math.PI * 2); g.fill();
+  const pat = ctx.createPattern(o, 'repeat');
+  dotTiles[key] = pat;
+  return pat;
+}
+function dots(x, y, w, h, color, cell, r, alpha) {
+  if (w <= 0 || h <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = alpha == null ? 0.55 : alpha;
+  ctx.fillStyle = dotsPattern(color, cell || 14, r || 4);
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+}
+
+// 从底片取一块画面铺进矩形：sw = 源矩形宽度（源像素），(cx,cy) = 源矩形中心（归一化）
+function photo(x, y, w, h, opt) {
+  if (w <= 0 || h <= 0) return;
+  const o = opt || {};
+  const cx = (o.cx == null ? 0.5 : o.cx) * W;
+  const cy = (o.cy == null ? 0.5 : o.cy) * H;
+  let sw = (o.sw == null ? 1 : o.sw) * W;
+  let sh = sw * (h / w);
+  if (sh > H) { sh = H; sw = H * (w / h); }
+  if (sw > W) { sw = W; sh = W * (h / w); }
+  let sx, sy;
+  if (o.sx != null || o.sy != null) {
+    sx = (o.sx || 0) * W; sy = (o.sy || 0) * H;
+    sx = Math.max(0, Math.min(W - sw, sx));
+    sy = Math.max(0, Math.min(H - sh, sy));
+  } else {
+    sx = Math.max(0, Math.min(W - sw, cx - sw / 2));
+    sy = Math.max(0, Math.min(H - sh, cy - sh / 2));
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  if (o.gray) ctx.filter = `grayscale(1) brightness(${o.bright || 0.55}) contrast(1.15)`;
+  else if (o.bright) ctx.filter = `brightness(${o.bright})`;
+  ctx.drawImage(bg, sx, sy, sw, sh, x, y, w, h);
+  ctx.filter = 'none';
+  if (o.tint) { ctx.globalAlpha = o.tintAlpha == null ? 0.45 : o.tintAlpha; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = o.tint; ctx.fillRect(x, y, w, h); ctx.globalCompositeOperation = 'source-over'; }
+  if (o.dotsColor) dots(x, y, w, h, o.dotsColor, o.dotCell || 14, o.dotR || 4, o.dotAlpha == null ? 0.5 : o.dotAlpha);
+  ctx.restore();
+}
+
+function block(x, y, w, h, color) {
+  if (w <= 0 || h <= 0) return;
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+}
+function hairline(x, y, w, h, color, thick) {
+  ctx.fillStyle = color || GOLD;
+  ctx.fillRect(x, y, w == null ? (thick || 4) : w, h == null ? (thick || 4) : h);
+}
+
+// 金色衬线标题（多行，左/右对齐）
+function title(lines, x, yTop, size, opts) {
+  const o = opts || {};
+  ctx.save();
+  ctx.font = `700 ${size}px SerifCN`;
+  ctx.fillStyle = o.color || GOLD;
+  ctx.textBaseline = 'top';
+  ctx.textAlign = o.align || 'left';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = (o.tracking == null ? 6 : o.tracking) + 'px';
+  const lh = size * (o.lineHeight || 1.28);
+  lines.forEach((ln, i) => ctx.fillText(ln, x, yTop + i * lh));
+  ctx.restore();
+}
+function body(lines, x, yTop, size, opts) {
+  const o = opts || {};
+  ctx.save();
+  ctx.font = `700 ${size}px SansCN`;
+  ctx.fillStyle = o.color || WHITE;
+  ctx.textBaseline = 'top';
+  ctx.textAlign = o.align || 'left';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = (o.tracking == null ? 2 : o.tracking) + 'px';
+  const lh = size * (o.lineHeight || 1.5);
+  lines.forEach((ln, i) => ctx.fillText(ln, x, yTop + i * lh));
+  ctx.restore();
+}
+
+// ── 四张幻灯片的几何版式 ────────────────────────────────────────────────
+// 每张：t = 幻灯片局部秒（0 = 该张起点）
+
+// 幻灯片1：左暗调网点面板 + 右亮部照片窗 + 深蓝块 + 金竖线 + 左侧文案
+function slideA(t) {
+  // 底：整屏亮照（0.25s 金橙卡退走时露出）
+  photo(0, 0, W, H, {});
+  // 深蓝压暗整屏，只留下面重画的版式块
+  const veil = easeOut(seg(t, 0.50, 1.75));
+  if (veil > 0) { ctx.save(); ctx.globalAlpha = 0.97 * veil; ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  // 左侧暗调网点面板：从画面左缘连续取，宽度 0 → 33%
+  const dimW = px(0.33) * easeOut(seg(t, 0.45, 1.80));
+  photo(0, 0, dimW, H, {gray: true, bright: 0.9, tint: NAVY, tintAlpha: 0.4, dotsColor: '#0A1024', dotCell: 16, dotR: 4.4, dotAlpha: 0.45, sx: 0, sy: 0, sw: 0.33});
+  // 右侧亮部照片窗 x52–95% y20–84%（自右缘展开）
+  const wx = px(0.52), wy = py(0.20), ww = px(0.95) - px(0.52), wh = py(0.84) - py(0.20);
+  const wIn = easeOut(seg(t, 0.55, 1.95));
+  const cw = ww * wIn;
+  photo(wx + ww - cw, wy, cw, wh, {cx: 0.47, cy: 0.42, sw: 0.62});
+  if (wIn > 0.03) { ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.strokeRect(wx + ww - cw + 1.5, wy + 1.5, cw - 3, wh - 3); }
+  const lineH = H * easeInOut(seg(t, 0.85, 2.02));
+  hairline(wx - 5, (H - lineH) / 2, 4, lineH, GOLD);
+  // 深蓝实色块 x29–42% y20–75%
+  const nx = px(0.29), ny = py(0.20), nh = (py(0.75) - py(0.20)) * easeOut(seg(t, 1.30, 1.95));
+  block(nx, ny, px(0.42) - nx, nh, NAVY);
+  // 网点装饰带：右上横幅 + 底部横幅
+  const dTop = easeOut(seg(t, 0.95, 1.85)), dBot = easeOut(seg(t, 1.05, 1.95));
+  block(px(0.62), 0, W - px(0.62), py(0.20) * dTop, '#13203F');
+  dots(px(0.62), 0, W - px(0.62), py(0.20) * dTop, GOLD, 18, 5, 0.5);
+  block(px(0.40), H - py(0.16) * dBot, W - px(0.40), py(0.16) * dBot, '#13203F');
+  dots(px(0.40), H - py(0.16) * dBot, W - px(0.40), py(0.16) * dBot, GOLD, 18, 5, 0.42);
+  // 文案
+  const tp = seg(t, 2.25, 2.72);
+  if (tp > 0) {
+    ctx.save();
+    ctx.globalAlpha = tp;
+    ctx.translate(0, (1 - easeOut(tp)) * 26);
+    title(['让画面', '动起来'], px(0.068), py(0.300), 104, {tracking: 10});
+    body(['一段素材，几块色面，', '就能讲完一件事。'], px(0.068), py(0.660), 44, {tracking: 3, lineHeight: 1.5});
+    ctx.restore();
+  }
+}
+
+// 幻灯片2：左亮部照片窗 + 中部深蓝块 + 右暗调网点面板 + 左下文案
+function slideB(t) {
+  photo(0, 0, W, H, {});
+  // 右侧暗调网点面板 58–100%（自右缘展开）
+  const dimW = (W - px(0.58)) * easeOut(seg(t, 1.75, 2.75));
+  photo(W - dimW, 0, dimW, H, {gray: true, bright: 0.9, tint: NAVY, tintAlpha: 0.5, dotsColor: '#0A1024', dotCell: 16, dotR: 4.4, dotAlpha: 0.5, cx: 0.86, cy: 0.44, sw: 0.30});
+  // 深蓝压暗左半，衬托亮窗
+  const veil = easeOut(seg(t, 1.85, 2.80));
+  if (veil > 0) { ctx.save(); ctx.globalAlpha = 0.95 * veil; ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H); ctx.restore();
+    photo(W - dimW, 0, dimW, H, {gray: true, bright: 0.9, tint: NAVY, tintAlpha: 0.5, dotsColor: '#0A1024', dotCell: 16, dotR: 4.4, dotAlpha: 0.5, cx: 0.86, cy: 0.44, sw: 0.30}); }
+  // 左侧亮部照片窗 0–46%（自左缘展开）
+  const lwW = px(0.46);
+  const lw = lwW * easeOut(seg(t, 2.05, 3.05));
+  photo(0, 0, lw, H, {cx: 0.47, cy: 0.30, sw: 0.46});
+  if (lw > 4) { ctx.fillStyle = GOLD; ctx.fillRect(lw - 3, 0, 3, H); }
+  const lineH2 = H * easeInOut(seg(t, 2.35, 3.20));
+  hairline(lwW + 6, (H - lineH2) / 2, 4, lineH2, GOLD);
+  // 中部深蓝块 46–58% y22–72%
+  const bx = px(0.46), bw = (px(0.58) - px(0.46)) * easeOut(seg(t, 2.55, 3.00));
+  block(bx, py(0.22), bw, py(0.72) - py(0.22), NAVY);
+  // 上下网点横带（压暗侧）
+  const tp2 = easeOut(seg(t, 2.75, 3.25));
+  block(px(0.58), 0, W - px(0.58), py(0.09) * tp2, '#13203F');
+  dots(px(0.58), 0, W - px(0.58), py(0.09) * tp2, GOLD, 18, 5, 0.45);
+  block(px(0.58), H - py(0.12) * tp2, W - px(0.58), py(0.12) * tp2, '#13203F');
+  dots(px(0.58), H - py(0.12) * tp2, W - px(0.58), py(0.12) * tp2, GOLD, 18, 5, 0.45);
+  // 左下暗调文字底
+  const pg = seg(t, 3.00, 3.30);
+  if (pg > 0) { ctx.save(); ctx.globalAlpha = 0.6 * pg; ctx.fillStyle = '#20200F'; ctx.fillRect(0, py(0.545), px(0.46), H - py(0.545)); ctx.restore(); }
+  // 文案
+  const tp = seg(t, 3.20, 3.85);
+  if (tp > 0) {
+    ctx.save();
+    ctx.globalAlpha = tp;
+    ctx.translate(0, (1 - easeOut(tp)) * 26);
+    title(['字与形', '一起呼吸'], px(0.048), py(0.575), 92, {tracking: 9});
+    body(['粗细、间距、留白，', '都由你定。'], px(0.048), py(0.845), 42, {tracking: 3, lineHeight: 1.45});
+    ctx.restore();
+  }
+}
+
+// 幻灯片3：左大面积网点暗面板 + 深蓝竖块 + 右亮部照片窗 + 左下文案
+function slideC(t) {
+  photo(0, 0, W, H, {});
+  // 左侧暗调网点 0–55%（自左缘展开，与右侧亮窗是同一张照片的两半）
+  const dimW = px(0.55) * easeOut(seg(t, 1.55, 2.55));
+  photo(0, 0, dimW, H, {gray: true, bright: 0.9, tint: NAVY, tintAlpha: 0.46, dotsColor: '#0A1024', dotCell: 15, dotR: 4.6, dotAlpha: 0.5, sx: 0, sy: 0, sw: dimW / W});
+  // 右侧亮部照片窗 55–100%（自右缘展开）
+  const rx = px(0.55);
+  const rw = (W - rx) * easeOut(seg(t, 1.70, 2.60));
+  photo(W - rw, 0, rw, H, {sx: (W - rw) / W, sy: 0, sw: rw / W});
+  if (rw > 4) { ctx.fillStyle = GOLD; ctx.fillRect(W - rw, 0, 3, H); }
+  const lineH3 = H * easeInOut(seg(t, 1.75, 2.65));
+  hairline(rx - 9, (H - lineH3) / 2, 4, lineH3, GOLD);
+  // 深蓝竖块 43–55% y40–88%
+  const nb = (px(0.55) - px(0.43)) * easeOut(seg(t, 2.20, 2.65));
+  block(px(0.55) - nb, py(0.40), nb, py(0.88) - py(0.40), NAVY);
+  // 底部网点横幅
+  const bb = easeOut(seg(t, 2.05, 2.75));
+  block(0, H - py(0.13) * bb, px(0.55), py(0.13) * bb, '#13203F');
+  dots(0, H - py(0.13) * bb, px(0.55), py(0.13) * bb, GOLD, 18, 5, 0.42);
+  // 文案
+  const tp = seg(t, 2.85, 3.50);
+  if (tp > 0) {
+    ctx.save();
+    ctx.globalAlpha = tp;
+    ctx.translate(0, (1 - easeOut(tp)) * 26);
+    title(['节奏', '你说了算'], px(0.050), py(0.375), 104, {tracking: 10});
+    body(['什么时候快，', '什么时候停。'], px(0.050), py(0.700), 44, {tracking: 3, lineHeight: 1.5});
+    ctx.restore();
+  }
+}
+
+// 幻灯片4：上下分屏（上暗带网点 / 下亮）+ 右上金色标题 + 居中白正文 + 片尾金块
+function slideD(t) {
+  photo(0, 0, W, H, {});
+  // 下半亮部照片窗（按 y50–93% 从底片连续取）
+  const bandT = py(0.50), bandB = py(0.93), bandH = bandB - bandT;
+  const bh = bandH * easeOut(seg(t, 1.55, 2.55));
+  photo(0, bandB - bh, W, bh, {sx: 0, sy: (H - bh) / H, sw: 1.0});
+  // 上半暗调网点（自顶向下抹开）
+  const th = bandT * easeOut(seg(t, 1.65, 2.85));
+  photo(0, 0, W, th, {gray: true, bright: 0.85, tint: NAVY, tintAlpha: 0.5, dotsColor: '#0A1024', dotCell: 15, dotR: 4.6, dotAlpha: 0.5, sx: 0, sy: 0, sw: 1.0});
+  // 下半以外的压暗区（上半以上之外左右边条）
+  if (bh > 2) { ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = INK;
+    ctx.fillRect(0, 0, px(0.055), H); ctx.restore(); }
+  if (th > 2) { ctx.fillStyle = GOLD; ctx.fillRect(0, bandT - 2, W, 3); }
+  // 底部暗条
+  const bs = easeOut(seg(t, 2.20, 3.00));
+  block(0, bandB, W, H - bandB, INK);
+  block(0, H - py(0.07) * bs, W, py(0.07) * bs, INK);
+  // 网点装饰带（上半右侧）
+  const dt = easeOut(seg(t, 2.50, 3.10));
+  dots(px(0.72), 0, W - px(0.72), bandT * dt, GOLD, 18, 5, 0.3);
+  // 文案：右上金色标题（右对齐）+ 居中白正文
+  const tp = seg(t, 2.95, 3.60);
+  if (tp > 0) {
+    ctx.save();
+    ctx.globalAlpha = tp;
+    ctx.translate(0, (1 - easeOut(tp)) * 24);
+    title(['换个调子', '再讲一遍'], px(0.845), py(0.055), 96, {align: 'right', tracking: 8});
+    body(['颜色一改，', '故事就变了。'], W / 2, py(0.325), 44, {align: 'center', tracking: 4, lineHeight: 1.5});
+    ctx.restore();
+  }
+  // 片尾金色块：右下角扩开铺满
+  const eg = easeInOut(seg(t, 9.70, 10.58));
+  if (eg > 0) { const w = W * eg, h = H * eg; block(W - w, H - h, w, h, GOLD); }
+}
+
+// ── 金橙色块（每张幻灯片起幅，向右/向左退走）────────────────────────
+function goldCard(slideId, t) {
+  // A: 全屏 → 向右滑出；B/C/D: 全屏停留 → 向左滑出
+  if (slideId === 'A') {
+    const p = easeInOut(seg(t, 0.16, 0.95));
+    const x0 = W * p;
+    block(x0, 0, W - x0, H, GOLD);
+  } else if (slideId === 'B') {
+    const p = easeInOut(seg(t, 1.15, 1.80));
+    block(0, 0, W * (1 - p), H, GOLD);
+  } else if (slideId === 'C') {
+    const p = easeInOut(seg(t, 1.10, 1.75));
+    block(0, 0, W * (1 - p), H, GOLD);
+  }
+}
+
+function drawSlide(id, t) {
+  if (id === 'A') slideA(t);
+  else if (id === 'B') slideB(t);
+  else if (id === 'C') slideC(t);
+  else slideD(t);
+  goldCard(id, t);
+}
+
+// ── 逐帧 ───────────────────────────────────────────────────────────────
+function slideAt(t) {
+  for (let i = SLIDES.length - 1; i >= 0; i--) {
+    if (t >= SLIDES[i].start) return i;
+  }
+  return 0;
+}
+
+window.renderAt = async t => {
+  const time = Math.max(0, Math.min(DUR - 1e-4, t));
+  await VKMedia.seekVideo(bg, time, {fps: FPS});
+  const i = slideAt(time);
+  const s = SLIDES[i];
+  const local = time - s.start;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.filter = 'none';
+  ctx.globalCompositeOperation = 'source-over';
+  drawSlide(s.id, local);
+  // 片尾最后一格：整屏纯金
+  if (time >= DUR - 0.02) { ctx.fillStyle = GOLD; ctx.fillRect(0, 0, W, H); }
+};
+
+(async () => {
+  await document.fonts.ready;
+  await VKMedia.readyVideo(bg);
+  await window.renderAt(0);
+  window.__ready = true;
+})().catch(err => { window.__error = String(err); });
+</script>
+</html>

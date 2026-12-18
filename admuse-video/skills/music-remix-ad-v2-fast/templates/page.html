@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>音乐混剪 · 全原片</title>
+<style>
+@font-face{font-family:MRHeavy;src:url(assets/fonts/SourceHanSansSC-Heavy.otf)}
+*{box-sizing:border-box}
+html,body{margin:0;width:/*__CSSW__*/;height:/*__CSSH__*/;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:scale(/*__SX__*/,/*__SY__*/)}
+#panel{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#panel video{position:absolute;display:none;transform-origin:50% 50%;will-change:transform}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+/* 歌词直接压在原画面上：原片烧录字幕已在剪片前擦掉 */
+#cap{position:absolute;left:46px;right:46px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;font-family:MRHeavy;color:#fff;text-align:center;line-height:1.12;
+  -webkit-text-stroke:12px #000;paint-order:stroke fill;letter-spacing:2px;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
+#cap .row{white-space:nowrap}
+#cap.voice{-webkit-text-stroke:9px #000}
+</style>
+<div id="stage"><div id="panel"><div id="flash"></div></div>
+<div id="cap"></div></div>
+<script src="anim.js"></script>
+<script src="media.js"></script>
+<script>
+const D = /*__DATA__*/{};
+window.DEMO = {width: /*__W__*/, height: /*__H__*/, fps: D.FPS, duration: D.duration, audio: /*__AUDIO__*/[]};
+window.__ready = false;
+const {seg, ease} = VKAnim;
+const COLOR = {female: '#FF5FA2', male: '#FFD21F', both: '#FF8A1F', voice: '#FFFFFF'};
+const panel = document.querySelector('#panel');
+const cap = document.querySelector('#cap');
+const flash = document.querySelector('#flash');
+/* 字卡位置不在页面里算：每张卡的上下沿与字号由构建脚本按该时段原片擦字幕的位置给好 */
+
+
+// 画面已预先合成一条 1080×1920 视频轨：只有一个解码器、顺序前进，不在几十个文件间切换。
+const video = document.createElement('video');
+video.muted = true; video.playsInline = true; video.preload = 'auto';
+video.style.left = '0px'; video.style.top = '0px'; video.style.width = D.W + 'px'; video.style.height = D.H + 'px';
+video.src = D.track;
+panel.insertBefore(video, flash);
+
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])); }
+function rowHtml(r, hl, col) {
+  let h = esc(r);
+  for (const w of hl) h = h.split(esc(w)).join(`<span style="color:${col}">${esc(w)}</span>`);
+  return `<div class="row">${h}</div>`;
+}
+let capKey = null;
+function drawCap(t) {
+  const c = D.caps.find(c => t >= c.t0 && t < c.t1);
+  if (!c) { cap.innerHTML = ''; capKey = null; return; }
+  const key = c.t0;
+  if (key !== capKey) {
+    const col = COLOR[c.part] || '#FFD21F';
+    cap.className = c.part === 'voice' ? 'voice' : '';
+    cap.style.top = c.top + 'px';
+    cap.style.height = c.height + 'px';
+    cap.style.fontSize = c.size + 'px';
+    cap.innerHTML = c.part === 'voice' ? c.rows.map((r, i) => rowHtml((i ? '' : '“') + r + (i === c.rows.length - 1 ? '”' : ''), [], col)).join('')
+                                       : c.rows.map(r => rowHtml(r, c.hl, col)).join('');
+    capKey = key;
+  }
+  const k = ease.out(seg(t, c.t0, c.t0 + 0.35));   // 浮入，不弹跳
+  cap.style.transform = `translateY(${(1 - k) * 18}px)`;
+  cap.style.opacity = k;
+}
+
+window.renderAt = async t => {
+  await VKMedia.seekVideo(video, Math.min(t, D.duration - 1 / D.FPS), {fps: D.FPS, timeout: 60000});
+  const punch = 1 + 0.02 * Math.min(1, t / 12);
+  video.style.transform = `scale(${punch})`; video.style.display = 'block';
+  flash.style.opacity = 0;
+  drawCap(t);
+};
+
+(async () => {
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready = true;
+})().catch(err => { window.__error = String(err); });
+</script>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C01 · 压色与促销文案</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0;overflow:hidden;background:#0d2a4d}
+  /* 底片：1:1 内容居中放在 1920×1080 画布里，左右黑边出片后被裁掉 */
+  #clip{position:absolute;inset:0;width:1920px;height:1080px;object-fit:contain;
+        filter:grayscale(1) contrast(1.18) brightness(1.04)}
+  /* 蓝色双色调：先加蓝相，再压暗部、抬亮高光 */
+  .tint{position:absolute;inset:0;background:#1f74c4;mix-blend-mode:color}
+  .lift{position:absolute;inset:0;background:linear-gradient(158deg,rgba(150,206,244,.65) 0%,rgba(24,86,150,.55) 48%,rgba(6,32,64,.9) 100%);
+        mix-blend-mode:soft-light}
+  .deep{position:absolute;inset:0;background:#0f4c8d;mix-blend-mode:multiply;opacity:.35}
+  /* 文案：三行，居中压在下三分之一 */
+  #copy{position:absolute;left:0;right:0;top:0;height:1080px;text-align:center;
+        font-family:"Source Han Sans SC","Noto Sans CJK SC",system-ui,sans-serif;color:#fff;
+        -webkit-font-smoothing:antialiased;text-shadow:0 6px 18px rgba(4,26,54,.42)}
+  #title{position:absolute;left:0;right:0;top:640px;font-size:124px;font-weight:900;letter-spacing:.02em;line-height:1;opacity:0}
+  #sub{position:absolute;left:0;right:0;top:806px;font-size:68px;font-weight:800;font-style:italic;letter-spacing:.04em;line-height:1;opacity:0}
+  #button{position:absolute;left:0;right:0;top:912px;font-size:62px;font-weight:800;letter-spacing:.08em;line-height:1;opacity:0;
+          display:flex;align-items:center;justify-content:center;gap:22px}
+  #button .brk{font-weight:400;opacity:.95}
+</style>
+<div id="stage">
+  <video id="clip" muted playsinline preload="auto" src="bg.mp4"></video>
+  <div class="tint"></div>
+  <div class="lift"></div>
+  <div class="deep"></div>
+  <div id="copy">
+    <div id="title">换季上新</div>
+    <div id="sub">新品已上架</div>
+    <div id="button"><span class="brk">[</span><span>立即逛逛</span><span class="brk">]</span></div>
+  </div>
+</div>
+<script src="media.js"></script>
+<script>
+window.DEMO = {width: 1920, height: 1080, fps: 24, duration: 10};
+window.__ready = false;
+const clip = document.querySelector('#clip');
+const title = document.querySelector('#title');
+const sub = document.querySelector('#sub');
+const button = document.querySelector('#button');
+
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeBack = p => { const c = 1.4; const q = p - 1; return 1 + (c + 1) * q * q * q + c * q * q; };
+
+window.renderAt = async t => {
+  // 底片：0–10 秒原速播放，不裁切不变速
+  await VKMedia.seekVideo(clip, t, {fps: DEMO.fps, loop: false});
+
+  // 主标题 1.25–1.75 秒：字距由窄到宽展开 + 淡入
+  const p1 = clamp01((t - 1.25) / 0.5);
+  title.style.opacity = p1;
+  title.style.letterSpacing = (0.02 - 0.08 * (1 - easeOut(p1))).toFixed(4) + 'em';
+  title.style.transform = `scale(${(0.965 + 0.035 * easeOut(p1)).toFixed(4)})`;
+
+  // 副标题 2.4–2.8 秒：淡入 + 轻微上移
+  const p2 = clamp01((t - 2.4) / 0.4);
+  sub.style.opacity = p2;
+  sub.style.transform = `translateY(${(16 * (1 - easeOut(p2))).toFixed(2)}px)`;
+
+  // 方括号按钮 3.5–3.75 秒：85% → 100% 弹出
+  const p3 = clamp01((t - 3.5) / 0.25);
+  button.style.opacity = clamp01(p3 * 1.6);
+  button.style.transform = `scale(${(0.85 + 0.15 * easeBack(p3)).toFixed(4)})`;
+};
+
+(async () => {
+  await document.fonts.ready;
+  await VKMedia.readyVideo(clip);
+  await renderAt(0);
+  window.__ready = true;
+})().catch(error => { window.__error = String(error); });
+</script>
+</html>

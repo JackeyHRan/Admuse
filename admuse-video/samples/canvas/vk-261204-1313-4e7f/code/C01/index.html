@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C01</title>
+<style>
+@font-face{font-family:SerifSC;src:url(../../assets/fonts/SourceHanSerifSC-Bold.otf) format('opentype');font-weight:700}
+@font-face{font-family:HeavySC;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf) format('opentype');font-weight:900}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0d0906}
+.stage{position:absolute;inset:0;overflow:hidden;background:#0d0906}
+.photo{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:50% 50%}
+.field{position:absolute;inset:0}
+.slab{position:absolute;white-space:nowrap;font-family:SerifSC;font-weight:700;line-height:.88;letter-spacing:.01em}
+.stand{position:absolute;white-space:nowrap;font-family:SerifSC;font-weight:700;line-height:1}
+.stripes{position:absolute;left:-45%;top:-60%;width:190%;height:220%;will-change:transform}
+.vin{position:absolute;inset:0;pointer-events:none}
+.badge{position:absolute;left:50%;top:50%;width:352px;height:352px;margin:-176px 0 0 -176px;border-radius:50%;
+  background:#F6EFDB;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-origin:50% 50%;
+  box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.badge .ring{position:absolute;inset:16px;border-radius:50%;border:4px solid #E9A81C}
+.badge .b1{font-family:SerifSC;font-weight:700;font-size:64px;color:#E9A81C;letter-spacing:.08em;margin-top:26px}
+.badge .b2{font-family:HeavySC;font-weight:900;font-size:28px;color:#C98B12;letter-spacing:.18em;margin-top:12px}
+.badge .b3{font-family:HeavySC;font-weight:900;font-size:21px;color:#C98B12;letter-spacing:.10em;margin-top:12px}
+</style>
+<body>
+<script src="anim.js"></script>
+<script>window.PAGE='C01';window.DEMO={width:1920,height:1080,fps:24,duration:2.0833};window.__ready=false;</script>
+<script src="film.js"></script>
+</html>

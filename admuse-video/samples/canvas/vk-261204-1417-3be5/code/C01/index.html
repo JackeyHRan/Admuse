@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C01 促销短片 · 满幅色带文字卡</title>
+<style>
+@font-face{font-family:Hei;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf);font-weight:900}
+@font-face{font-family:Bold;src:url(../../assets/fonts/NotoSansSC-Bold.otf);font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#bg{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+.bar{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;
+     font-family:Hei;font-weight:900;font-size:66px;letter-spacing:2px;white-space:nowrap;display:none}
+.bar span{line-height:1}
+</style>
+<video id="bg" src="bg.mp4" muted playsinline preload="auto"></video>
+<div class="bar" id="b1" style="top:1240px;height:104px;color:#fff;background:#C80D02"><span></span></div>
+<div class="bar" id="b2" style="top:1360px;height:104px;color:#C80D02;background:#fff"><span></span></div>
+<div class="bar" id="b3" style="top:1480px;height:104px;color:#fff;background:#7F0000"><span></span></div>
+<script src="media.js"></script>
+<script>
+window.DEMO={width:1080,height:1920,fps:24,duration:5.04};
+window.__ready=false;
+const PAD=2*38;
+const LINES=[
+ {id:'b1',left:54,w:909,text:'做一条促销片',t0:0.72,t1:1.35},
+ {id:'b2',left:54,w:912,text:'动效和转场随便挑',t0:1.60,t1:2.10},
+ {id:'b3',left:54,w:909,text:'改两个字就能发',t0:2.02,t1:2.45},
+];
+const ease=p=>1-Math.pow(1-p,3);
+const clamp=p=>Math.min(1,Math.max(0,p));
+LINES.forEach(L=>{L.el=document.getElementById(L.id);L.span=L.el.querySelector('span');});
+window.renderAt=async t=>{
+  await VKMedia.seekVideo(document.getElementById('bg'),t,{fps:DEMO.fps});
+  for(const L of LINES){
+    if(t<L.t0){L.el.style.display='none';continue;}
+    L.el.style.display='flex';
+    const p=clamp((t-L.t0)/(L.t1-L.t0));
+    L.span.textContent=L.text.slice(0,Math.round(p*L.text.length));
+    const typed=L.span.getBoundingClientRect().width;
+    const width=Math.min(L.w,Math.max(typed+PAD,L.w*(0.18+0.82*ease(p))));
+    L.el.style.width=width+'px';
+    L.el.style.left=(L.left+(L.w-width)/2)+'px';
+  }
+};
+(async()=>{
+  await document.fonts.load('900 66px Hei');
+  await document.fonts.ready;
+  await VKMedia.readyVideo(document.getElementById('bg'));
+  await renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</html>

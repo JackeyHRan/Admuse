@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C02 · 蓝色图形页</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0;width:1920px;height:1080px}
+  svg{display:block}
+</style>
+<div id="stage">
+  <svg id="svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <rect width="1920" height="1080" fill="#000"/>
+    <rect width="1920" height="1080" fill="#0B76D6"/>
+    <!-- 1:1 舞台：x 420..1500，出片后居中裁成 1080x1080 -->
+    <g id="world" transform="translate(420,0)">
+      <g id="dashes"></g>
+      <g id="brackets"></g>
+      <g id="ripples"></g>
+      <g id="rays"></g>
+      <g id="badge" transform="translate(540,519)">
+        <circle id="badge-disc" cx="0" cy="0" r="0" fill="#FFFFFF" opacity="0"/>
+        <circle id="badge-ring" cx="0" cy="0" r="0" fill="none" stroke="#0B76D6" stroke-width="0" opacity="0"/>
+        <path id="badge-mark" d="" fill="#0B76D6" opacity="0"/>
+      </g>
+      <path id="arc-yellow" d="" fill="none" stroke="#F2C513" stroke-width="10" stroke-linecap="round" opacity="0"/>
+      <path id="arc-white" d="" fill="none" stroke="#F7FCFF" stroke-width="10" stroke-linecap="round" opacity="0"/>
+      <g id="tail"></g>
+    </g>
+  </svg>
+</div>
+<script src="media.js"></script>
+<script>
+window.DEMO = {width: 1920, height: 1080, fps: 24, duration: 10};
+window.__ready = false;
+const SVGNS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const range = (t, t0, t1) => clamp01((t - t0) / (t1 - t0));
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const smooth = p => p * p * (3 - 2 * p);
+/* 关键帧表：[[t0, v0], [t1, v1], ...]，段内用 smoothstep 过渡（单调、不过冲） */
+function keys(t, pts) {
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    if (t <= pts[i][0]) {
+      const [ta, va] = pts[i - 1], [tb, vb] = pts[i];
+      return lerp(va, vb, smooth((t - ta) / (tb - ta)));
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+const CX = 540, CY = 539;          // 同心圆中心（原片 180,180 → 1080 空间）
+const BX = 540, BY = 519;          // 徽章中心（原片 180,173）
+
+/* ---------- 速度虚线：逐根错峰出现，向外拉开后淡出 ---------- */
+const DASH_SPEC = [
+  // side, y0, y1, len0, len1, start, end
+  [-1, 40, 120, 70, 165, 0.02, 0.46],
+  [-1, -20, -120, 60, 150, 0.05, 0.48],
+  [-1, 90, 190, 80, 180, 0.09, 0.50],
+  [-1, -70, -210, 65, 155, 0.12, 0.52],
+  [-1, 140, 250, 60, 135, 0.16, 0.54],
+  [1, 40, 120, 70, 165, 0.03, 0.47],
+  [1, -20, -120, 60, 150, 0.06, 0.49],
+  [1, 90, 190, 80, 180, 0.10, 0.51],
+  [1, -70, -210, 65, 155, 0.13, 0.53],
+  [1, 140, 250, 60, 135, 0.18, 0.55],
+];
+const dashEls = DASH_SPEC.map(() => {
+  const el = document.createElementNS(SVGNS, 'line');
+  el.setAttribute('stroke', '#EAF7FF');
+  el.setAttribute('stroke-width', '7');
+  el.setAttribute('stroke-linecap', 'round');
+  $('dashes').appendChild(el);
+  return el;
+});
+
+/* ---------- 四个黄色拐角括号：由上下收拢成菱形，再旋转对折消失 ---------- */
+const BR_ARM = 120;
+const bracketEls = [0, 1, 2, 3].map(() => {
+  const el = document.createElementNS(SVGNS, 'path');
+  el.setAttribute('d', `M0,0 L${BR_ARM},0 M0,0 L0,${BR_ARM}`);
+  el.setAttribute('fill', 'none');
+  el.setAttribute('stroke', '#F2C513');
+  el.setAttribute('stroke-width', '14');
+  el.setAttribute('stroke-linecap', 'square');
+  $('brackets').appendChild(el);
+  return el;
+});
+
+/* ---------- 同心圆涟漪：多次发射，每次从中心放大并淡出 ---------- */
+const RIPPLES = [
+  // id, 起始半径, 出现时刻, 最大半径, 到顶时刻, 淡出起, 淡出止, 线宽, 颜色, 虚线
+  {t0: 0.58, r0: 0, t1: 1.24, r1: 460, fade0: 1.12, fade1: 1.30, w: 12, c: '#F4FBFF', dash: null},
+  {t0: 1.26, r0: 0, t1: 1.90, r1: 470, fade0: 1.84, fade1: 2.02, w: 9, c: '#F4FBFF', dash: null},
+  {t0: 0.86, r0: 0, t1: 1.30, r1: 300, fade0: 1.26, fade1: 1.44, w: 9, c: '#EAF7FF', dash: [46, 34]},
+  {t0: 1.18, r0: 20, t1: 1.66, r1: 160, fade0: 1.56, fade1: 1.74, w: 8, c: '#EAF7FF', dash: [40, 30]},
+  {t0: 0.96, r0: 0, t1: 1.55, r1: 420, fade0: 1.50, fade1: 1.70, w: 26, c: '#F2C513', dash: null},
+];
+const rippleEls = RIPPLES.map(r => {
+  const el = document.createElementNS(SVGNS, 'circle');
+  el.setAttribute('cx', CX); el.setAttribute('cy', CY);
+  el.setAttribute('fill', 'none');
+  el.setAttribute('stroke', r.c);
+  el.setAttribute('stroke-width', r.w);
+  if (r.dash) el.setAttribute('stroke-dasharray', `${r.dash[0]} ${r.dash[1]}`);
+  el.setAttribute('opacity', '0');
+  $('ripples').appendChild(el);
+  return el;
+});
+
+/* ---------- 中央放射细线 ---------- */
+const RAY_N = 8;
+const rayEls = Array.from({length: RAY_N}, () => {
+  const el = document.createElementNS(SVGNS, 'line');
+  el.setAttribute('stroke', '#F2C513');
+  el.setAttribute('stroke-width', '13');
+  el.setAttribute('stroke-linecap', 'round');
+  $('rays').appendChild(el);
+  return el;
+});
+
+/* ---------- 收尾小光芒 ---------- */
+const TAIL_N = 8;
+const tailEls = Array.from({length: TAIL_N}, () => {
+  const el = document.createElementNS(SVGNS, 'line');
+  el.setAttribute('stroke', '#F4FBFF');
+  el.setAttribute('stroke-width', '10');
+  el.setAttribute('stroke-linecap', 'round');
+  $('tail').appendChild(el);
+  return el;
+});
+
+function polar(cx, cy, r, deg) {
+  const a = (deg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}
+function arcPath(cx, cy, r, a0, a1) {
+  const [x0, y0] = polar(cx, cy, r, a0);
+  const [x1, y1] = polar(cx, cy, r, a1);
+  return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r.toFixed(2)},${r.toFixed(2)} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)}`;
+}
+
+window.renderAt = async t => {
+  /* ============ 0.00–0.58 开场：虚线错峰扩散 ============ */
+  DASH_SPEC.forEach((d, i) => {
+    const [side, y0, y1, l0, l1, s0, s1] = d;
+    const p = range(t, s0, s1);
+    const el = dashEls[i];
+    if (p <= 0 || p >= 1) { el.setAttribute('opacity', '0'); return; }
+    const x0 = CX + side * 60;
+    const x1 = CX + side * 430;
+    const cxNow = lerp(x0, x1, easeOut(p));
+    const len = lerp(l0, l1, easeOut(p));
+    const y = lerp(CY + y0, CY + y1, easeOut(p));
+    el.setAttribute('x1', cxNow.toFixed(2));
+    el.setAttribute('x2', (cxNow + side * len).toFixed(2));
+    el.setAttribute('y1', y.toFixed(2));
+    el.setAttribute('y2', y.toFixed(2));
+    el.setAttribute('opacity', (p < 0.2 ? p / 0.2 : 1 - (p - 0.2) / 0.8).toFixed(3));
+  });
+
+  /* ============ 0.00–0.58 四个拐角括号收拢 + 对折 ============ */
+  {
+    // 四个拐角括号始终待在中心上下 ±330 的两个雪佛龙位置，只靠旋转和缩放变化
+    const A = keys(t, [[0.00, 0.10], [0.16, 1.05], [0.42, 0.92], [0.52, 0.35], [0.58, 0.0]]);
+    const spin = keys(t, [[0.10, 0], [0.42, 34], [0.58, 78]]);
+    const fade = clamp01(range(t, 0.0, 0.10)) * (1 - clamp01(range(t, 0.52, 0.58)));
+    // [水平符号, 垂直符号, 基础旋转]
+    const CONF = [[-1, -1, 0], [1, -1, 90], [-1, 1, 270], [1, 1, 180]];
+    bracketEls.forEach((el, i) => {
+      const [sx, sy, baseRot] = CONF[i];
+      const px = CX + sx * 120;
+      const py = CY + sy * 330;
+      const rot = baseRot + sx * spin;
+      el.setAttribute('transform', `translate(${px.toFixed(2)},${py.toFixed(2)}) rotate(${rot.toFixed(2)}) scale(${A.toFixed(3)})`);
+      el.setAttribute('opacity', fade.toFixed(3));
+    });
+  }
+
+  /* ============ 0.58–2.05 同心圆涟漪 ============ */
+  RIPPLES.forEach((r, i) => {
+    const el = rippleEls[i];
+    if (t < r.t0 || t > r.fade1) { el.setAttribute('opacity', '0'); return; }
+    const p = range(t, r.t0, r.t1);
+    const rad = lerp(r.r0, r.r1, p);
+    el.setAttribute('r', rad.toFixed(2));
+    el.setAttribute('stroke-width', lerp(r.w, r.w * 0.7, p).toFixed(2));
+    const fade = t > r.fade0 ? 1 - range(t, r.fade0, r.fade1) : 1;
+    el.setAttribute('opacity', (fade * (r.peak === undefined ? 1 : r.peak)).toFixed(3));
+    if (r.dash) el.setAttribute('transform', `rotate(${(t * 30).toFixed(2)} ${CX} ${CY})`);
+  });
+
+  /* ============ 0.62–1.05 中央放射细线 ============ */
+  {
+    const rIn = keys(t, [[0.62, 55], [0.667, 72], [0.75, 60], [0.88, 42]]);
+    const rOut = keys(t, [[0.62, 95], [0.667, 135], [0.75, 110], [0.88, 92]]);
+    const grow = range(t, 0.62, 0.68);
+    const shrink = range(t, 0.86, 1.02);
+    rayEls.forEach((el, i) => {
+      const a = i * (360 / RAY_N);
+      const [x0, y0] = polar(CX, CY, rIn, a);
+      const [x1, y1] = polar(CX, CY, Math.max(rIn + 8, rOut), a);
+      el.setAttribute('x1', x0.toFixed(2)); el.setAttribute('y1', y0.toFixed(2));
+      el.setAttribute('x2', x1.toFixed(2)); el.setAttribute('y2', y1.toFixed(2));
+      el.setAttribute('opacity', clamp01(t < 0.86 ? grow : 1 - shrink).toFixed(3));
+    });
+  }
+
+  /* ============ 1.30–1.875 中央小徽章（切点前） ============ */
+  const disc = $('badge-disc');
+  const ring = $('badge-ring');
+  const mark = $('badge-mark');
+  let bx = BX, by = BY, br = 0, bop = 0;
+
+  if (t < 1.875) {
+    br = keys(t, [[1.30, 44], [1.54, 56], [1.72, 78], [1.875, 92]]);
+    bop = clamp01(range(t, 1.30, 1.46));
+    bx = BX; by = BY;
+  } else {
+    /* ============ 1.875–9.42 徽章从右缘滑入、居中长停留 ============ */
+    bx = keys(t, [[1.875, 876], [2.00, 975], [2.17, 1077], [2.58, 1113],
+                  [2.92, 1029], [3.34, 568], [4.17, 561], [5.85, 540]]);
+    br = keys(t, [[1.875, 177], [3.34, 181], [7.55, 200]]);
+    by = 519;
+    bop = 1;
+  }
+
+  /* 退场：9.42 起以左缘为锚点横向压扁（原片是竖着的一条边） */
+  const pOut = range(t, 9.42, 9.80);
+  let kx = 1;
+  if (pOut > 0) {
+    kx = 1 - smooth(pOut);
+    const leftEdge = bx - br;                 // 左缘不动，向右压扁
+    bx = leftEdge + br * kx;
+    if (t > 9.80) bop = 0;
+  }
+
+  const badgeG = $('badge');
+  badgeG.setAttribute('transform', `translate(${bx.toFixed(2)},${by.toFixed(2)}) scale(${kx.toFixed(4)},1)`);
+  disc.setAttribute('r', Math.max(0, br).toFixed(2));
+  disc.setAttribute('opacity', bop.toFixed(3));
+
+  // 徽章内层：细蓝环 + 四角星芒（中性标记，不含文字）
+  ring.setAttribute('r', Math.max(0, br * 0.72).toFixed(2));
+  ring.setAttribute('stroke-width', Math.max(0, br * 0.05).toFixed(2));
+  ring.setAttribute('opacity', bop.toFixed(3));
+  const sStar = br * 0.30, wStar = br * 0.085;
+  mark.setAttribute('d', `M0,${-sStar} L${wStar},${-wStar} L${sStar},0 L${wStar},${wStar}`
+                       + ` L0,${sStar} L${-wStar},${wStar} L${-sStar},0 L${-wStar},${-wStar} Z`);
+  mark.setAttribute('opacity', bop.toFixed(3));
+
+  /* ============ 2.78–3.70 徽章周围的细弧线 ============ */
+  {
+    const yArc = $('arc-yellow');
+    if (t > 2.78 && t < 3.46) {
+      const py = range(t, 2.78, 3.20);
+      const r = br * 1.10 + 16;
+      const sweep = lerp(70, 14, py);
+      yArc.setAttribute('d', arcPath(bx, by, r, 190, 190 + sweep));
+      yArc.setAttribute('opacity', (t < 3.20 ? Math.min(1, range(t, 2.78, 2.92)) : 1 - range(t, 3.20, 3.46)).toFixed(3));
+    } else { yArc.setAttribute('opacity', '0'); }
+
+    const wArc = $('arc-white');
+    if (t > 3.04 && t < 3.74) {
+      const pw = range(t, 3.04, 3.62);
+      const r = br * 1.28 + 30;
+      const a0 = lerp(24, 110, pw);
+      const a1 = lerp(92, 350, pw);
+      wArc.setAttribute('d', arcPath(bx, by, r, a0, a1));
+      wArc.setAttribute('opacity', (t < 3.62 ? Math.min(1, range(t, 3.04, 3.20)) : 1 - range(t, 3.62, 3.74)).toFixed(3));
+    } else { wArc.setAttribute('opacity', '0'); }
+  }
+
+  /* ============ 9.50–10.00 中央收尾小光芒 ============ */
+  {
+    const p1 = range(t, 9.50, 9.70);
+    const p2 = range(t, 9.70, 9.90);
+    const rIn = lerp(24, 58, easeOut(p1)) + 26 * p2;
+    const rOut = lerp(34, 118, easeOut(p1)) - 28 * p2;
+    tailEls.forEach((el, i) => {
+      const a = i * (360 / TAIL_N) + 14;
+      const [x0, y0] = polar(CX, CY, Math.max(0, rIn), a);
+      const [x1, y1] = polar(CX, CY, Math.max(0, rOut), a);
+      el.setAttribute('x1', x0.toFixed(2)); el.setAttribute('y1', y0.toFixed(2));
+      el.setAttribute('x2', x1.toFixed(2)); el.setAttribute('y2', y1.toFixed(2));
+      el.setAttribute('opacity', clamp01(p1 <= 0 ? 0 : (p2 <= 0 ? 1 : 1 - p2)).toFixed(3));
+    });
+    if (t > 9.90) tailEls.forEach(el => el.setAttribute('opacity', '0'));
+  }
+};
+
+(async () => {
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready = true;
+})().catch(error => { window.__error = String(error); });
+</script>
+</html>

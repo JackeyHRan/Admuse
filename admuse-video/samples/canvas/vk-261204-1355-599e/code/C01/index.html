@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C01 kinetic typography</title>
+<style>
+@font-face{
+  font-family:HeiHeavy;
+  src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf) format('opentype');
+  font-weight:900;font-style:normal;font-display:block;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1080px;overflow:hidden;background:#000}
+.layer{position:absolute;left:0;top:0}
+#whiteShape{background:#fff;will-change:width,height,left}
+#textA{color:#000;font-family:HeiHeavy;font-weight:900;line-height:1;white-space:nowrap;
+  left:0;width:1080px;text-align:center;transform-origin:50% 50%}
+#blackPanel{background:#000}
+#textB{color:#fff;font-family:HeiHeavy;font-weight:900;line-height:1;white-space:nowrap;
+  left:0;width:1080px;text-align:center;transform-origin:50% 50%}
+
+#boxWhite{background:#fff}
+#boxBorder{border-style:solid;border-color:#000;background:transparent}
+#textC{color:#000;font-family:HeiHeavy;font-weight:900;line-height:1;white-space:nowrap;
+  left:0;width:1080px;text-align:center;transform-origin:50% 50%}
+#rule{background:#000;transform-origin:50% 50%}
+#badge{background:#fff;border-style:solid;border-color:#000;border-radius:50%;
+  transform-origin:50% 50%;overflow:hidden}
+#badgeText{position:static;width:100%;text-align:center;color:#000;
+  font-family:HeiHeavy;font-weight:900;line-height:1.02}
+#badgeStack{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;color:#000;font-family:HeiHeavy;font-weight:900}
+#badgeSmall{color:#000;font-family:HeiHeavy;font-weight:900;line-height:1;margin-top:0.10em}
+</style>
+<div id="stage">
+  <div class="layer" id="whiteShape"></div>
+  <div class="layer" id="textA">想让视频</div>
+  <div class="layer" id="blackPanel"></div>
+  <div class="layer" id="textB">第一眼</div>
+  <div class="layer" id="boxWhite"></div>
+  <div class="layer" id="boxBorder"></div>
+  <div class="layer" id="textC">就被记住？</div>
+  <div class="layer" id="rule"></div>
+  <div class="layer" id="badge">
+    <div id="badgeStack">
+      <div id="badgeText">排版<br>就是<br>记忆点</div>
+      <div id="badgeSmall">1080×1080</div>
+    </div>
+  </div>
+</div>
+<script src="anim.js"></script>
+<script>
+const W=1080, H=1080;
+window.DEMO={width:W,height:H,fps:24,duration:281/24};
+window.__ready=false;
+
+const {seg,ease,clamp,lerp}=VKAnim;
+const el=id=>document.getElementById(id);
+const $whiteShape=el('whiteShape'), $textA=el('textA'), $blackPanel=el('blackPanel'),
+      $textB=el('textB'), $boxWhite=el('boxWhite'),
+      $boxBorder=el('boxBorder'), $textC=el('textC'), $rule=el('rule'),
+      $badge=el('badge'), $badgeStack=el('badgeStack'), $badgeText=el('badgeText'), $badgeSmall=el('badgeSmall');
+
+// ---- 原片测量得到的时序（单位秒，页面局部时间） ----
+const T={
+  lineStart:0.21, lineFull:0.58,        // 白竖线：向下长
+  widenStart:1.03, widenFull:1.55,      // 白线向两侧加宽成白面板（原片实测线性）
+  textA_in:1.24, textA_full:2.17,       // 第一句：由极小放大到定尺（原片 1.29 起字高 0.019→0.092）
+  wipeStart:2.38, wipeFull:3.12,        // 黑面板自右缘横扫
+  textB_in:2.85, textB_full:3.42,       // 第二句：随面板揭开（比面板晚定格）
+  textB_dipFrom:3.50, textB_dip:4.00, textB_back:4.40,   // 第二句轻微回缩再回来
+  boxStart:4.85, boxFull:5.58,          // 白框从中心长到近满屏
+  boxText_in:4.95, boxText_from:5.30, boxText_full:6.85, // 第三句：80px→150px
+  boxBorderIn:5.34, boxBorderFull:5.60, // 细黑边框淡入
+  boxExitFrom:7.44, boxExitTo:7.58,     // 边框收成中线，白场铺满
+  ruleRotFrom:7.58, ruleRotTo:8.35,     // 收成的竖线转成水平
+  ruleDownFrom:8.42, ruleDownTo:9.17, ruleDownY:0.918,
+  ruleUpFrom:9.22, ruleUpTo:9.92, ruleUpY:-0.02,
+  badgeFrom:9.50, badgeY:0.5, badgeD:516, badgeRing:51,
+};
+
+const LINE_W=24;                    // 片头白竖线宽（原片 8px/360）
+const RULE_T=12;                     // 尾段细线粗细（原片 4px/360）
+const INSET=36;                     // 白框相对画幅的内缩（原片 12/360）
+const BOX_BORDER=9;                 // 白框细黑边（原片 3/360）
+const BOX_FINAL=W-INSET*2;          // 1008
+
+function num(v){return Math.round(v*100)/100;}
+function setTextSize(node,px){ node.style.fontSize=px+'px'; }
+
+window.renderAt=async t=>{
+  // ---------- 1. 白色形状：竖线生长 → 加宽成白面板 ----------
+  const growH=ease.linear(seg(t,T.lineStart,T.lineFull));        // 0→1 height
+  const widen=ease.linear(seg(t,T.widenStart,T.widenFull));      // 0→1 width
+  const h=lerp(0,H,growH);
+  const w=lerp(LINE_W,W,widen);
+  $whiteShape.style.left=num((W-w)/2)+'px';
+  $whiteShape.style.top='0px';
+  $whiteShape.style.width=num(w)+'px';
+  $whiteShape.style.height=num(h)+'px';
+  $whiteShape.style.opacity=(t<T.lineStart||t>=T.wipeFull+0.001)?0:1;
+
+  // ---------- 2. 第一句（白场黑字） ----------
+  const aIn=ease.linear(seg(t,T.textA_in,T.textA_full));
+  const aSize=lerp(22,122,aIn);
+  setTextSize($textA,aSize);
+  $textA.style.top=num(H/2-aSize*0.5)+'px';
+  $textA.style.opacity=(t>=T.textA_in&&t<T.wipeFull)?1:0;
+
+  // ---------- 3. 黑面板横扫 ----------
+  const wipe=ease.linear(seg(t,T.wipeStart,T.wipeFull));   // 原片实测线性推进
+  const panelLeft=lerp(W,0,wipe);
+  $blackPanel.style.left=num(panelLeft)+'px';
+  $blackPanel.style.top='0px';
+  $blackPanel.style.width=num(W-panelLeft)+'px';
+  $blackPanel.style.height=H+'px';
+  $blackPanel.style.opacity=(t>=T.wipeStart)?1:0;
+
+  // ---------- 4. 第二句（黑场白字，被面板边缘揭开） ----------
+  const dipDown=ease.inOut(seg(t,T.textB_dipFrom,T.textB_dip));
+  const dipBack=ease.inOut(seg(t,T.textB_dip,T.textB_back));
+  const bScale= (1-0.30*dipDown) + 0.30*dipDown*dipBack;   // 3.50–4.40 轻微回缩再回来
+  setTextSize($textB,240);
+  $textB.style.top=num(H/2-240*0.5)+'px';
+  $textB.style.transform='scale('+num(bScale)+')';
+  const bVisible = t>=T.textB_in && t<T.boxStart+0.35;
+  $textB.style.opacity=bVisible?1:0;
+  // 揭开边界＝黑面板左缘（字定尺，随面板走过去才露出来）
+  $textB.style.clipPath= panelLeft>0.5 ? 'inset(0 0 0 '+num(panelLeft)+'px)' : 'none';
+  $textB.style.transformOrigin='50% 50%';
+
+  // ---------- 5. 白框：从中心长到近满屏 ----------
+  const boxGrow=ease.out(seg(t,T.boxStart,T.boxFull));
+  const boxSize=lerp(W*0.02,W,boxGrow);
+  const boxFade = (t>=T.boxStart)?1:0;   // 白场一直留到片尾
+  $boxWhite.style.left=num((W-boxSize)/2)+'px';
+  $boxWhite.style.top=num((H-boxSize)/2)+'px';
+  $boxWhite.style.width=num(boxSize)+'px';
+  $boxWhite.style.height=num(boxSize)+'px';
+  $boxWhite.style.opacity=boxFade;
+
+  // ---------- 6. 第三句（框内黑字） ----------
+  const cIn=seg(t,T.boxText_from,T.boxText_full);
+  const cSize= t<T.boxText_from ? 80 : lerp(80,150,ease.inOut(cIn));
+  setTextSize($textC,cSize);
+  $textC.style.top=num(H/2-cSize*0.5)+'px';
+  $textC.style.opacity=(t>=T.boxText_in&&t<T.boxExitTo)?1:0;
+
+  // ---------- 7. 细黑边框：淡入 → 7.44 起横向收成中线 ----------
+  const collapse=ease.inOut(seg(t,T.boxExitFrom,T.boxExitTo));
+  const borderW=lerp(BOX_FINAL,0,collapse);
+  $boxBorder.style.left=num((W-borderW)/2)+'px';
+  $boxBorder.style.top=num(INSET)+'px';
+  $boxBorder.style.width=num(borderW)+'px';
+  $boxBorder.style.height=num(H-INSET*2)+'px';
+  $boxBorder.style.borderWidth=num(lerp(BOX_BORDER,RULE_T/2,collapse))+'px';
+  $boxBorder.style.opacity=(t>=T.boxStart-0.02&&t<T.boxExitTo)?1:0;
+  // 收起时白框里的文案跟着被横向裁掉（原片效果：框收成一条线，框内只剩中间一窄条字）
+  const clipX=num((W-borderW)/2);
+  $textC.style.clipPath=(collapse>0&&collapse<1)?'inset(0 '+clipX+'px 0 '+clipX+'px)':'none';
+
+  // ---------- 9. 尾段细线：转正 → 下滑 → 回弹 ----------
+  const rot=ease.out(seg(t,T.ruleRotFrom,T.ruleRotTo));      // 90°→0°
+  const angle=lerp(90,0,rot);
+  const down=ease.inOut(seg(t,T.ruleDownFrom,T.ruleDownTo));
+  const upS=seg(t,T.ruleUpFrom,T.ruleUpTo); const up=upS*upS;   // 原片尾段上升前半段很慢
+  let yFrac=lerp(0.50,T.ruleDownY,down);
+  if(up>0){ yFrac=lerp(T.ruleDownY,T.ruleUpY,up); }
+  const ruleVisible=(t>=T.ruleRotFrom&&t<T.ruleUpTo);
+  $rule.style.width=num(BOX_FINAL)+'px';
+  $rule.style.height=num(RULE_T)+'px';
+  $rule.style.left=num((W-BOX_FINAL)/2)+'px';
+  $rule.style.top=num(yFrac*H-RULE_T/2)+'px';
+  $rule.style.transform='rotate('+num(angle)+'deg)';
+  $rule.style.transformOrigin='50% 50%';
+  $rule.style.opacity=ruleVisible?1:0;
+
+  // ---------- 10. 圆形标识位：位置固定，由上升的细线自下而上揭开 ----------
+  const d=T.badgeD, cy=T.badgeY;
+  $badge.style.width=num(d)+'px';
+  $badge.style.height=num(d)+'px';
+  $badge.style.left=num(W/2-d/2)+'px';
+  $badge.style.top=num(cy*H-d/2)+'px';
+  $badge.style.borderWidth=num(T.badgeRing)+'px';
+  const revealed=(t>=T.badgeFrom);
+  $badge.style.opacity=revealed?1:0;
+  // 揭开边界＝细线所在高度（原片：线往上走，线以下的圆环才露出来）
+  const badgeTop=cy*H-d/2;   // clip-path 相对元素自身，先换成元素内坐标
+  $badge.style.clipPath=revealed?('inset('+num(Math.max(0,yFrac*H-badgeTop))+'px 0px 0px 0px)'):'none';
+  $badgeText.style.fontSize='70px';
+  $badgeSmall.style.fontSize='28px';
+};
+
+(async()=>{
+  await document.fonts.load('900 96px HeiHeavy');
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready=true;
+})().catch(error=>{window.__error=String(error)});
+</script>
+</html>

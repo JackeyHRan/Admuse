@@ -1,0 +1,16 @@
+include pyproject.toml setup.py MANIFEST.in SKILL.md
+recursive-include videokit *.py *.json *.js *.png *.jpg *.jpeg *.svg *.webp *.gif *.css *.html *.ttf *.otf *.woff *.woff2
+graft docs
+graft fonts
+graft fx_src
+graft samples
+graft skills
+include node/package.json node/package-lock.json node/.npmrc
+global-exclude *.token .env .env.* *.pyc *.pyo *.pem *.key *.p12 *.pfx .gitignore
+global-exclude *.mp4 *.mov *.webm *.mkv *.avi *.mp3 *.wav *.m4a *.ogg *.flac
+prune node/node_modules
+prune videokit/_resources
+prune runtime
+prune media
+prune build
+prune dist

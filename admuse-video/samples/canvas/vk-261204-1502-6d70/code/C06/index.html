@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>C06</title>
+<style>
+@font-face{font-family:Heavy;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf)}
+@font-face{font-family:HeiB;src:url(../../assets/fonts/NotoSansSC-Bold.otf)}
+html,body{margin:0;background:#000;overflow:hidden}
+</style></head>
+<body>
+<script src="../media.js"></script>
+<script src="../page.js"></script>
+<script>const PAGECFG = {
+ "width": 1920,
+ "height": 1080,
+ "fps": 24,
+ "duration": 2.708,
+ "layers": [
+  {
+   "type": "solid",
+   "color": "#e8262a",
+   "colorKeys": [
+    [
+     0,
+     "#e8262a"
+    ],
+    [
+     2.36,
+     "#e8262a"
+    ],
+    [
+     2.392,
+     "#1226b8"
+    ]
+   ]
+  },
+  {
+   "type": "marquee",
+   "text": "动",
+   "y": 540,
+   "size": 960,
+   "color": "#16205e",
+   "stroke": "#16205e",
+   "strokeW": 10,
+   "x0": 1620,
+   "speed": -1450,
+   "from": 0.504,
+   "to": 1.754,
+   "repeat": 3,
+   "gap": 40,
+   "tracking": 30
+  },
+  {
+   "type": "video",
+   "video": "bg.mp4",
+   "blend": "multiply",
+   "contrast": 1.3,
+   "brightness": 1.05,
+   "gray": 1
+  },
+  {
+   "type": "stripes",
+   "colors": [
+    "#16205e",
+    "#e8262a"
+   ],
+   "w": 84,
+   "angle": 45,
+   "speed": 120,
+   "from": 0.504,
+   "to": 0.904
+  },
+  {
+   "type": "stack",
+   "x": 140,
+   "y0": 330,
+   "gap": 215,
+   "size": 215,
+   "lines": [
+    {
+     "text": "粗",
+     "at": 0.204,
+     "states": [
+      [
+       0,
+       "solid"
+      ],
+      [
+       1.574,
+       "outline"
+      ],
+      [
+       1.694,
+       "solid"
+      ]
+     ],
+     "stroke": "#ffffff",
+     "strokeW": 7
+    },
+    {
+     "text": "体",
+     "at": 0.329,
+     "states": [
+      [
+       0,
+       "solid"
+      ],
+      [
+       1.734,
+       "outline"
+      ],
+      [
+       1.854,
+       "solid"
+      ]
+     ],
+     "stroke": "#ffffff",
+     "strokeW": 7
+    },
+    {
+     "text": "字",
+     "at": 0.454,
+     "states": [
+      [
+       0,
+       "solid"
+      ],
+      [
+       1.894,
+       "outline"
+      ],
+      [
+       2.014,
+       "solid"
+      ]
+     ],
+     "stroke": "#ffffff",
+     "strokeW": 7
+    }
+   ]
+  },
+  {
+   "type": "solid",
+   "color": "#1226b8",
+   "from": 2.575,
+   "to": 2.617
+  }
+ ]
+};</script>
+</body></html>
+<script>
+VKPage.boot(PAGECFG).then(()=>{window.__ready=true}).catch(e=>{window.__error=String(e)});
+</script>

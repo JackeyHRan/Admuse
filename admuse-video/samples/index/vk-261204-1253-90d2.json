@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1253-90d2",
+ "job": "",
+ "note": "视频饮料特色视频",
+ "created": "2026-12-07",
+ "name_en": "Drink close-up",
+ "tags_en": ["Food and beverage", "Model-only generation", "Model-only prompt", "Portrait", "Drink close-up"],
+ "tags": [
+  "食品饮料",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "饮料特写"
+ ],
+ "code": "samples/canvas/vk-261204-1253-90d2/vk-261204-1253-90d2.py"
+}

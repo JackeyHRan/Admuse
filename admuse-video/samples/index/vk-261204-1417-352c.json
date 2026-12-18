@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1417-352c",
+ "job": "",
+ "note": "商品概览封面视频",
+ "created": "2026-12-07",
+ "name_en": "Collection cover",
+ "tags_en": ["General", "Social promo", "Landscape", "Collection cover"],
+ "tags": [
+  "通用",
+  "社媒促销视频",
+  "横屏",
+  "概览封面"
+ ],
+ "code": "samples/canvas/vk-261204-1417-352c/vk-261204-1417-352c.py"
+}

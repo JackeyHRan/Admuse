@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1206-5c6e",
+ "job": "",
+ "note": "日式海报特效片",
+ "created": "2026-12-07",
+ "name_en": "Japanese poster",
+ "tags_en": ["Entertainment and media", "Popular effect template", "Portrait", "Japanese poster"],
+ "tags": [
+  "文娱传媒",
+  "热门特效模版",
+  "竖屏",
+  "日式海报"
+ ],
+ "code": "samples/canvas/vk-261204-1206-5c6e/vk-261204-1206-5c6e.py"
+}

@@ -1,0 +1,15 @@
+{
+ "id": "vk-261203-2243-be71",
+ "job": "",
+ "note": "商品测评短片",
+ "created": "2026-12-07",
+ "name_en": "Product review",
+ "tags_en": ["Fashion and accessories", "Ad formats", "Portrait", "Product review"],
+ "tags": [
+  "服饰鞋包",
+  "营销视频类型",
+  "竖屏",
+  "商品测评"
+ ],
+ "code": "samples/canvas/vk-261203-2243-be71/vk-261203-2243-be71.py"
+}

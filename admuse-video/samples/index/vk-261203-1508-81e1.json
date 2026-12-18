@@ -1,0 +1,15 @@
+{
+ "id": "vk-261203-1508-81e1",
+ "job": "",
+ "note": "魔法按钮特效片",
+ "created": "2026-12-07",
+ "name_en": "Magic button",
+ "tags_en": ["Food and beverage", "Ad effects", "Portrait", "Magic button"],
+ "tags": [
+  "食品饮料",
+  "广告特效",
+  "竖屏",
+  "魔法按钮"
+ ],
+ "code": "samples/canvas/vk-261203-1508-81e1/vk-261203-1508-81e1.py"
+}

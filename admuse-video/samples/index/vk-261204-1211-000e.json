@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1211-000e",
+ "job": "",
+ "note": "双11购物灵感投递剧情",
+ "created": "2026-12-07",
+ "name_en": "Shopping story",
+ "tags_en": ["Retail and e-commerce", "Model-only generation", "Model-only prompt", "Landscape", "Shopping story"],
+ "tags": [
+  "零售电商",
+  "裸生成",
+  "裸生成提示词",
+  "横屏",
+  "灵感投递"
+ ],
+ "code": "samples/canvas/vk-261204-1211-000e/vk-261204-1211-000e.py"
+}

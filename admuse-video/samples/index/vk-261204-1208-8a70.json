@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1208-8a70",
+ "job": "",
+ "note": "相机快速zoomin城市漫游",
+ "created": "2026-12-07",
+ "name_en": "City crash zoom",
+ "tags_en": ["Travel", "Model-only generation", "Model-only prompt", "Portrait", "City crash zoom"],
+ "tags": [
+  "旅游出行",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "城市推镜"
+ ],
+ "code": "samples/canvas/vk-261204-1208-8a70/vk-261204-1208-8a70.py"
+}

@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1313-1511",
+ "job": "",
+ "note": "商品目录动画幻灯片",
+ "created": "2026-12-07",
+ "name_en": "Animated product catalog",
+ "tags_en": ["Retail and e-commerce", "Social promo", "Square", "Animated catalog"],
+ "tags": [
+  "零售电商",
+  "社媒促销视频",
+  "方图",
+  "目录动效"
+ ],
+ "code": "samples/canvas/vk-261204-1313-1511/vk-261204-1313-1511.py"
+}

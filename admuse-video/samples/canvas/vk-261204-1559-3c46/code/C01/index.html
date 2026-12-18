@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>C01 季末焕新 版式动效</title>
+<style>
+  @font-face { font-family: 'XiHei'; src: url('../../assets/fonts/XiHei.otf') format('opentype'); }
+  @font-face { font-family: 'HanHeavy'; src: url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype'); }
+  html, body { margin: 0; padding: 0; background: #14110F; overflow: hidden; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  .abs { position: absolute; }
+  #plate { left: 0; top: 0; width: 1920px; height: 1080px; }
+  #block { left: 0; width: 1920px; background: #F0A22E; }
+  #disc { border-radius: 50%; background: #F0A22E; }
+  /* 圆形视觉窗 */
+  #photoWrap { overflow: hidden; border-radius: 50%; }
+  #photoImg { position: absolute; display: block; filter: saturate(1.2) brightness(1.35) contrast(1.06); }
+  /* 徽标 */
+  #badge { border-radius: 50%; background: #FFF7EA; display: flex; align-items: center; justify-content: center; }
+  #badgeIn { border-radius: 50%; background: #F0A22E; width: 84%; height: 84%; display: flex; flex-direction: column;
+             align-items: center; justify-content: center; }
+  #badgeT1 { font-family: 'XiHei'; color: #FFF7EA; line-height: 1; }
+  #badgeT2 { font-family: 'HanHeavy'; color: #FFF7EA; line-height: 1; letter-spacing: 0.08em; }
+  /* 粗虚线大环 */
+  #dashSvg { overflow: visible; }
+  /* 开场滑板 */
+  #introPanel { background: #14110F; top: 0; height: 1080px; }
+  #introWord { font-family: 'XiHei'; color: transparent; -webkit-text-stroke: 4px #FFF7EA; line-height: 1;
+               position: absolute; white-space: nowrap; }
+  .introDot { position: absolute; border-radius: 50%; background: #F0A22E; }
+  /* 走马字组 */
+  #marquee { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; white-space: nowrap; }
+  #marquee span { font-family: 'XiHei'; line-height: 1; display: inline-block; }
+  /* 橙色横带 */
+  #band { width: 2400px; background: #F0A22E; overflow: hidden; }
+  #bandInner { position: absolute; left: 0; top: 0; white-space: nowrap; }
+  #bandInner span { font-family: 'XiHei'; color: #14110F; line-height: 1; display: inline-block; }
+  /* 标题与标签 */
+  #headline div { font-family: 'XiHei'; color: #FFF7EA; line-height: 1.02; }
+  #tag { background: #F0A22E; font-family: 'XiHei'; color: #14110F; display: flex; align-items: center;
+         justify-content: center; line-height: 1; }
+  #arcSvg { overflow: visible; }
+  .decorDot { position: absolute; border-radius: 50%; background: #F0A22E; }
+  .decorDash { position: absolute; background: #F0A22E; }
+  .decorRing { position: absolute; border-radius: 50%; border: 3px solid #F0A22E; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="plate" class="abs"></div>
+  <div id="decor" class="abs"></div>
+  <div id="block" class="abs"></div>
+  <div id="disc" class="abs"></div>
+  <div id="photoWrap" class="abs"><img id="photoImg" src="../../assets/images/light_room.png" alt=""></div>
+  <div id="ring" class="abs"></div>
+  <div id="band" class="abs"><div id="bandInner"></div></div>
+  <div id="introPanel" class="abs">
+    <div id="introWord">季末</div>
+  </div>
+  <div id="marquee"></div>
+  <div id="headline" class="abs"><div id="hl1">季末</div><div id="hl2">焕新</div></div>
+  <div id="tag" class="abs">限时</div>
+  <div id="arcWrap" class="abs">
+    <svg id="arcSvg" width="760" height="760">
+      <path id="arcCircle" d="" fill="none" stroke="#F0A22E"
+            stroke-width="7" stroke-dasharray="17 21" stroke-linecap="round"></path>
+    </svg>
+  </div>
+  <div id="dotsBand" class="abs"></div>
+  <div id="dashWrap" class="abs">
+    <svg id="dashSvg" width="100" height="100">
+      <circle id="dashCircle" cx="50" cy="50" r="40" fill="none" stroke="#F0A22E"
+              stroke-width="9" stroke-dasharray="0.1 22" stroke-linecap="round"></circle>
+    </svg>
+  </div>
+  <div id="badge" class="abs"><div id="badgeIn"><div id="badgeT1">焕新</div><div id="badgeT2">季末限定</div></div></div>
+</div>
+
+<script>
+const AMBER = '#F0A22E', INK = '#14110F', CREAM = '#FFF7EA';
+const W = 1920, H = 1080;
+
+// 原片切点（秒）
+const CUT = [0.0, 0.792, 1.084, 1.875, 8.335, 8.710, 8.877, 9.043, 9.377, 9.585,
+             10.044, 10.377, 10.752, 11.086, 14.878, 15.003, 15.128, 15.211, 15.295,
+             15.461, 18.795, 19.129, 19.421, 19.754, 20.046, 20.087];
+const S = i => [CUT[i - 1], CUT[i]];      // 第 i 镜（1 起）
+
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const lerp = (a, b, u) => a + (b - a) * u;
+const outCubic = u => 1 - Math.pow(1 - u, 3);
+const inOutCubic = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const outBack = u => { const c = 1.70158; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+// 稳定伪随机（不随调用顺序变化）
+const rand = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+const $ = id => document.getElementById(id);
+const el = {
+  plate: $('plate'), block: $('block'), photoWrap: $('photoWrap'), photoImg: $('photoImg'),
+  ring: $('ring'), band: $('band'), bandInner: $('bandInner'), introPanel: $('introPanel'),
+  introWord: $('introWord'), marquee: $('marquee'), headline: $('headline'), hl1: $('hl1'), hl2: $('hl2'),
+  tag: $('tag'), arcWrap: $('arcWrap'), arcCircle: $('arcCircle'), dotsBand: $('dotsBand'),
+  decor: $('decor'), disc: $('disc'), dashWrap: $('dashWrap'), dashCircle: $('dashCircle'), badge: $('badge'),
+  badgeT1: $('badgeT1'), badgeT2: $('badgeT2')
+};
+
+// ---------- 初始化一次的静态内容 ----------
+// 开场滑板上的圆点列
+const introDots = [];
+for (let i = 0; i < 9; i++) {
+  const d = document.createElement('div');
+  d.className = 'introDot';
+  el.introPanel.appendChild(d);
+  introDots.push(d);
+}
+// 走马字组：实心一行 + 描边一行
+function buildMarquee(row, size, color, outline) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap;';
+  for (let i = 0; i < 6; i++) {
+    const s = document.createElement('span');
+    s.textContent = '焕新季';
+    s.style.font = `${size}px XiHei`;
+    s.style.marginRight = `${size * 0.34}px`;
+    if (outline) { s.style.color = 'transparent'; s.style.webkitTextStroke = `4px ${CREAM}`; }
+    else s.style.color = color;
+    wrap.appendChild(s);
+  }
+  return wrap;
+}
+const marqueeSolid = buildMarquee(1, 250, CREAM, false);
+const marqueeOutline = buildMarquee(1, 250, CREAM, true);
+marqueeSolid.style.top = '520px';
+marqueeOutline.style.top = '150px';
+el.marquee.appendChild(marqueeSolid);
+el.marquee.appendChild(marqueeOutline);
+// 橙带里的黑字走马
+function buildBand() {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap;';
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement('span');
+    s.textContent = '焕新季';
+    s.style.font = `150px XiHei`;
+    s.style.marginRight = '90px';
+    wrap.appendChild(s);
+  }
+  return wrap;
+}
+const bandInner = buildBand();
+el.bandInner.appendChild(bandInner);
+// 底边圆点带
+const dotsBandItems = [];
+for (let i = 0; i < 9; i++) {
+  const d = document.createElement('div');
+  d.className = 'decorDot';
+  el.dotsBand.appendChild(d);
+  dotsBandItems.push(d);
+}
+// 装饰：小圆点 / 短横线 / 细圆环
+const decorItems = [];
+for (let i = 0; i < 14; i++) {
+  const d = document.createElement('div');
+  d.className = i % 5 === 4 ? 'decorRing' : (i % 3 === 2 ? 'decorDash' : 'decorDot');
+  el.decor.appendChild(d);
+  decorItems.push(d);
+}
+
+// ---------- 每帧状态 ----------
+function stateAt(t) {
+  const st = {
+    plate: 'amber',
+    photo: null, badge: null, dash: null, ring: null, block: null,
+    band: null, intro: null, marquee: null, headline: null, tag: null, arc: null, dots: null,
+    decor: null
+  };
+  let s;
+
+  // S01 0.000–0.792 开场反色滑板
+  if (t < CUT[1]) {
+    const u = Math.pow(seg(t, 0.0, 0.792), 2.2);
+    st.plate = 'amber';
+    st.intro = { panelX: lerp(340, -1000, u) };
+    st.decor = { alpha: 0.75, seed: 1 };
+  }
+  // S02 0.792–1.084 / S03 1.084–1.875 关键词走马
+  else if (t < CUT[2]) {
+    const u = seg(t, CUT[1], CUT[2]);
+    st.plate = 'amber';
+    st.marquee = { xo: lerp(70, -540, u), xs: lerp(330, -260, u), size: 1 };
+  } else if (t < CUT[3]) {
+    const u = seg(t, CUT[2], CUT[3]);
+    st.plate = 'amber';
+    st.marquee = { xo: lerp(-560, -2200, u), xs: lerp(-280, -1650, u),
+                   size: lerp(1, 1.30, outCubic(seg(t, CUT[3] - 0.40, CUT[3]))) };
+  }
+  // S04 1.875–8.335 主版式
+  else if (t < CUT[4]) {
+    st.plate = 'ink';
+    // 橙色横带带黑字走马
+    if (t < 3.15) {
+      const grow = outCubic(seg(t, 2.55, 3.05));
+      st.band = { x: lerp(260, -760, seg(t, 1.875, 3.15)),
+                  top: lerp(210, 0, grow), h: lerp(300, 1080, grow) };
+    }
+    // 橙色大圆擦入 → 收到右半画面成为视觉窗
+    if (t >= 3.15 && t < 3.62) {
+      st.disc = { cx: 1060, cy: 540, r: lerp(60, 780, outCubic(seg(t, 3.15, 3.62))), alpha: 1 };
+    } else if (t >= 3.62) {
+      const u = inOutCubic(seg(t, 3.62, 3.86));
+      const r = lerp(780, 540, u);
+      const cx = lerp(1060, 1420, u), cy = lerp(540, 505, u);
+      st.disc = { cx, cy, r, alpha: 1 };
+      const pa = seg(t, 3.80, 3.90);
+      if (pa > 0) st.photo = { cx, cy, r, scale: 1.18, dx: 0, dy: 0, alpha: pa };
+    }
+    // 标题与标签
+    if (t >= 3.90) {
+      const u = seg(t, 3.90, 4.30);
+      st.headline = { alpha: outCubic(seg(t, 3.90, 4.18)), y: lerp(54, 0, outCubic(u)) };
+    }
+    if (t >= 4.10) st.tag = { scale: outBack(seg(t, 4.10, 4.36)) };
+    // 左下虚线弧环 + 底边圆点带
+    if (t >= 2.70) {
+      st.arc = { alpha: outCubic(seg(t, 2.70, 3.20)), rot: (t - 2.70) * 12 };
+      st.dots = { alpha: outCubic(seg(t, 2.70, 3.15)), x: lerp(-90, 0, outCubic(seg(t, 2.70, 3.6))) };
+    }
+    st.decor = { alpha: 0.45, seed: 11 };
+  }
+  // S05 8.335–8.710 视觉窗推近
+  else if (t < CUT[5]) {
+    const u = outCubic(seg(t, CUT[4], CUT[5]));
+    st.plate = 'ink';
+    st.photo = { cx: lerp(1420, 1180, u), cy: lerp(505, 470, u), r: lerp(540, 1780, u),
+                 scale: lerp(1.18, 1.16, u), dx: 0, dy: 0, alpha: 1 };
+  }
+  // S06 8.710–8.877 点列空板
+  else if (t < CUT[6]) {
+    st.plate = 'ink';
+    st.decor = { alpha: 1, seed: 3 };
+  }
+  // S07 8.877–9.043 圆环出现
+  else if (t < CUT[7]) {
+    const u = outCubic(seg(t, CUT[6], CUT[7]));
+    st.plate = 'ink';
+    st.ring = { cx: 980, cy: 540, r: lerp(190, 300, u), w: 0.22, alpha: 1 };
+    st.decor = { alpha: 0.5, seed: 4 };
+  }
+  // S08 9.043–9.377 橙色大块自下缘 + 圆环继续放大
+  else if (t < CUT[8]) {
+    const u = inOutCubic(seg(t, CUT[7], CUT[7] + 0.22));
+    st.plate = 'ink';
+    st.block = { h: lerp(0, 470, u) };
+    st.ring = { cx: 980, cy: 540, r: lerp(300, 560, outCubic(seg(t, CUT[7], CUT[8]))), w: 0.18, alpha: 1 };
+  }
+  // S09 9.377–9.585 圆环接近满幅
+  else if (t < CUT[9]) {
+    st.plate = 'ink';
+    st.ring = { cx: 980, cy: 540, r: lerp(560, 900, outCubic(seg(t, CUT[8], CUT[9]))), w: 0.16, alpha: 1 };
+  }
+  // S10 9.585–10.044 徽标揭示（前半全橙，后半翻黑 + 圆窗）
+  else if (t < CUT[10]) {
+    st.plate = t < 9.975 ? 'amber' : 'ink';
+    const u = outBack(seg(t, 9.780, 9.960));
+    st.badge = { cx: 820, cy: 500, r: Math.max(0, 340 * u), alpha: 1 };
+    if (t >= 9.975) st.photo = { cx: 1075, cy: 545, r: 285, scale: 1.15, dx: 0, dy: 0, alpha: 1 };
+    st.decor = { alpha: 0.55, seed: 7 };
+  }
+  // S11 10.044–10.377 橙黑反底闪切
+  else if (t < CUT[11]) {
+    const ph = t < 10.115 ? 0 : (t < 10.245 ? 1 : 2);
+    st.plate = ph === 1 ? 'amber' : 'ink';
+    st.badge = { cx: 820, cy: 500, r: 350, alpha: 1 };
+    if (ph !== 1) st.photo = { cx: 1075, cy: 545, r: 300, scale: 1.15, dx: 0, dy: 0, alpha: 1 };
+    st.decor = { alpha: 0.5, seed: 8 };
+  }
+  // S12 10.377–10.752 全橙 + 徽标 + 右侧虚线环
+  else if (t < CUT[12]) {
+    st.plate = 'amber';
+    st.badge = { cx: 690, cy: 470, r: 360, alpha: 1 };
+    st.dash = { cx: 1195, cy: 520, r: 355, rot: 40 + (t - CUT[11]) * 95, alpha: 1, w: 11 };
+  }
+  // S13 10.752–11.086 黑底 + 徽标压圆窗 + 虚线圈
+  else if (t < CUT[13]) {
+    st.plate = 'ink';
+    st.photo = { cx: 1000, cy: 545, r: 300, scale: 1.16, dx: 0, dy: 0, alpha: 1 };
+    st.badge = { cx: 740, cy: 480, r: 370, alpha: 1 };
+    st.dash = { cx: 1235, cy: 500, r: 370, rot: 90 + (t - CUT[12]) * 95, alpha: 1, w: 11 };
+    st.decor = { alpha: 0.5, seed: 9 };
+  }
+  // S14 11.086–14.878 徽标段起势
+  else if (t < CUT[14]) {
+    const u = outCubic(seg(t, CUT[13], CUT[14]));
+    st.plate = 'ink';
+    st.badge = { cx: lerp(720, 790, u), cy: lerp(470, 480, u), r: lerp(215, 268, u), alpha: 1 };
+    st.dash = { cx: lerp(1240, 1230, u), cy: lerp(495, 505, u), r: lerp(380, 440, u),
+                rot: 120 + (t - CUT[13]) * 78, alpha: 1, w: 11 };
+    st.decor = { alpha: 0.65, seed: 12 };
+  }
+  // S15–S19 14.878–15.461 反底闪切
+  else if (t < CUT[19]) {
+    const idx = t < CUT[15] ? 15 : t < CUT[16] ? 16 : t < CUT[17] ? 17 : t < CUT[18] ? 18 : 19;
+    st.plate = (idx % 2 === 1) ? 'amber' : 'ink';
+    st.badge = { cx: 800, cy: 482, r: 272, alpha: 1 };
+    st.dash = { cx: 1230, cy: 505, r: 445, rot: 120 + (t - CUT[13]) * 78 + (idx % 2) * 26, alpha: 1, w: 11 };
+    if (idx % 2 === 0) st.decor = { alpha: 0.5, seed: 13 };
+  }
+  // S20 15.461–18.795 徽标长大并向中心移动，末段翻橙
+  else if (t < CUT[20]) {
+    const u = outCubic(seg(t, CUT[19], CUT[20] - 0.5));
+    st.plate = t < 18.30 ? 'ink' : 'amber';
+    st.badge = { cx: lerp(800, 940, u), cy: lerp(482, 520, u), r: lerp(272, 430, u), alpha: 1 };
+    st.dash = { cx: lerp(1230, 1180, u), cy: lerp(505, 540, u), r: lerp(445, 560, u),
+                rot: 300 + (t - CUT[13]) * 78, alpha: 1, w: 11 };
+    st.decor = { alpha: t < 18.30 ? 0.65 : 0.0, seed: 14 };
+  }
+  // S21 18.795–19.129 片尾定版
+  else if (t < CUT[21]) {
+    const u = outCubic(seg(t, CUT[20], CUT[21]));
+    st.plate = 'amber';
+    st.badge = { cx: lerp(940, 880, u), cy: lerp(520, 480, u), r: lerp(430, 470, u), alpha: 1 };
+    st.dash = { cx: 1330, cy: 520, r: 470, rot: 480 + (t - CUT[20]) * 70, alpha: 1, w: 11 };
+  }
+  // S22 19.129–19.421 视觉窗返场
+  else if (t < CUT[22]) {
+    const u = outCubic(seg(t, CUT[21], CUT[22]));
+    st.plate = 'amber';
+    st.photo = { cx: lerp(1050, 1180, u), cy: lerp(560, 660, u), r: lerp(120, 330, u), scale: 1.14, dx: 0, dy: 0, alpha: 1 };
+    st.badge = { cx: lerp(880, 830, u), cy: lerp(480, 450, u), r: lerp(470, 430, u), alpha: 1 };
+    st.dash = { cx: 1450, cy: 460, r: 430, rot: 560 + (t - CUT[21]) * 70, alpha: 1, w: 11 };
+  }
+  // S23 19.421–19.754 并置
+  else if (t < CUT[23]) {
+    const u = outCubic(seg(t, CUT[22], CUT[23]));
+    st.plate = 'amber';
+    st.photo = { cx: lerp(1180, 780, u), cy: lerp(660, 600, u), r: lerp(330, 350, u), scale: 1.14, dx: 0, dy: 0, alpha: 1 };
+    st.badge = { cx: lerp(830, 1240, u), cy: lerp(450, 480, u), r: lerp(430, 370, u), alpha: 1 };
+    st.dash = { cx: 1610, cy: 500, r: 420, rot: 610 + (t - CUT[22]) * 70, alpha: 1, w: 11 };
+  }
+  // S24 19.754–20.046 黑底，徽标压圆窗
+  else if (t < CUT[24]) {
+    const u = outCubic(seg(t, CUT[23], CUT[24]));
+    st.plate = 'ink';
+    st.photo = { cx: lerp(780, 820, u), cy: lerp(600, 560, u), r: 380, scale: 1.14, dx: 0, dy: 0, alpha: 1 };
+    st.badge = { cx: lerp(1240, 900, u), cy: lerp(480, 500, u), r: lerp(370, 400, u), alpha: 1 };
+    st.dash = { cx: lerp(1610, 1470, u), cy: 520, r: lerp(420, 450, u), rot: 660 + (t - CUT[23]) * 70, alpha: 1, w: 11 };
+  }
+  // S25 20.046–20.087 纯黑收尾
+  else {
+    st.plate = 'ink';
+  }
+  return st;
+}
+
+// ---------- 应用状态 ----------
+function setPhoto(p) {
+  if (!p) { el.photoWrap.style.display = 'none'; return; }
+  el.photoWrap.style.display = 'block';
+  el.photoWrap.style.left = (p.cx - p.r) + 'px';
+  el.photoWrap.style.top = (p.cy - p.r) + 'px';
+  el.photoWrap.style.width = (p.r * 2) + 'px';
+  el.photoWrap.style.height = (p.r * 2) + 'px';
+  const side = p.r * 2 * p.scale;
+  el.photoImg.style.width = side + 'px';
+  el.photoImg.style.height = side + 'px';
+  el.photoImg.style.left = (p.r - side / 2 + p.dx) + 'px';
+  el.photoImg.style.top = (p.r - side / 2 + p.dy) + 'px';
+  el.photoWrap.style.opacity = p.alpha;
+}
+
+function setBadge(b) {
+  if (!b || b.r <= 1) { el.badge.style.display = 'none'; return; }
+  el.badge.style.display = 'flex';
+  el.badge.style.left = (b.cx - b.r) + 'px';
+  el.badge.style.top = (b.cy - b.r) + 'px';
+  el.badge.style.width = (b.r * 2) + 'px';
+  el.badge.style.height = (b.r * 2) + 'px';
+  el.badgeT1.style.fontSize = (b.r * 0.66) + 'px';
+  el.badgeT2.style.fontSize = (b.r * 0.175) + 'px';
+  el.badgeT2.style.marginTop = (b.r * 0.06) + 'px';
+  el.badge.style.opacity = b.alpha;
+}
+
+function setDash(d) {
+  if (!d) { el.dashWrap.style.display = 'none'; return; }
+  el.dashWrap.style.display = 'block';
+  const size = d.r * 2 + 40;
+  el.dashWrap.style.left = (d.cx - size / 2) + 'px';
+  el.dashWrap.style.top = (d.cy - size / 2) + 'px';
+  el.dashWrap.style.width = size + 'px';
+  el.dashWrap.style.height = size + 'px';
+  const svg = el.dashWrap.firstElementChild;
+  svg.setAttribute('width', size);
+  svg.setAttribute('height', size);
+  svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  el.dashCircle.setAttribute('cx', size / 2);
+  el.dashCircle.setAttribute('cy', size / 2);
+  el.dashCircle.setAttribute('r', d.r);
+  el.dashCircle.setAttribute('stroke-width', d.w);
+  el.dashCircle.setAttribute('stroke-dasharray', `${d.w * 0.75} ${d.r * 0.115}`);
+  el.dashCircle.setAttribute('transform', `rotate(${d.rot} ${size / 2} ${size / 2})`);
+  el.dashWrap.style.opacity = d.alpha;
+}
+
+function setDecor(d) {
+  if (!d || d.alpha <= 0.01) { el.decor.style.display = 'none'; return; }
+  el.decor.style.display = 'block';
+  el.decor.style.opacity = d.alpha;
+  for (let i = 0; i < decorItems.length; i++) {
+    const node = decorItems[i];
+    const seed = d.seed * 100 + i;
+    const x = 60 + rand(seed) * (W - 120);
+    const y = 40 + rand(seed + 7) * (H - 80);
+    const big = i % 5 === 4;
+    if (big) {
+      const r = 26 + rand(seed + 3) * 34;
+      node.style.width = (r * 2) + 'px'; node.style.height = (r * 2) + 'px';
+    } else if (node.className === 'decorDash') {
+      node.style.width = (34 + rand(seed + 5) * 46) + 'px'; node.style.height = '6px';
+    } else {
+      const r = 5 + rand(seed + 9) * 9;
+      node.style.width = (r * 2) + 'px'; node.style.height = (r * 2) + 'px';
+    }
+    node.style.left = x + 'px';
+    node.style.top = y + 'px';
+  }
+}
+
+function apply(st, t) {
+  el.plate.style.background = st.plate === 'amber' ? AMBER : INK;
+
+  // 橙色大块
+  if (st.block) {
+    el.block.style.display = 'block';
+    el.block.style.height = st.block.h + 'px';
+    el.block.style.top = (H - st.block.h) + 'px';
+  } else el.block.style.display = 'none';
+
+  setPhoto(st.photo);
+  setBadge(st.badge);
+  setDash(st.dash);
+
+  // 橙色大圆（擦入用）
+  if (st.disc) {
+    el.disc.style.display = 'block';
+    el.disc.style.left = (st.disc.cx - st.disc.r) + 'px';
+    el.disc.style.top = (st.disc.cy - st.disc.r) + 'px';
+    el.disc.style.width = (st.disc.r * 2) + 'px';
+    el.disc.style.height = (st.disc.r * 2) + 'px';
+    el.disc.style.opacity = st.disc.alpha;
+  } else el.disc.style.display = 'none';
+
+  // 实心/描边圆环
+  if (st.ring) {
+    el.ring.style.display = 'block';
+    el.ring.style.left = (st.ring.cx - st.ring.r) + 'px';
+    el.ring.style.top = (st.ring.cy - st.ring.r) + 'px';
+    el.ring.style.width = (st.ring.r * 2) + 'px';
+    el.ring.style.height = (st.ring.r * 2) + 'px';
+    el.ring.style.borderRadius = '50%';
+    el.ring.style.border = `${st.ring.r * st.ring.w}px solid ${AMBER}`;
+    el.ring.style.boxSizing = 'border-box';
+    el.ring.style.opacity = st.ring.alpha;
+  } else el.ring.style.display = 'none';
+
+  // 橙色横带
+  if (st.band) {
+    el.band.style.display = 'block';
+    el.band.style.top = st.band.top + 'px';
+    el.band.style.height = st.band.h + 'px';
+    el.band.style.left = '-240px';
+    bandInner.style.left = st.band.x + 'px';
+    bandInner.style.top = Math.max(62, st.band.h / 2 - 132) + 'px';
+  } else el.band.style.display = 'none';
+
+  // 开场滑板
+  if (st.intro) {
+    el.introPanel.style.display = 'block';
+    el.introPanel.style.left = st.intro.panelX + 'px';
+    el.introPanel.style.width = '900px';
+    el.introWord.style.left = '70px';
+    el.introWord.style.top = '386px';
+    el.introWord.style.fontSize = '300px';
+    for (let i = 0; i < introDots.length; i++) {
+      const x = 700 + (i % 2) * 50;
+      const y = 96 + i * 96;
+      const r = i % 3 === 0 ? 15 : 9;
+      introDots[i].style.left = x + 'px';
+      introDots[i].style.top = y + 'px';
+      introDots[i].style.width = (r * 2) + 'px';
+      introDots[i].style.height = (r * 2) + 'px';
+    }
+  } else el.introPanel.style.display = 'none';
+
+  // 走马字组
+  if (st.marquee) {
+    el.marquee.style.display = 'block';
+    el.marquee.style.left = '0px';
+    el.marquee.style.top = '0px';
+    el.marquee.style.transform = `scale(${st.marquee.size})`;
+    el.marquee.style.transformOrigin = '50% 46%';
+    marqueeSolid.style.left = st.marquee.xs + 'px';
+    marqueeOutline.style.left = st.marquee.xo + 'px';
+  } else el.marquee.style.display = 'none';
+
+  // 标题
+  if (st.headline) {
+    el.headline.style.display = 'block';
+    el.headline.style.left = '120px';
+    el.headline.style.top = (300 + st.headline.y) + 'px';
+    el.headline.style.opacity = st.headline.alpha;
+    el.hl1.style.fontSize = '150px';
+    el.hl2.style.fontSize = '150px';
+  } else el.headline.style.display = 'none';
+
+  // 标签
+  if (st.tag) {
+    el.tag.style.display = 'flex';
+    el.tag.style.left = '126px';
+    el.tag.style.top = '640px';
+    el.tag.style.width = '214px';
+    el.tag.style.height = '88px';
+    el.tag.style.fontSize = '62px';
+    el.tag.style.transform = `scale(${st.tag.scale})`;
+    el.tag.style.transformOrigin = '0 50%';
+  } else el.tag.style.display = 'none';
+
+  // 左下虚线弧环
+  if (st.arc && st.arc.alpha > 0.01) {
+    el.arcWrap.style.display = 'block';
+    el.arcWrap.style.left = '-190px';
+    el.arcWrap.style.top = '470px';
+    el.arcWrap.style.opacity = st.arc.alpha;
+    el.arcCircle.setAttribute('transform', `rotate(${st.arc.rot} 380 380)`);
+  } else el.arcWrap.style.display = 'none';
+
+  // 底边圆点带
+  if (st.dots && st.dots.alpha > 0.01) {
+    el.dotsBand.style.display = 'block';
+    el.dotsBand.style.opacity = st.dots.alpha;
+    el.dotsBand.style.left = (90 + st.dots.x) + 'px';
+    el.dotsBand.style.top = '900px';
+    for (let i = 0; i < dotsBandItems.length; i++) {
+      const r = 7 + (i % 3) * 3;
+      dotsBandItems[i].style.left = (i * 42) + 'px';
+      dotsBandItems[i].style.top = ((i % 2) * 10) + 'px';
+      dotsBandItems[i].style.width = (r * 2) + 'px';
+      dotsBandItems[i].style.height = (r * 2) + 'px';
+    }
+  } else el.dotsBand.style.display = 'none';
+
+  setDecor(st.decor);
+}
+
+window.DEMO = {width: W, height: H, fps: 24, duration: 20.083};
+window.__ready = false;
+window.renderAt = async t => {
+  apply(stateAt(t), t);
+};
+
+// 左下点缀弧：从 -10° 画到 205° 的一段圆弧
+(function () {
+  const R = 330, cx = 380, cy = 380;
+  const pol = (a, r) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
+  const [x1, y1] = pol(-15, R), [x2, y2] = pol(200, R);
+  el.arcCircle.setAttribute('d', `M ${x1} ${y1} A ${R} ${R} 0 1 1 ${x2} ${y2}`);
+})();
+
+(async () => {
+  await document.fonts.load('230px XiHei', '季末焕新');
+  await document.fonts.load('150px HanHeavy', '季末限定');
+  await document.fonts.ready;
+  const img = el.photoImg;
+  if (!img.complete) await new Promise(r => { img.onload = r; img.onerror = r; });
+  await window.renderAt(0);
+  window.__ready = true;
+})().catch(e => { window.__error = String(e); });
+</script>
+</body>
+</html>

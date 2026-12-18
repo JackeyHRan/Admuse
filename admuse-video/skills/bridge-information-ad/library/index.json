@@ -1,0 +1,84 @@
+{
+  "industries": {
+    "美妆个护": [
+      "beauty-product-hook",
+      "beauty-three-shot-ad"
+    ],
+    "食品饮料": [
+      "food-two-flavors",
+      "coffee-count12",
+      "dh-duo-elder",
+      "dh-lecturer-broll",
+      "dh-stage-lecture"
+    ],
+    "母婴": [
+      "product-with-gift"
+    ],
+    "图书": [
+      "book-teaching-hook",
+      "book-explainer-ad"
+    ],
+    "通用": [
+      "dh-explainer-hook"
+    ]
+  },
+  "bridges": [
+    {
+      "bridge_id": "beauty-product-hook",
+      "industry": "美妆个护",
+      "intent": "品名口播短桥段：一句商品名+管身展示"
+    },
+    {
+      "bridge_id": "beauty-three-shot-ad",
+      "industry": "美妆个护",
+      "intent": "完整短广告：品名→正装拆封试用→行动引导（三镜）"
+    },
+    {
+      "bridge_id": "food-two-flavors",
+      "industry": "食品饮料",
+      "intent": "双口味封袋静态展示：牛肉鲜香、羊肉醇厚"
+    },
+    {
+      "bridge_id": "product-with-gift",
+      "industry": "母婴",
+      "intent": "赠品遛娃包与商品同框稳定手持"
+    },
+    {
+      "bridge_id": "coffee-count12",
+      "industry": "食品饮料",
+      "intent": "数件钩子：三层货架每层四盒，一件到十二件逐件指认"
+    },
+    {
+      "bridge_id": "book-teaching-hook",
+      "industry": "图书",
+      "intent": "十秒知识钩子：初中语文阅读方法讲解，全程不出商品"
+    },
+    {
+      "bridge_id": "book-explainer-ad",
+      "industry": "图书",
+      "intent": "完整知识广告源码：钩子→11页图表原生JSX重建→商品介绍+CTA"
+    },
+    {
+      "bridge_id": "dh-explainer-hook",
+      "industry": "通用",
+      "intent": "数字人讲解口播钩子：人设带景图作首帧，角色参考图与视频原声，镜头里不出商品；黄条+热卖角标+钩子黄字+栏目竖牌+商品卡",
+      "sample": "vk-261125-0040-d0a1"
+    },
+    {
+      "bridge_id": "dh-duo-elder",
+      "industry": "食品饮料",
+      "intent": "中老年双人数字人口播：车内男主播起钩子、客厅银发女主播接话",
+      "sample": "vk-261029-2337-ab4b"
+    },
+    {
+      "bridge_id": "dh-lecturer-broll",
+      "industry": "食品饮料",
+      "intent": "黑西装书房讲师 原声口播一句钩子 → 同音色旁白盖四机位实物 b-roll"
+    },
+    {
+      "bridge_id": "dh-stage-lecture",
+      "industry": "食品饮料",
+      "intent": "白西装讲台女讲师原声讲知识开场（两镜，参考图即首帧）"
+    }
+  ]
+}

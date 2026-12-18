@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>C08</title>
+<style>
+@font-face{font-family:Heavy;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf)}
+@font-face{font-family:HeiB;src:url(../../assets/fonts/NotoSansSC-Bold.otf)}
+html,body{margin:0;background:#000;overflow:hidden}
+</style></head>
+<body>
+<script src="../media.js"></script>
+<script src="../page.js"></script>
+<script>const PAGECFG = {
+ "width": 1920,
+ "height": 1080,
+ "fps": 24,
+ "duration": 2.333,
+ "layers": [
+  {
+   "type": "solid",
+   "color": "#2a44c8"
+  },
+  {
+   "type": "video",
+   "video": "bg.mp4",
+   "blend": "multiply",
+   "contrast": 1.12,
+   "brightness": 1.45,
+   "gray": 1
+  },
+  {
+   "type": "text",
+   "text": "开始创作",
+   "font": "Heavy",
+   "size": 250,
+   "color": "#ffffff",
+   "stroke": "#ffffff",
+   "strokeW": 7,
+   "style": "solid",
+   "states": [
+    [
+     0.309,
+     "solid"
+    ],
+    [
+     0.589,
+     "hatch"
+    ],
+    [
+     1.189,
+     "solid"
+    ],
+    [
+     1.959,
+     "outline"
+    ]
+   ],
+   "center": true,
+   "x": 960,
+   "y": 500,
+   "from": 0.309,
+   "to": 2.085
+  },
+  {
+   "type": "stripes",
+   "rect": [
+    0,
+    300,
+    1920,
+    520
+   ],
+   "colors": [
+    "#16205e",
+    "#ffffff"
+   ],
+   "w": 74,
+   "angle": 45,
+   "speed": 150,
+   "xKeys": [
+    [
+     0.589,
+     -1920
+    ],
+    [
+     0.829,
+     0
+    ]
+   ],
+   "from": 0.589,
+   "to": 0.829
+  },
+  {
+   "type": "stripes",
+   "colors": [
+    "#16205e",
+    "#ffffff"
+   ],
+   "w": 80,
+   "angle": 45,
+   "speed": 110,
+   "from": 2.085,
+   "to": 2.333
+  }
+ ]
+};</script>
+</body></html>
+<script>
+VKPage.boot(PAGECFG).then(()=>{window.__ready=true}).catch(e=>{window.__error=String(e)});
+</script>

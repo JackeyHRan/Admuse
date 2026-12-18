@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1110-4d15",
+ "job": "",
+ "note": "踢飞竞品特效片",
+ "created": "2026-12-07",
+ "name_en": "Kick the competition away",
+ "tags_en": ["General", "Ad effects", "Landscape", "Kick-away reveal"],
+ "tags": [
+  "通用",
+  "广告特效",
+  "横屏",
+  "踢飞竞品"
+ ],
+ "code": "samples/canvas/vk-261204-1110-4d15/vk-261204-1110-4d15.py"
+}

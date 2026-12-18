@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1241-2f65",
+ "job": "",
+ "note": "印象派艺术广告",
+ "created": "2026-12-07",
+ "name_en": "Impressionist beauty spot",
+ "tags_en": ["Beauty and personal care", "Model-only generation", "Model-only prompt", "Portrait", "Impressionist makeup"],
+ "tags": [
+  "美妆个护",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "印象派彩妆"
+ ],
+ "code": "samples/canvas/vk-261204-1241-2f65/vk-261204-1241-2f65.py"
+}

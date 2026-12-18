@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1406-531a",
+ "job": "",
+ "note": "现代动态图形转场视频",
+ "created": "2026-12-07",
+ "name_en": "Motion graphics transitions",
+ "tags_en": ["General", "Social promo", "Square", "Graphic transitions"],
+ "tags": [
+  "通用",
+  "社媒促销视频",
+  "方图",
+  "图形转场"
+ ],
+ "code": "samples/canvas/vk-261204-1406-531a/vk-261204-1406-531a.py"
+}

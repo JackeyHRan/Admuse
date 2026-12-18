@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-0445-8532",
+ "job": "",
+ "note": "出门换装特效片",
+ "created": "2026-12-07",
+ "name_en": "Doorway outfit change",
+ "tags_en": ["Fashion and accessories", "Visual effects", "Portrait", "Doorway outfit swap"],
+ "tags": [
+  "服饰鞋包",
+  "视觉特效",
+  "竖屏",
+  "出门换装"
+ ],
+ "code": "samples/canvas/vk-261204-0445-8532/vk-261204-0445-8532.py"
+}

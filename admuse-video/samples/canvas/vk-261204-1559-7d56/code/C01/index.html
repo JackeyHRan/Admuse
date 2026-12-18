@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C01 促销模板 · 1080 方图</title>
+<style>
+  @font-face{font-family:XiHei;src:url('../../assets/fonts/XiHei.otf') format('opentype');font-weight:400}
+  @font-face{font-family:HeavySans;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype');font-weight:900}
+  @font-face{font-family:SerifCN;src:url('../../assets/fonts/SourceHanSerifSC-Bold.otf') format('opentype');font-weight:700}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1080px;height:1080px;overflow:hidden;background:#EF8C04}
+  #stage{position:absolute;inset:0;overflow:hidden}
+  #field{position:absolute;inset:-4px;background:
+      radial-gradient(125% 80% at 50% 4%, rgba(255,206,48,.60) 0%, rgba(255,206,48,0) 64%),
+      linear-gradient(180deg,#F6BA07 0%,#F2A205 26%,#EF8C04 66%,#ED8204 100%)}
+  .pat{position:absolute;left:50%;top:50%;width:2160px;height:2160px;margin:-1080px 0 0 -1080px;will-change:transform,opacity}
+  #scan{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(180deg,
+      rgba(255,255,255,.10) 0px,rgba(255,255,255,.10) 2px,
+      rgba(255,255,255,0) 2px,rgba(255,255,255,0) 21px)}
+  #grain{position:absolute;inset:0;opacity:.085;mix-blend-mode:overlay}
+  #lockup{position:absolute;left:0;top:0;width:1080px;height:1080px}
+  #headline{position:absolute;left:0;top:0;width:1080px;height:1080px;
+      font-family:XiHei,HeavySans,sans-serif;color:#0A0702}
+  #headline div{position:absolute;left:0;width:1080px;text-align:center;line-height:190px;height:190px;
+      font-size:195px;letter-spacing:.07em;text-indent:.07em}
+  #h1{top:203px}
+  #h2{top:461px}
+  #sub{position:absolute;left:0;top:0;width:1080px;height:1080px;
+      font-family:HeavySans,XiHei,sans-serif;color:#0A0702}
+  #sub div{position:absolute;left:0;width:1080px;text-align:center;line-height:58px;height:58px;
+      font-size:56px;letter-spacing:.2em;text-indent:.2em}
+  #s1{top:716px}
+  #s2{top:790px}
+  #badge{position:absolute;left:50%;top:50%;width:612px;height:612px;margin:-306px 0 0 -306px;
+      transform-origin:50% 50%}
+  #badge .ring{position:absolute;inset:0;border-radius:50%;border:53px solid #FFFFFF}
+  #badge .txt{position:absolute;left:0;right:0;top:138px;text-align:center;
+      font-family:XiHei,HeavySans,sans-serif;color:#FFFFFF}
+  #badge .txt div{line-height:94px;height:94px;font-size:82px;letter-spacing:.05em;text-indent:.05em}
+  #badge .size{position:absolute;left:0;right:0;top:432px;text-align:center;
+      font-family:HeavySans,sans-serif;color:#FFFFFF;font-size:38px;letter-spacing:.06em}
+  #wm{position:absolute;left:0;top:0;width:1080px;height:1080px;opacity:.30;
+      font-family:SerifCN,serif;color:#FFFFFF;font-style:italic}
+  #wm .small{position:absolute;left:428px;top:874px;width:112px;text-align:center;
+      font-size:26px;line-height:28px;letter-spacing:.02em}
+  #wm .big{position:absolute;left:546px;top:838px;font-size:94px;line-height:104px;letter-spacing:.01em}
+</style>
+<div id="stage">
+  <div id="field"></div>
+  <svg class="pat" id="patA" viewBox="0 0 2160 2160" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="2160" height="2160" fill="url(#tileDark)"/>
+  </svg>
+  <svg class="pat" id="patB" viewBox="0 0 2160 2160" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="leaf-monstera">
+        <path d="M0,-128 C66,-128 102,-78 102,-18 C102,46 62,102 0,128 C-62,102 -102,46 -102,-18 C-102,-78 -66,-128 0,-128 Z"/>
+        <path d="M0,-126 C15,-64 15,62 0,126 C-9,64 -9,-64 0,-126 Z" fill="#EE8C04"/>
+      </g>
+      <g id="leaf-palm">
+        <g stroke-linecap="round" fill="none">
+          <path d="M0,10 L-118,-96"/><path d="M0,10 L-74,-116"/><path d="M0,10 L-20,-128"/>
+          <path d="M0,10 L40,-126"/><path d="M0,10 L96,-104"/><path d="M0,10 L132,-66"/>
+          <path d="M0,10 L-140,-52"/>
+        </g>
+        <path d="M0,16 L0,128" stroke-width="11" stroke-linecap="round"/>
+      </g>
+      <g id="leaf-fern">
+        <g>
+          <ellipse cx="-30" cy="-92" rx="30" ry="12" transform="rotate(-22 -30 -92)"/>
+          <ellipse cx="30" cy="-92" rx="30" ry="12" transform="rotate(22 30 -92)"/>
+          <ellipse cx="-34" cy="-46" rx="34" ry="13" transform="rotate(-16 -34 -46)"/>
+          <ellipse cx="34" cy="-46" rx="34" ry="13" transform="rotate(16 34 -46)"/>
+          <ellipse cx="-36" cy="4" rx="36" ry="13" transform="rotate(-10 -36 4)"/>
+          <ellipse cx="36" cy="4" rx="36" ry="13" transform="rotate(10 36 4)"/>
+          <ellipse cx="-32" cy="54" rx="32" ry="12" transform="rotate(8 -32 54)"/>
+          <ellipse cx="32" cy="54" rx="32" ry="12" transform="rotate(-8 32 54)"/>
+        </g>
+      </g>
+      <g id="leaf-sprig">
+        <path d="M0,120 C-6,60 -4,0 6,-118" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <g>
+          <ellipse cx="-34" cy="-72" rx="34" ry="15" transform="rotate(-34 -34 -72)"/>
+          <ellipse cx="40" cy="-44" rx="34" ry="15" transform="rotate(30 40 -44)"/>
+          <ellipse cx="-40" cy="4" rx="34" ry="15" transform="rotate(-18 -40 4)"/>
+          <ellipse cx="44" cy="42" rx="32" ry="14" transform="rotate(24 44 42)"/>
+        </g>
+      </g>
+      <g id="layout">
+        <use href="#leaf-palm" transform="translate(148,116) rotate(22) scale(1.05)"/>
+        <use href="#leaf-monstera" transform="translate(470,196) rotate(-28) scale(1.05)"/>
+        <use href="#leaf-fern" transform="translate(742,404) rotate(16) scale(.95)"/>
+        <use href="#leaf-sprig" transform="translate(268,436) rotate(-18) scale(1.0)"/>
+        <use href="#leaf-palm" transform="translate(60,606) rotate(108) scale(.85)"/>
+        <use href="#leaf-monstera" transform="translate(716,708) rotate(44) scale(.8)"/>
+        <use href="#leaf-fern" transform="translate(866,96) rotate(-62) scale(.8)"/>
+        <use href="#leaf-sprig" transform="translate(470,760) rotate(-8) scale(.75)"/>
+        <use href="#leaf-monstera" transform="translate(196,824) rotate(-12) scale(.62)"/>
+        <use href="#leaf-palm" transform="translate(596,540) rotate(-46) scale(.7)"/>
+        <use href="#leaf-fern" transform="translate(58,332) rotate(70) scale(.6)"/>
+        <use href="#leaf-sprig" transform="translate(842,556) rotate(150) scale(.62)"/>
+      </g>
+      <pattern id="tile" width="900" height="900" patternUnits="userSpaceOnUse"
+               style="color:#F3BE0D">
+        <g fill="currentColor" stroke="currentColor"><use href="#layout"/></g>
+      </pattern>
+      <pattern id="tileDark" width="900" height="900" patternUnits="userSpaceOnUse"
+               style="color:#E17C02">
+        <g fill="currentColor" stroke="currentColor"><use href="#layout"/></g>
+      </pattern>
+    </defs>
+    <rect x="0" y="0" width="2160" height="2160" fill="url(#tile)"/>
+  </svg>
+  <svg class="pat" id="patC" viewBox="0 0 2160 2160" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="2160" height="2160" fill="url(#tile)" opacity=".95"
+          transform="translate(1080,1080) scale(.66) translate(-1080,-1080)"/>
+  </svg>
+  <div id="scan"></div>
+  <svg id="grain" viewBox="0 0 1080 1080" xmlns="http://www.w3.org/2000/svg">
+    <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7"/>
+      <feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="1080" height="1080" filter="url(#noise)" opacity=".55"/>
+  </svg>
+  <div id="lockup">
+    <div id="headline"><div id="h1">季末清仓</div><div id="h2">大促开启</div></div>
+    <div id="sub"><div id="s1">全场商品 一律五折</div><div id="s2">仅限三天</div></div>
+  </div>
+  <div id="badge">
+    <div class="ring"></div>
+    <div class="txt"><div id="bt1">放置</div><div id="bt2">品牌</div><div id="bt3">标识</div></div>
+    <div class="size">1080 × 1080</div>
+  </div>
+  <div id="wm"><div class="small">样片<br>演示</div><div class="big">SAMPLE</div></div>
+</div>
+<script src="anim.js"></script>
+<script>
+window.DEMO = {width:1080, height:1080, fps:24, duration:16.0833};
+window.__ready = false;
+const {seg, ease, lerp} = window.VKAnim;
+const $ = s => document.querySelector(s);
+const h1=$('#h1'), h2=$('#h2'), sub=$('#sub'), s1=$('#s1'), s2=$('#s2');
+const lockup=$('#lockup'), badge=$('#badge'), patA=$('#patA'), patB=$('#patB'), patC=$('#patC'),
+      scan=$('#scan'), wm=$('#wm');
+const BLOCK_BOTTOM = 0.60 * 1080;   // 文字版式纵向压扁的锚点
+
+window.renderAt = async t => {
+  /* ---------- 背景：暗色虚焦开场 → 亮色清晰壁纸 → 密铺滚动 → 淡出 ---------- */
+  const introBlur = lerp(92, 26, ease.inOut(seg(t, 0.0, 4.4)));
+  const patAIn  = ease.out(seg(t, 0.05, 1.10));
+  const patAOut = 1 - ease.inOut(seg(t, 3.90, 4.80));
+  patA.style.filter = `blur(${introBlur.toFixed(1)}px)`;
+  patA.style.opacity = (patAIn * patAOut).toFixed(4);
+  patA.style.transform = `scale(${lerp(1.30, 1.06, ease.out(seg(t, 0.0, 4.4))).toFixed(4)}) rotate(${(1.2*Math.sin(t*0.4)).toFixed(3)}deg)`;
+
+  const patBIn  = ease.inOut(seg(t, 3.55, 4.80));
+  const patBOut = 1 - ease.inOut(seg(t, 9.15, 10.02));
+  patB.style.opacity = (patBIn * patBOut).toFixed(4);
+  patB.style.transform = `scale(${lerp(1.10, 1.0, ease.out(seg(t, 3.55, 5.0))).toFixed(4)})`;
+
+  const patCIn  = ease.out(seg(t, 10.05, 10.75));
+  const patCOut = 1 - ease.inOut(seg(t, 15.44, 15.86));
+  const drift = -(Math.max(0, t - 10.10) * 74 + 920 * Math.pow(1 - patCIn, 1.4));
+  patC.style.opacity = (patCIn * patCOut).toFixed(4);
+  patC.style.transform = `translateY(${drift.toFixed(1)}px) scale(${lerp(1.30, 1.0, ease.out(seg(t, 10.05, 11.05))).toFixed(4)})`;
+
+  scan.style.opacity = (ease.inOut(seg(t, 10.10, 10.90)) * (1 - ease.inOut(seg(t, 15.44, 15.86)))).toFixed(3);
+
+  /* ---------- 促销文字版式 ---------- */
+  const lockIn = ease.out(seg(t, 1.40, 1.76));
+  const p1 = ease.out(seg(t, 1.40, 1.93));
+  const p2 = ease.out(seg(t, 1.50, 1.98));
+  h1.style.opacity = lockIn.toFixed(3);
+  h2.style.opacity = lockIn.toFixed(3);
+  h1.style.transformOrigin = '50% 100%';
+  h2.style.transformOrigin = '50% 0%';
+  h1.style.transform = `translateY(${(22 * (1 - p1)).toFixed(2)}px) scaleY(${Math.max(0.004, p1).toFixed(4)})`;
+  h2.style.transform = `translateY(${(-46 * (1 - p2)).toFixed(2)}px) scaleY(${Math.max(0.004, p2).toFixed(4)})`;
+
+  const subB = ease.out(seg(t, 2.08, 2.80));
+  sub.style.transform = `translateY(${(86 * (1 - subB)).toFixed(2)}px)`;
+  sub.style.opacity = ease.out(seg(t, 2.08, 2.36)).toFixed(3);
+  s2.style.opacity = ease.out(seg(t, 2.23, 2.52)).toFixed(3);
+
+  const squash = ease.in(seg(t, 8.93, 9.25));
+  const sy = lerp(1, 0.02, squash);
+  lockup.style.opacity = (1 - ease.in(seg(t, 9.00, 9.22))).toFixed(3);
+  lockup.style.transform = `translateY(${((1 - sy) * BLOCK_BOTTOM * 0.5).toFixed(2)}px) scaleY(${sy.toFixed(4)})`;
+  lockup.style.visibility = (t < 1.40 || t > 9.26) ? 'hidden' : 'visible';
+
+  /* ---------- 圆形品牌位徽章 ---------- */
+  const bIn = ease.out(seg(t, 10.95, 11.38));
+  const bOut = 1 - ease.inOut(seg(t, 15.44, 15.83));
+  badge.style.transform = `scale(${lerp(0.07, 1, bIn).toFixed(4)})`;
+  badge.style.opacity = (bIn * bOut).toFixed(4);
+  badge.style.visibility = (t < 10.95 || t > 15.86) ? 'hidden' : 'visible';
+
+  wm.style.opacity = '0.30';
+};
+(async () => {
+  await document.fonts.load('195px XiHei', '季末清仓大促开启');
+  await document.fonts.load('56px HeavySans', '全场商品一律五折仅限三天');
+  await document.fonts.load('82px XiHei', '放置品牌标识');
+  await document.fonts.load('94px SerifCN', 'SAMPLE样片演示');
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>

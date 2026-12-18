@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C01 · 日杂封面版式字</title>
+<style>
+@font-face{font-family:DelaG;src:url(fonts/DelaGothicOne-Regular.ttf);font-weight:400;font-display:block}
+@font-face{font-family:SCBold;src:url(fonts/NotoSansSC-Bold.otf);font-weight:700;font-display:block}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3f0ea}
+body{font-family:DelaG,sans-serif;-webkit-font-smoothing:antialiased}
+/* 底片整体下移并轻微压扁 4.7%：让头像落在画幅 7% 处、底部小像落在 97% 处，
+   顶部留出报头带（与原片一致），交付裁 1080x1480 后比例对齐 */
+video{position:absolute;left:0;top:221px;width:1080px;height:1732px;object-fit:fill}
+
+/* 报头：整幅宽、略上扬的弧线，逐字交替配色 + 白粗描边 */
+#masthead{position:absolute;left:44px;top:436px;width:1012px;height:170px;overflow:visible}
+#masthead .row{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 50%}
+#masthead span{display:inline-block;font-size:110px;line-height:1;letter-spacing:-6px;
+  -webkit-text-stroke:11px #fff;paint-order:stroke fill;stroke-linejoin:round;
+  filter:drop-shadow(0 7px 0 rgba(40,34,52,.14))}
+
+/* 版权条：报头左下方三行极小字 */
+#credits{position:absolute;left:22px;top:556px;width:196px;font-size:19px;line-height:1.14;letter-spacing:.3px;
+  color:#23212c;text-transform:uppercase;font-weight:400}
+
+/* 栏目说明：报头右端下一行小字 */
+#sidenote{position:absolute;right:22px;top:560px;font-size:19px;line-height:1.1;color:#23212c;
+  font-family:SCBold,sans-serif;letter-spacing:1px}
+
+/* 竖排人名：逐字旋转 90 度排成一列，粉黄蓝交替 + 白描边 */
+#name{position:absolute;left:14px;top:824px;width:92px}
+#name span{display:block;height:62px;font-size:66px;line-height:62px;text-align:center;
+  transform:rotate(90deg);-webkit-text-stroke:9px #fff;paint-order:stroke fill;
+  filter:drop-shadow(0 4px 0 rgba(40,34,52,.12))}
+</style>
+
+<video id="bg" muted playsinline preload="auto"></video>
+
+<div id="masthead"><div class="row" id="row"></div></div>
+<div id="credits">CANDY POP<br>·PAOPAO EDIT<br>ISSUE 07</div>
+<div id="sidenote">夏日元气特辑</div>
+<div id="name"></div>
+
+<script src="media.js"></script>
+<script src="anim.js"></script>
+<script>
+window.DEMO={width:1080,height:1920,fps:24,duration:5.875};
+window.__ready=false;
+
+const PINK='#ff6fb5', LEMON='#ffe14d', CYAN='#5fd8e8';
+const TINT=[PINK,LEMON,CYAN,PINK,LEMON,CYAN,PINK,LEMON,CYAN,PINK];
+
+/* 报头：逐字沿上扬弧线排布，右键对齐整幅宽度 */
+const MAST='CANDY POP!'.split('');
+const row=document.querySelector('#row');
+MAST.forEach((ch,i)=>{
+  const s=document.createElement('span');
+  s.textContent=ch===' '?'\u00a0':ch;
+  s.style.color=TINT[i%TINT.length];
+  const p=MAST.length>1?i/(MAST.length-1):0;
+  const lift=-22*p - 6*Math.sin(Math.PI*p);           /* 右端上扬，中段略凹 */
+  const tilt=-1.6 - 3.2*p;                             /* 轻微顺时针倾斜 */
+  s.style.transform=`translateY(${lift}px) rotate(${tilt}deg)`;
+  row.appendChild(s);
+});
+
+/* 竖排人名：逐字旋转 90 度 */
+const NAME='PAOPAO!'.split('');
+const nm=document.querySelector('#name');
+NAME.forEach((ch,i)=>{
+  const s=document.createElement('span');
+  s.textContent=ch;
+  s.style.color=TINT[i%TINT.length];
+  nm.appendChild(s);
+});
+
+/* 报头整行缩放到与画幅同宽（与原片一样压满左右） */
+function fitMasthead(){
+  const avail=1012;
+  const w=row.getBoundingClientRect().width||1;
+  row.style.transform=`scale(${avail/w})`;
+}
+
+const bg=document.querySelector('#bg');
+bg.src='bg.mp4';
+window.renderAt=async t=>{
+  await VKMedia.seekVideo(bg,Math.max(0,Math.min(t,DEMO.duration-1/DEMO.fps)),{fps:DEMO.fps});
+};
+(async()=>{
+  await document.fonts.load('400 110px DelaG');
+  await document.fonts.load('700 22px SCBold');
+  await document.fonts.ready;
+  fitMasthead();
+  await VKMedia.readyVideo(bg);
+  await renderAt(0);
+  window.__ready=true;
+})().catch(error=>{window.__error=String(error)});
+</script>
+</html>

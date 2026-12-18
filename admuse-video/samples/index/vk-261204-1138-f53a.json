@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1138-f53a",
+ "job": "",
+ "note": "商品微距特效片",
+ "created": "2026-12-07",
+ "name_en": "Burger close-up",
+ "tags_en": ["Food and beverage", "Ad effects", "Portrait", "Product macro"],
+ "tags": [
+  "食品饮料",
+  "广告特效",
+  "竖屏",
+  "商品微距"
+ ],
+ "code": "samples/canvas/vk-261204-1138-f53a/vk-261204-1138-f53a.py"
+}

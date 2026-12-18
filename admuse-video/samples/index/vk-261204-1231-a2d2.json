@@ -1,0 +1,16 @@
+{
+ "id": "vk-261204-1231-a2d2",
+ "job": "",
+ "note": "Y2K实物拼贴微缩玩偶盒OOTD",
+ "created": "2026-12-07",
+ "name_en": "Y2K doll box outfit",
+ "tags_en": ["Fashion and accessories", "Model-only generation", "Model-only prompt", "Portrait", "Y2K doll box"],
+ "tags": [
+  "服饰鞋包",
+  "裸生成",
+  "裸生成提示词",
+  "竖屏",
+  "玩偶盒穿搭"
+ ],
+ "code": "samples/canvas/vk-261204-1231-a2d2/vk-261204-1231-a2d2.py"
+}

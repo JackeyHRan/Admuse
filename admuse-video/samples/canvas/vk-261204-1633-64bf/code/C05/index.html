@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C05 圆点星芒与品牌落版</title>
+<style>
+  @font-face{font-family:SHeavy;src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype')}
+  @font-face{font-family:PHBold;src:url('../../assets/fonts/AlibabaPuHuiTi-3-85-Bold.ttf') format('truetype')}
+  @font-face{font-family:PHReg;src:url('../../assets/fonts/AlibabaPuHuiTi-3-55-RegularL3.ttf') format('truetype')}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#297777}
+  #stage{position:absolute;inset:0;background:#297777;overflow:hidden}
+  .abs{position:absolute;left:0;top:0}
+  #disc{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:#33aca9;transform:translate(-50%,-50%)}
+  #burst{position:absolute;left:0;top:0;width:1920px;height:1080px}
+  .dot{position:absolute;left:0;top:0;background:#ffffff;
+       clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
+  #sparkles{position:absolute;inset:0}
+  #sparkles span{position:absolute;background:#54bab5}
+  #badge{position:absolute;left:50%;top:50%;width:346px;height:346px;transform:translate(-50%,-50%)}
+  #badge .ring{position:absolute;inset:0;border-radius:50%;border:40px solid #ffffff}
+  #badge .txt{position:absolute;inset:40px;border-radius:50%;display:flex;flex-direction:column;
+              align-items:center;justify-content:center;color:#ffffff;font-family:SHeavy;line-height:1.04;text-align:center}
+  #badge .l1{font-size:74px;letter-spacing:.02em}
+  #badge .l2{font-size:46px;letter-spacing:.16em;margin-top:2px}
+  #badge .l3{font-family:PHBold;font-size:24px;letter-spacing:.06em;margin-top:10px}
+  #tagline{position:absolute;left:0;width:1920px;top:706px;text-align:center;
+           font-family:PHReg;font-size:52px;letter-spacing:.08em;color:rgba(255,255,255,.62)}
+  #mark{position:absolute;right:77px;bottom:32px;text-align:right;font-family:PHBold;color:rgba(255,255,255,.22);line-height:1}
+  #mark .sm{font-size:24px;letter-spacing:.22em}
+  #mark .bg{font-size:66px;font-style:italic;margin-top:6px}
+</style>
+<div id="stage">
+  <div id="disc" class="abs"></div>
+  <svg id="burst" class="abs" viewBox="0 0 1920 1080">
+    <g id="rays" stroke="#63c8c4" stroke-width="4" stroke-linecap="round" opacity="0"></g>
+    <g id="star" opacity="0">
+      <g id="starLines" stroke="#ffffff" stroke-width="3" stroke-linecap="round"></g>
+      <circle id="starCore" cx="960" cy="540" r="26" fill="#ffffff"></circle>
+    </g>
+  </svg>
+  <div id="dots"></div>
+  <div id="sparkles"></div>
+  <div id="badge"><div class="ring"></div><div class="txt"><div class="l1">初白</div><div class="l2">服饰</div><div class="l3">纯棉 T 恤</div></div></div>
+  <div id="tagline">把日常穿得简单一点</div>
+  <div id="mark"><div class="sm">初白</div><div class="bg">服饰</div></div>
+</div>
+<script src="../../assets/anim.js"></script>
+<script>
+const {seg, ease, keys, rand} = VKAnim;
+const FRAMES = 246, FPS = 24, W = 1920, H = 1080, CX = 960, CY = 540;
+window.DEMO = {width:W, height:H, fps:FPS, duration: FRAMES / FPS};
+window.__ready = false;
+
+/* ---- 圆点圆环（8 个六边形点）---- */
+const NDOT = 8;
+const dots = [];
+const dotsHost = document.querySelector('#dots');
+for (let i = 0; i < NDOT; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot';
+  dotsHost.appendChild(d);
+  dots.push(d);
+}
+
+/* ---- 圆环中间的长射线（12 根）---- */
+const rays = document.querySelector('#rays');
+const rayEls = [];
+for (let i = 0; i < 12; i++) {
+  const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  ln.setAttribute('x1', 0); ln.setAttribute('y1', 0);
+  rays.appendChild(ln); rayEls.push(ln);
+}
+
+/* ---- 星芒（长短不一的 12 根线 + 白圆心）---- */
+const STAR_LEN = [1.0, .62, .84, .5, .95, .68, .9, .55, .78, .66, 1.0, .58];
+const starLines = document.querySelector('#starLines');
+for (let i = 0; i < 12; i++) {
+  const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  ln.setAttribute('x1', 0); ln.setAttribute('y1', 0);
+  starLines.appendChild(ln);
+}
+
+/* ---- 徽章周围细碎装饰 ---- */
+const sparkHost = document.querySelector('#sparkles');
+const spark= [];
+for (let i = 0; i < 14; i++) {
+  const s = document.createElement('span');
+  const sz = 10 + 26 * rand(i * 3 + 1);
+  s.style.width = sz + 'px'; s.style.height = sz + 'px';
+  const tri = rand(i * 5 + 2) > 0.5;
+  s.style.borderRadius = tri ? '0' : '50%';
+  if (tri) s.style.clipPath = 'polygon(50% 0,100% 100%,0 100%)';
+  const ang = rand(i * 7 + 3) * Math.PI * 2;
+  const rad = 200 + 300 * rand(i * 11 + 4);
+  s.style.left = (CX + Math.cos(ang) * rad * 1.25 - sz / 2) + 'px';
+  s.style.top = (CY + Math.sin(ang) * rad - sz / 2) + 'px';
+  s.style.opacity = '0';
+  sparkHost.appendChild(s); spark.push(s);
+}
+
+const disc = document.querySelector('#disc');
+const star = document.querySelector('#star');
+const starCore = document.querySelector('#starCore');
+const badge = document.querySelector('#badge');
+const tagline = document.querySelector('#tagline');
+
+window.renderAt = async t => {
+  /* ===== 15.15–17.35 圆点圆环（页内 0.31–2.51 秒）===== */
+  const appear = ease.out(seg(t, 0.31, 0.55));
+  const grow = ease.inOut(seg(t, 0.31, 1.76));
+  const fly = ease.in(seg(t, 1.76, 2.51));
+  const ringR = (0.016 + 0.072 * grow) * W + 0.42 * W * fly;
+  const dotSize = (0.008 + 0.008 * grow) * W;
+  const rot = 0.35 * grow + 0.25 * fly;
+  const dotAlpha = appear * (1 - seg(t, 2.28, 2.51));
+  dotsHost.style.opacity = dotAlpha.toFixed(3);
+  dots.forEach((d, i) => {
+    const a = rot + i / NDOT * Math.PI * 2;
+    d.style.width = dotSize + 'px'; d.style.height = dotSize + 'px';
+    d.style.left = (CX + Math.cos(a) * ringR - dotSize / 2) + 'px';
+    d.style.top = (CY + Math.sin(a) * ringR - dotSize / 2) + 'px';
+  });
+
+  /* 点间细射线 */
+  const rayA = seg(t, 1.06, 1.30) * (1 - seg(t, 1.95, 2.4));
+  const rayR = (0.018 + 0.075 * ease.out(seg(t, 1.06, 2.2))) * W;
+  rays.setAttribute('opacity', rayA.toFixed(3));
+  rayEls.forEach((ln, i) => {
+    const a = rot * 0.6 + (i + 0.5) / 12 * Math.PI * 2;
+    ln.setAttribute('x1', CX + Math.cos(a) * rayR * 0.35);
+    ln.setAttribute('y1', CY + Math.sin(a) * rayR * 0.35);
+    ln.setAttribute('x2', CX + Math.cos(a) * rayR);
+    ln.setAttribute('y2', CY + Math.sin(a) * rayR);
+  });
+
+  /* ===== 17.2–17.55 星芒（页内 2.36–2.71 秒）===== */
+  const starP = ease.outBack(seg(t, 2.36, 2.62));
+  const starAlpha = seg(t, 2.36, 2.46) * (1 - seg(t, 2.66, 2.72));
+  star.setAttribute('opacity', starAlpha.toFixed(3));
+  const starScale = 0.25 + 0.95 * starP;
+  star.setAttribute('transform', `translate(${CX} ${CY}) scale(${starScale.toFixed(3)})`);
+  starCore.setAttribute('r', 26);
+  starLines.querySelectorAll('line').forEach((ln, i) => {
+    const len = STAR_LEN[i] * 210;
+    const a = i / 12 * Math.PI * 2 + 0.12;
+    ln.setAttribute('x1', Math.cos(a) * 30);
+    ln.setAttribute('y1', Math.sin(a) * 30);
+    ln.setAttribute('x2', Math.cos(a) * len);
+    ln.setAttribute('y2', Math.sin(a) * len);
+  });
+
+  /* ===== 17.55 起：圆盘放大 → 铺满 → 收缩回小圆（页内 2.71–10.25 秒）===== */
+  const discR = keys([[0, 0.05], [2.71, 0.05], [3.26, 1.45], [9.20, 1.45], [9.84, 0.42], [10.25, 0.075]])(t) * W;
+  disc.style.width = disc.style.height = (discR * 2) + 'px';
+  disc.style.display = t >= 2.71 ? 'block' : 'none';
+
+  /* ===== 徽章：3.06 秒放大出现，稳定后随圆盘一起缩小 ===== */
+  const badgeIn = ease.outBack(seg(t, 3.06, 3.62));
+  const badgeOut = keys([[9.16, 1], [10.25, 0.30]])(t);
+  const badgeS = t < 3.06 ? 0 : badgeIn * badgeOut;
+  badge.style.transform = `translate(-50%,-50%) scale(${badgeS.toFixed(4)})`;
+  badge.style.display = badgeS <= 0.001 ? 'none' : 'block';
+
+  /* ===== 指令周围的细碎装饰 3.21–4.21 秒 ===== */
+  const spk = seg(t, 3.21, 3.55) * (1 - seg(t, 3.75, 4.21));
+  spark.forEach((s, i) => { s.style.opacity = (spk * (0.35 + 0.45 * rand(i * 13 + 6))).toFixed(3); });
+
+  /* ===== 标语 4.36–4.96 秒淡入 ===== */
+  const tag = ease.out(seg(t, 4.36, 4.96)) * (1 - seg(t, 9.10, 9.50));
+  tagline.style.opacity = tag.toFixed(3);
+  tagline.style.transform = `translateY(${(1 - tag) * 18}px)`;
+  tagline.style.display = tag <= 0.001 ? 'none' : 'block';
+};
+(async () => {
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>

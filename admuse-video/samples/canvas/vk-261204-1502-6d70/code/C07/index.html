@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>C07</title>
+<style>
+@font-face{font-family:Heavy;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf)}
+@font-face{font-family:HeiB;src:url(../../assets/fonts/NotoSansSC-Bold.otf)}
+html,body{margin:0;background:#000;overflow:hidden}
+</style></head>
+<body>
+<script src="../media.js"></script>
+<script src="../page.js"></script>
+<script>const PAGECFG = {
+ "width": 1920,
+ "height": 1080,
+ "fps": 24,
+ "duration": 2.335,
+ "layers": [
+  {
+   "type": "solid",
+   "color": "#e8262a",
+   "colorKeys": [
+    [
+     0,
+     "#e8262a"
+    ],
+    [
+     0.544,
+     "#16205e"
+    ]
+   ]
+  },
+  {
+   "type": "marquee",
+   "text": "哇",
+   "y": 560,
+   "size": 940,
+   "color": "#16205e",
+   "x0": 520,
+   "speed": -1500,
+   "from": 0,
+   "to": 0.544,
+   "repeat": 3,
+   "gap": 60,
+   "tracking": 20
+  },
+  {
+   "type": "marquee",
+   "text": "哇",
+   "y": 560,
+   "size": 940,
+   "color": "#e8262a",
+   "x0": 520,
+   "speed": -1500,
+   "from": 0.544,
+   "to": 0.918,
+   "repeat": 3,
+   "gap": 60,
+   "tracking": 20
+  },
+  {
+   "type": "stripes",
+   "colors": [
+    "#16205e",
+    "#e8262a"
+   ],
+   "w": 78,
+   "angle": 45,
+   "speed": 60,
+   "from": 0.9,
+   "to": 1.219
+  },
+  {
+   "type": "ring",
+   "x": 960,
+   "y": 540,
+   "r": 390,
+   "thickness": 60,
+   "color": "#0d1650",
+   "from": 1.19,
+   "to": 1.86
+  },
+  {
+   "type": "text",
+   "text": "哇",
+   "font": "Heavy",
+   "size": 780,
+   "color": "#ffffff",
+   "hatch": "#ffffff",
+   "stroke": "#ffffff",
+   "strokeW": 8,
+   "style": "hatch",
+   "states": [
+    [
+     1.19,
+     "hatch"
+    ]
+   ],
+   "center": true,
+   "x": 960,
+   "y": 540,
+   "from": 1.19,
+   "to": 1.86
+  },
+  {
+   "type": "stripes",
+   "rect": [
+    0,
+    170,
+    1920,
+    760
+   ],
+   "colors": [
+    "#16205e",
+    "#e8262a"
+   ],
+   "w": 76,
+   "angle": 45,
+   "speed": 110,
+   "from": 1.904,
+   "to": 2.104
+  },
+  {
+   "type": "text",
+   "text": "哇",
+   "font": "Heavy",
+   "size": 820,
+   "color": "#e8262a",
+   "style": "solid",
+   "center": true,
+   "xKeys": [
+    [
+     1.904,
+     1760
+    ],
+    [
+     2.104,
+     -260
+    ]
+   ],
+   "y": 540,
+   "from": 1.904,
+   "to": 2.104
+  },
+  {
+   "type": "text",
+   "text": "文字即画面",
+   "font": "HeiB",
+   "size": 92,
+   "color": "#ffffff",
+   "style": "solid",
+   "center": true,
+   "x": 960,
+   "y": 905,
+   "from": 1.904,
+   "to": 2.335
+  },
+  {
+   "type": "solid",
+   "color": "#e8262a",
+   "from": 2.1,
+   "to": 2.335
+  },
+  {
+   "type": "text",
+   "text": "文字即画面",
+   "font": "HeiB",
+   "size": 92,
+   "color": "#ffffff",
+   "style": "solid",
+   "center": true,
+   "x": 960,
+   "y": 905,
+   "from": 2.1,
+   "to": 2.335
+  }
+ ]
+};</script>
+</body></html>
+<script>
+VKPage.boot(PAGECFG).then(()=>{window.__ready=true}).catch(e=>{window.__error=String(e)});
+</script>

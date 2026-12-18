@@ -1,0 +1,17 @@
+{
+  "default": "deepseek-flash",
+  "models": {
+    "deepseek-flash": {
+      "label": "DeepSeek V4.1 Flash (TokenHub)",
+      "base": "https://tokenhub.tencentmaas.com/v1",
+      "model": "deepseek-v4.1-flash",
+      "key_env": "TOKENHUB_API_KEY_PERSONAL",
+      "contextWindow": 262144,
+      "maxTokens": 65536,
+      "reasoning_effort": "medium",
+      "image": false,
+      "video": false,
+      "mid_convo_system": true
+    }
+  }
+}

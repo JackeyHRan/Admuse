@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>MOMENTS · C01 · 片头版式</title>
+<style>
+@font-face {font-family: 'TKMont'; src: url('../../assets/fonts/Montserrat-VF.ttf') format('truetype'); font-weight: 100 900;}
+@font-face {font-family: 'MuseHei'; src: url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype');}
+
+* {margin: 0; padding: 0; box-sizing: border-box;}
+html, body {background: #000031;}
+#stage {position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000031;}
+.layer {position: absolute; inset: 0;}
+
+/* ---------- 照片卡 ---------- */
+.card {position: absolute; overflow: hidden; background: #000031;}
+.card .media {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transform-origin: 50% 50%; filter: grayscale(1) contrast(1.18) brightness(.88);}
+.card .duoA {position: absolute; inset: 0; mix-blend-mode: color;
+  background: linear-gradient(96deg, #8E1E9A 0%, #C21C7E 34%, #D6324E 60%, #EE7A2E 84%, #FFB53E 100%);}
+.card .duoB {position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .46;
+  background: linear-gradient(96deg, #B02BB0 0%, #D2496A 48%, #F79A38 100%);}
+.card .duoShade {position: absolute; inset: 0; mix-blend-mode: overlay; opacity: .30;
+  background: linear-gradient(96deg, #4A0C6E 0%, #7B1858 45%, #C4632A 100%);}
+.card .edge {position: absolute; left: -44px; top: 0; width: 6px; height: 100%; background: #F2A24C; opacity: 0;}
+
+/* ---------- 细白线 ---------- */
+.linebar {position: absolute; height: 3px; background: #FFFFFF; opacity: 0;}
+
+/* ---------- 大字 ---------- */
+.typewrap {position: absolute; inset: 0;}
+.headline, .echo {position: absolute; left: 0; width: 100%; text-align: center;
+  font-family: 'TKMont', sans-serif; font-weight: 900; color: #FFFFFF; white-space: nowrap;
+  letter-spacing: .015em;}
+.headline {font-size: 208px; line-height: 1; text-shadow: 0 6px 40px rgba(0,0,0,.18);}
+.echo {font-size: 306px; line-height: 1; color: transparent;
+  -webkit-text-stroke: 5px #FFFFFF; opacity: 0;}
+
+/* ---------- 装饰 ---------- */
+.deco {position: absolute; opacity: 0; --c: #F2A24C;}
+.deco.dots {background-image: radial-gradient(#FFFFFF 2.8px, transparent 3.2px);
+  background-size: 16px 16px; opacity: 0;}
+.deco.line {background: #FFFFFF; height: 3px; transform-origin: 0 50%; border-radius: 2px;}
+.deco.tri {width: 0 !important; height: 0 !important; border-left: 0.5em solid transparent;
+  border-right: 0.5em solid transparent; border-bottom: 0.86em solid var(--c); background: none;}
+.deco.plus {background:
+    linear-gradient(#FFFFFF, #FFFFFF) 50% 50% / 100% 22% no-repeat,
+    linear-gradient(#FFFFFF, #FFFFFF) 50% 50% / 22% 100% no-repeat;}
+.deco.star {background: #FFFFFF; clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);}
+.deco.disc {background: var(--c); border-radius: 50%;}
+.deco.arc {border: 3px solid rgba(255,255,255,.85); border-radius: 50%;
+  border-right-color: transparent; border-bottom-color: transparent;}
+
+/* ---------- 圆形徽标 ---------- */
+.badge {position: absolute; left: 52%; top: 52%; width: 342px; height: 342px; background: #FFFFFF;
+  border-radius: 50%; transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center;}
+.badgeinner {width: 100%; text-align: center; color: #14143C; font-family: 'MuseHei', sans-serif;}
+.bl1, .bl2, .bl3 {font-size: 74px; line-height: 1.0; letter-spacing: .02em;}
+.bl3 {font-size: 64px;}
+.bsmall {font-family: 'TKMont', sans-serif; font-weight: 700; font-size: 19px; letter-spacing: .12em; margin-top: 12px;}
+
+/* ---------- 闪白转场 ---------- */
+.flashclip {position: absolute; left: 0; top: 75px; width: 1920px; height: 930px; overflow: hidden;}
+.flashblock {position: absolute; left: 50%; top: 465px; width: 1920px; height: 930px; background: #FFFFFF;
+  transform: translate(-50%,-50%); transform-origin: 50% 50%;
+  clip-path: polygon(0 9%, 9% 0, 91% 0, 100% 9%, 100% 91%, 91% 100%, 9% 100%, 0 91%);}
+.flashx {position: absolute; left: 50%; top: 465px; transform: translate(-50%,-50%); width: 700px; height: 700px; opacity: 0;}
+.flashx .xb1, .flashx .xb2 {position: absolute; left: 50%; top: 50%; width: 700px; height: 104px;
+  background: #FFFFFF; border-radius: 52px;}
+.flashx .xb1 {transform: translate(-50%,-50%) rotate(45deg);}
+.flashx .xb2 {transform: translate(-50%,-50%) rotate(-45deg);}
+
+/* ---------- 角落小标 ---------- */
+.mark {position: absolute; right: 40px; bottom: 30px; font-family: 'MuseHei', sans-serif;
+  font-size: 26px; letter-spacing: .10em; color: rgba(255,255,255,.92);}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="anim.js"></script>
+<script src="media.js"></script>
+<script>window.FILM = {start: 0.0, dur: 0.3333};</script>
+<script src="film.js"></script>
+</body>
+</html>

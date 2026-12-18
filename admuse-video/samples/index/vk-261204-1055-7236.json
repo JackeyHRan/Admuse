@@ -1,0 +1,15 @@
+{
+ "id": "vk-261204-1055-7236",
+ "job": "",
+ "note": "商品子弹时间特效片",
+ "created": "2026-12-07",
+ "name_en": "Orbit a product",
+ "tags_en": ["Food and beverage", "Ad effects", "Landscape", "Product orbit"],
+ "tags": [
+  "食品饮料",
+  "广告特效",
+  "横屏",
+  "商品环拍"
+ ],
+ "code": "samples/canvas/vk-261204-1055-7236/vk-261204-1055-7236.py"
+}

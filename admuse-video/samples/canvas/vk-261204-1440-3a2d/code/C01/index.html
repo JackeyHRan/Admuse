@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C01 · 音乐现场预告快拍</title>
+<style>
+@font-face{font-family:'SHeavy';src:url('fonts/SourceHanSansSC-Heavy.otf') format('opentype');font-display:block}
+@font-face{font-family:'Mont';src:url('fonts/Montserrat-VF.ttf') format('truetype');font-weight:100 900;font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+:root{
+  --accent:#D8FF00;
+  --ink:#000000;
+  --cardL:162px; --cardT:195px; --cardW:756px; --cardH:1179px;
+  --diag:900px;        /* 卡片内斜切边在左边的高度 */
+  --diagR:462px;       /* 卡片内斜切边在右边的高度 */
+}
+#stage{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+
+/* 1. 酸性黄底块（整屏） */
+#field{position:absolute;inset:0;background:var(--accent)}
+
+/* 2. 低透明度整版影子 */
+#ghost{position:absolute;left:var(--cardL);top:var(--cardT);width:var(--cardW);height:var(--cardH);
+  background:var(--accent);opacity:0}
+#ghostPhoto{position:absolute;left:0;top:0;width:100%;height:var(--diag);
+  background:url('img/portrait.png') center/cover;filter:grayscale(1) contrast(1.05);
+  clip-path:polygon(0 0,100% 0,100% var(--diagR),0 var(--diag))}
+#ghostText{position:absolute;left:0;width:100%;text-align:center;font-family:'SHeavy';color:#000}
+#ghostName{position:absolute;left:128px;top:578px;transform-origin:0 100%;transform:rotate(-20deg);white-space:nowrap}
+#ghostName span{display:block;line-height:.98;font-family:'SHeavy';font-size:134px;color:var(--accent);-webkit-text-stroke:5px #151515}
+
+/* 3. 海报卡片 */
+#card{position:absolute;left:var(--cardL);top:var(--cardT);width:var(--cardW);height:var(--cardH);
+  background:var(--accent);overflow:hidden;transform-origin:50% 46%;opacity:0;
+  box-shadow:16px 20px 34px rgba(0,0,0,.26)}
+#photo{position:absolute;left:0;top:0;width:100%;height:var(--diag);
+  background:url('img/portrait.png') center/cover;
+  clip-path:polygon(0 0,100% 0,100% var(--diagR),0 var(--diag))}
+#nameWrap{position:absolute;left:128px;top:578px;transform-origin:0 100%;transform:rotate(-20deg)}
+.nameLine{white-space:nowrap;line-height:.98}
+#name1{font-family:'SHeavy';font-size:134px;color:var(--accent);
+  -webkit-text-stroke:5px #151515;text-shadow:3px 4px 0 rgba(0,0,0,.22)}
+#name2{font-family:'Mont';font-weight:800;font-size:84px;letter-spacing:3px;color:#f6f6f6;
+  -webkit-text-stroke:4px #151515;margin-left:58px;margin-top:10px}
+#date-line{position:absolute;left:0;width:100%;top:812px;text-align:center;font-family:'SHeavy';
+  font-size:96px;color:#000;line-height:1}
+#time-line{position:absolute;left:0;width:100%;top:948px;text-align:center;font-family:'Mont';
+  font-weight:700;font-size:58px;color:#000;line-height:1;letter-spacing:1px}
+#city-line{position:absolute;left:0;width:100%;top:1064px;text-align:center;font-family:'SHeavy';
+  font-size:76px;color:#000;line-height:1;letter-spacing:1px}
+
+/* 4. 购票按钮 */
+#cta{position:absolute;left:375px;top:1642px;width:330px;height:84px;border-radius:44px;
+  background:#000;display:flex;align-items:center;justify-content:center;opacity:0}
+#cta span{font-family:'SHeavy';font-size:36px;color:#fff;letter-spacing:3px}
+
+/* 5. 片头黑场（斜切揭走） */
+#plate{position:absolute;inset:0;background:#000}
+
+/* 6. 顶部自有标记 */
+#mark{position:absolute;left:0;top:96px;width:100%;text-align:center;font-family:'SHeavy';
+  font-size:30px;letter-spacing:8px;color:#3a3a3a;opacity:1}
+
+/* 7. 退场黑斜带 */
+#wipe{position:absolute;left:-1350px;top:-4040px;width:3800px;height:10000px;
+  transform-origin:50% 50%;
+  background:linear-gradient(to bottom,
+    rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2400px,
+    #000 2400px, #000 3160px,
+    var(--accent) 3160px, var(--accent) 3200px,
+    #000 3200px, #000 3960px,
+    var(--accent) 3960px, var(--accent) 4000px,
+    #000 4000px, #000 9900px)}
+</style>
+
+<div id="stage">
+  <div id="field"></div>
+
+  <div id="ghost">
+    <div id="ghostPhoto"></div>
+    <div id="ghostName"><span>陆鸣</span></div>
+    <div id="ghostText" style="top:812px;font-size:96px">9月12日</div>
+    <div id="ghostText" style="top:948px;font-family:'Mont';font-weight:700;font-size:58px">19:30 – 22:30</div>
+    <div id="ghostText" style="top:1064px;font-size:76px">杭州 · 运河码头</div>
+  </div>
+
+  <div id="card">
+    <div id="photo"></div>
+    <div id="nameWrap">
+      <div class="nameLine" id="name1">陆鸣</div>
+      <div class="nameLine" id="name2">LU MING</div>
+    </div>
+    <div id="date-line">9月12日</div>
+    <div id="time-line">19:30 – 22:30</div>
+    <div id="city-line">杭州 · 运河码头</div>
+  </div>
+
+  <div id="cta"><span>立即抢票</span></div>
+
+  <div id="plate"></div>
+  <div id="mark">深夜电台现场</div>
+  <div id="wipe"></div>
+</div>
+
+<script src="anim.js"></script>
+<script>
+window.DEMO = {width:1080, height:1920, fps:24, duration:241/24};
+window.__ready = false;
+
+const {seg, ease, clamp, lerp} = VKAnim;
+
+const W = 1080, H = 1920;
+const TAN = Math.tan(30 * Math.PI / 180);   /* 斜切边 30°，与全片统一 */
+
+/* 退场位移按原片逐帧黑占比反推：8.96 起压上来，9.5 已近全黑，之后只剩斜条退出 */
+/* 入场斜切边：A 是 -30° 直线在 x=0 处的 y，按原片逐帧边界反推 */
+const inPath = VKAnim.keys([[0, 2560], [0.13, 2560], [0.30, 1830], [0.45, 1210], [0.60, 480],
+                            [0.75, 110], [0.95, -500], [10.1, -500]], {smooth: true});
+
+const wipePath = VKAnim.keys([[0, 3700], [8.95, 3620], [9.05, 3020], [9.13, 2560], [9.29, 2100],
+                              [9.45, 1450], [9.60, 700], [9.72, -140], [9.92, -150]], {smooth: true});
+
+const el = id => document.getElementById(id);
+const field = el('field'), ghost = el('ghost'), card = el('card'), cta = el('cta'),
+      plate = el('plate'), mark = el('mark'), wipe = el('wipe');
+
+/* 斜切边界：从 -30° 直线的下侧往右上推进。A 是直线在 x=0 处的 y，运动方向固定。 */
+function plateClip(A) {
+  const a0 = A, a1 = A - W * TAN;
+  plate.style.clipPath = `polygon(0px 0px, ${W}px 0px, ${W}px ${a1}px, 0px ${a0}px)`;
+}
+
+window.renderAt = async t => {
+  /* ---- 1  片头黑场：0.13s 起斜切边从左下推进，1.0s 铺满 ---- */
+  plateClip(inPath(t));
+
+  /* ---- 2  低透明度整版影子：0.40 出现，0.56 起淡出，0.66 消失 ---- */
+  const gIn = seg(t, 0.40, 0.52);
+  const gOut = seg(t, 0.56, 0.66);
+  ghost.style.opacity = (0.13 * gIn * (1 - gOut)).toFixed(4);
+  ghost.style.transform = `scale(${(0.985 + 0.015 * gIn).toFixed(4)})`;
+
+  /* ---- 3  海报卡片：0.45 起从 0.60 倍缓出放大到满尺寸，透明度同步上来 ---- */
+  const cP = ease.out(seg(t, 0.45, 1.60));
+  const scale = lerp(0.58, 1.0, cP);
+  const op = ease.out(seg(t, 0.45, 1.32));
+  card.style.transform = `scale(${scale.toFixed(5)})`;
+  card.style.opacity = op.toFixed(4);
+
+  /* ---- 4  购票按钮：0.85 淡入到 1.50；8.92 起两帧淡出 ---- */
+  const cIn = ease.out(seg(t, 0.85, 1.50));
+  const cOut = seg(t, 8.89, 8.96);
+  cta.style.opacity = (cIn * (1 - cOut)).toFixed(4);
+
+  /* ---- 5  退场黑斜带：8.95s 起从下侧刚性平移压过，9.92s 全黑 ---- */
+  const wShift = wipePath(t);
+  wipe.style.transform = `rotate(-30deg) translateY(${wShift.toFixed(2)}px)`;
+
+  /* ---- 6  顶部自有标记：前 1.5 秒极淡，随后淡出 ---- */
+  mark.style.opacity = (0.55 * (1 - seg(t, 0.9, 1.5))).toFixed(4);
+};
+
+(async () => {
+  await document.fonts.ready;
+  await Promise.all([
+    document.fonts.load("158px SHeavy", '陆鸣'),
+    document.fonts.load("96px SHeavy", '9月12日'),
+    document.fonts.load("76px SHeavy", '杭州 · 运河码头'),
+    document.fonts.load("36px SHeavy", '立即抢票'),
+    document.fonts.load("104px Mont", 'LU MING'),
+    document.fonts.load("58px Mont", '19:30 – 22:30'),
+  ]);
+  const img = new Image();
+  img.src = 'img/portrait.png';
+  await img.decode();
+  await renderAt(0);
+  window.__ready = true;
+})().catch(error => {window.__error = String(error)});
+</script>
+</html>

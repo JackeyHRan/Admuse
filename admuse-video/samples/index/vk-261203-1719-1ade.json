@@ -1,0 +1,16 @@
+{
+ "id": "vk-261203-1719-1ade",
+ "job": "",
+ "note": "坐入画面短片",
+ "created": "2026-12-07",
+ "name_en": "Take a seat in the scene",
+ "tags_en": ["General", "Hook template", "Scroll-stopping opener", "Portrait", "Sit into frame"],
+ "tags": [
+  "通用",
+  "钩子模板",
+  "强打断开场",
+  "竖屏",
+  "坐入画面"
+ ],
+ "code": "samples/canvas/vk-261203-1719-1ade/vk-261203-1719-1ade.py"
+}

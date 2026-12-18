@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "admuse-video-agent"
+version = "0.6.0"
+description = "AdMuse video agent toolkit (vk): canvas-driven AI video generation and rendering via Tencent Cloud TokenHub or your own provider keys"
+license = "Apache-2.0"
+readme = "SKILL.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.4,<2",
+    "Pillow>=10.2,<13",
+    "jieba>=0.42.1,<1",
+    "pypinyin>=0.44,<1",
+    "requests>=2.32.5,<3",
+    "tomli>=2,<3; python_version < '3.11'",
+    "websockets>=12,<16",
+    "packaging>=23,<27",
+    "rapidocr_onnxruntime>=1.4,<2",
+    "onnxruntime>=1.18,<2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+rpc = ["requests-unixsocket>=0.3,<1"]  # only needed for the optional Studio RPC socket bridge
+
+[project.scripts]
+vk = "videokit.cli:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["videokit*"]
+namespaces = false
+
+[tool.setuptools.cmdclass]
+build_py = "setup.BuildPy"
+egg_info = "setup.EggInfo"
+sdist = "setup.SourceDist"

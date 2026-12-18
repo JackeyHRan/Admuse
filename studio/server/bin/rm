@@ -1,0 +1,106 @@
+#!/bin/sh
+# 只改变 PATH 中 rm 的删除行为，不改变 Studio 的执行权限。
+exec "${VK_PY:-python3}" -I - "$@" <<'PY'
+import argparse
+import json
+import os
+import stat
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import uuid4
+
+TRASH = '.trash'
+# 存储层（dop-fuse）会隐藏字面量 .trash/.Trash 目录的内容：ls 看不见、rm 又报
+# "Directory not empty"。回收站因此不叫这两个名字，且不允许用 rm 处理它们。
+HIDDEN_TRASH = {'.trash', '.Trash'}
+
+parser = argparse.ArgumentParser(prog='rm', description='Studio rm：移入会话工作区的回收站，-f 不会永久删除。')
+parser.add_argument('-f', '--force', action='store_true', help='忽略不存在的目标')
+parser.add_argument('-r', '-R', '--recursive', action='store_true', help='整体回收目录，不递归删除')
+parser.add_argument('-d', '--dir', action='store_true', help='回收空目录')
+parser.add_argument('-v', '--verbose', action='store_true')
+parser.add_argument('--preserve-root', action='store_true')
+parser.add_argument('paths', nargs='*')
+args = parser.parse_args()
+if not args.paths and not args.force:
+    parser.error('请指定要回收的文件或目录')
+
+
+def trash_root(source):
+    """回收站只落在会话工作根（VK_JOB_ROOT、TMPDIR），不写进被清理的目录本身：
+    被清理的树可能是技能/代码仓库或成品目录，回收站留在里面会进入打包、提交和
+    后续检索。候选必须与目标同盘（跨盘只能复制，不做），且不能落在被删的树里。"""
+    parent = source.parent.resolve()
+    device = parent.stat().st_dev
+    candidates = []
+    for key in ('VK_JOB_ROOT', 'TMPDIR'):
+        value = os.environ.get(key)
+        if not value:
+            continue
+        try:
+            root = Path(value).resolve()
+            info = root.stat()
+        except OSError:
+            continue
+        if not stat.S_ISDIR(info.st_mode) or info.st_dev != device:
+            continue
+        if root.is_relative_to(source):   # 删工作根本身时不能把回收站放进去
+            continue
+        candidates.append(root)
+    if not candidates:
+        raise ValueError('目标不在当前会话的工作目录所在磁盘上，没有执行删除；'
+                         '需要永久删除请先确认内容再移到工作区内处理')
+    inside = [root for root in candidates if source.is_relative_to(root)]
+    return max(inside or candidates, key=lambda root: len(root.parts))
+
+
+result = 0
+for raw in args.paths:
+    try:
+        if os.path.basename(raw.rstrip('/')) in ('', '.', '..'):
+            raise ValueError('不能回收根目录、. 或 ..，请明确指定目录名称')
+        path = Path(raw)
+        # 最后一个部件不 resolve：软链接只回收链接本身。
+        source = path.parent.resolve() / path.name
+        if any(part in HIDDEN_TRASH for part in source.parts):
+            raise ValueError('存储层会隐藏 .trash 目录的内容，rm 删不掉：先用 mv 改名再删')
+        if TRASH in source.parts:
+            raise ValueError('不能回收回收站里的内容，需要恢复时请把数据移回原路径')
+        info = source.lstat()
+        if not (stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode)):
+            raise ValueError('只回收普通文件、目录和软链接，不移动设备或服务 socket')
+        if stat.S_ISDIR(info.st_mode) and not args.recursive:
+            if not args.dir:
+                raise ValueError('回收目录请使用 rm -r')
+            with os.scandir(source) as listing:
+                if next(listing, None) is not None:
+                    raise ValueError('rm -d 只支持空目录')
+        # 只使用已有工作挂载，不为回收站增加任何写权限。
+        trash = trash_root(source) / TRASH
+        if trash.is_symlink():
+            raise ValueError('回收站不能是软链接')
+        trash.mkdir(parents=True, exist_ok=True, mode=0o700)
+        entry = trash / (datetime.now().strftime('%Y%m%d-%H%M%S-') + uuid4().hex)
+        entry.mkdir(mode=0o700)
+        data = entry / 'data'
+        data.mkdir(mode=0o700)
+        fd = os.open(entry / 'restore.json', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
+            json.dump({'original_path': str(source), 'name': source.name,
+                       'deleted_at': datetime.now(timezone.utc).isoformat()},
+                      stream, ensure_ascii=False, indent=2)
+        destination = data / source.name
+        # 同盘 rename；失败不回退到复制后删除，目录不逐个遍历。
+        os.rename(source, destination)
+        if args.verbose:
+            print(f'已移入回收站：{source} → {destination}。恢复时移回原路径，不要覆盖已有文件。')
+    except FileNotFoundError:
+        if not args.force:
+            print(f'无法回收 {raw}：路径不存在。', file=sys.stderr)
+            result = 1
+    except (OSError, ValueError) as error:
+        print(f'无法回收 {raw}：{error}。没有执行永久删除。', file=sys.stderr)
+        result = 1
+sys.exit(result)
+PY

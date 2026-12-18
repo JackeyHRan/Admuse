@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>C03 · 三角胀满到面板推进</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#2b0f38}
+#vec{position:absolute;left:0;top:0;width:1920px;height:1080px}
+</style>
+<div id="stage">
+  <svg id="vec" viewBox="0 0 1920 1080">
+    <!-- c03-field：深紫平底 -->
+    <rect id="field" x="0" y="0" width="1920" height="1080" fill="#2b0f38"/>
+    <!-- c03-plate：上一镜胀满出画的三角到这里已经糊满整屏，只在 0.24 秒内褪成深紫 -->
+    <g id="plate"><rect id="plateFill" x="0" y="0" width="1920" height="1080" fill="#eb69ca"/></g>
+    <!-- c03-panel：从右缘推进的品红面板，左缘硬直边，板上压细白斜线 -->
+    <g id="panel">
+      <rect x="864" y="0" width="1056" height="1080" fill="#bd6db6"/>
+      <g fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity=".5">
+        <path d="M1700 120 L 1930 -40"/><path d="M1760 160 L 1990 0"/><path d="M1820 200 L 1990 70"/>
+        <path d="M1680 1010 L 1900 860"/><path d="M1740 1050 L 1960 900"/>
+      </g>
+    </g>
+  </svg>
+</div>
+<script src="anim.js"></script>
+<script>
+const FPS=24, DUR=17/FPS;
+window.DEMO={width:1920,height:1080,fps:FPS,duration:DUR};
+window.__ready=false;
+const {seg,ease,mix}=VKAnim;
+const plate=document.getElementById('plate');
+const plateFill=document.getElementById('plateFill');
+const panel=document.getElementById('panel');
+
+const PINK=[235,105,202], DEEP=[43,15,56];
+const rgb=a=>`rgb(${Math.round(a[0])},${Math.round(a[1])},${Math.round(a[2])})`;
+
+window.renderAt=async t=>{
+  // c03-plate 0–0.239：整屏的亮品红褪成深紫，之后只剩底色
+  const col=mix(PINK,DEEP,ease.out(seg(t,0,0.239)));
+  plateFill.setAttribute('fill',rgb(col));
+  plate.setAttribute('opacity',t>=0.239?0:1);
+  // c03-panel 0.289–0.499 从右缘推进到 x=864，之后静止
+  const p=ease.out(seg(t,0.289,0.499));
+  panel.setAttribute('transform',`translate(${(1-p)*1056} 0)`);
+  panel.setAttribute('opacity',t<0.289?0:1);
+};
+(async()=>{
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready=true;
+})().catch(e=>{window.__error=String(e)});
+</script>
+</html>

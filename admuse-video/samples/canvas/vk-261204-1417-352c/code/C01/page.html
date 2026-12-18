@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>C01 paint-reveal cover layouts</title>
+<style>
+  @font-face{font-family:HEAVY;src:url(../../assets/fonts/SourceHanSansSC-Heavy.otf) format('opentype');font-weight:400}
+  @font-face{font-family:BOLD;src:url(../../assets/fonts/AlibabaPuHuiTi-3-85-Bold.ttf) format('truetype');font-weight:400}
+  html,body{margin:0;padding:0;background:#000;overflow:hidden}
+  #stage{display:block;width:1920px;height:1080px}
+</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 640 360"></svg>
+<script>
+'use strict';
+/* ------------------------------------------------------------------ 基础 */
+const C = {paper:'#ECECEC', crimson:'#C33759', yellow:'#FDD036', cardbg:'#F6F5F6', rule:'#DCD9DB'};
+const SVGNS = 'http://www.w3.org/2000/svg';
+const stage = document.getElementById('stage');
+const defs = el('defs', {}, stage);
+
+function el(tag, attrs, parent){
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in (attrs||{})) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const cl = v => v<0?0:(v>1?1:v);
+const pr = (t,a,b) => b>a ? cl((t-a)/(b-a)) : (t>=b?1:0);
+const lerp = (a,b,x) => a+(b-a)*x;
+const eo = x => 1-Math.pow(1-x,3);
+const ei = x => x*x*x;
+const eio = x => x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+const back = (x,s) => { s=s||1.7; const c=s+1; return 1 + c*Math.pow(x-1,3) + s*Math.pow(x-1,2); };
+const polar = (a,r,cx,cy) => [cx+Math.cos(a)*r, cy+Math.sin(a)*r];
+
+/* 有机颜料路径：闭合平滑 blob */
+function blobPath(cx, cy, rx, ry, seed, n, jit){
+  n = n||10; jit = jit==null?0.3:jit;
+  const R = mulberry32(seed), pts = [];
+  for (let i=0;i<n;i++){
+    const a = i/n*Math.PI*2, k = 1 + (R()*2-1)*jit;
+    pts.push([cx+Math.cos(a)*rx*k, cy+Math.sin(a)*ry*k]);
+  }
+  let d = 'M '+((pts[0][0]+pts[n-1][0])/2).toFixed(2)+' '+((pts[0][1]+pts[n-1][1])/2).toFixed(2);
+  for (let i=0;i<n;i++){
+    const p = pts[i], q = pts[(i+1)%n];
+    d += ' Q '+p[0].toFixed(2)+' '+p[1].toFixed(2)+' '+((p[0]+q[0])/2).toFixed(2)+' '+((p[1]+q[1])/2).toFixed(2);
+  }
+  return d+' Z';
+}
+function setT(node, tf){ node.setAttribute('transform', tf||''); }
+const T = (x,y,s,rot) => 'translate('+fx(x)+' '+fx(y)+')'+(rot?(' rotate('+fx(rot)+')'):'')+' scale('+fx(s)+')';
+const fx = v => (Math.round(v*1000)/1000);
+
+/* ------------------------------------------------------------------ 纸面 */
+defs.appendChild(el('filter', {id:'grain', x:0, y:0, width:640, height:360, filterUnits:'userSpaceOnUse'}, defs));
+(function(){
+  const f = defs.querySelector('#grain');
+  el('feTurbulence', {type:'fractalNoise', baseFrequency:'0.85', numOctaves:'4', seed:'11', stitchTiles:'stitch'}, f);
+  el('feColorMatrix', {type:'saturate', values:'0'}, f);
+})();
+const grad = el('radialGradient', {id:'vig', cx:'72%', cy:'88%', r:'78%'}, defs);
+el('stop', {offset:'0', 'stop-color':'#000', 'stop-opacity':'0.055'}, grad);
+el('stop', {offset:'1', 'stop-color':'#000', 'stop-opacity':'0'}, grad);
+
+const gPaper = el('g', {id:'paper'}, stage);
+el('rect', {x:0, y:0, width:640, height:360, fill:C.paper}, gPaper);
+el('rect', {x:0, y:0, width:640, height:360, fill:'#fff', filter:'url(#grain)', opacity:'0.085'}, gPaper);
+el('rect', {x:0, y:0, width:640, height:360, fill:'url(#vig)'}, gPaper);
+
+/* ------------------------------------------------------------------ 甩墨转场
+   五记同语法甩墨：黄色块群/大团涌起 → 玫红铺满 → 玫红裂口向上退净
+   时间全部来自帧测量（m/yellow.csv / m/crimson.csv） */
+const WIPES = [
+  {n:0, y0:0.208, y1:0.500, c0:0.417, c1:0.708, r0:0.792, r1:1.083, big:true,  seed:101},
+  {n:1, y0:3.375, y1:3.708, c0:3.833, c1:4.083, r0:4.167, r1:4.708, big:false, seed:202},
+  {n:2, y0:9.708, y1:9.917, c0:9.917, c1:10.167, r0:10.208, r1:10.750, big:true, seed:303},
+  {n:3, y0:15.417, y1:15.750, c0:15.958, c1:16.167, r0:16.208, r1:16.667, big:false, seed:404},
+  {n:4, y0:19.917, y1:20.083, c0:20.083, c1:20.375, r0:20.417, r1:20.958, big:true, seed:505}
+];
+
+const wipeRoot = el('g', {id:'wipes'}, stage);
+const wipes = WIPES.map(function(W){
+  const R = mulberry32(W.seed);
+  const g = el('g', {}, wipeRoot);                // 黄色
+  const blocks = [];
+  const N = W.big ? 9 : 13;
+  for (let i=0;i<N;i++){
+    const ang = R()*Math.PI*2, dist = 0.55+R()*0.75;
+    const cx = 320 + Math.cos(ang)*260*dist, cy = 180 + Math.sin(ang)*170*dist;
+    const rx = (W.big? 210:70) + R()*(W.big? 200:100), ry = (W.big? 160:50) + R()*(W.big? 150:80);
+    const p = el('path', {d:blobPath(cx, cy, rx, ry, W.seed*7+i, 11, 0.34), fill:C.yellow}, g);
+    blocks.push({p:p, t0:W.y0 + R()*(W.y1-W.y0)*0.55, t1:W.y0 + 0.14 + R()*(W.y1-W.y0)*0.5,
+                 cx:cx, cy:cy});
+  }
+  // 玫红大团：一张覆盖整屏的手绘 blob，靠缩放推过画面
+  const g2 = el('g', {}, wipeRoot);
+  const cAng = R()*Math.PI*2;
+  const crim = el('path', {d:blobPath(320+Math.cos(cAng)*120, 180+Math.sin(cAng)*70, 300, 220, W.seed*13+5, 13, 0.26),
+                           fill:C.crimson}, g2);
+  // 退走时留在纸面的飞溅点
+  const g3 = el('g', {}, wipeRoot);
+  const drops = [];
+  for (let i=0;i<9;i++){
+    const cx = 30+R()*580, cy = 24+R()*312, r = 1.6+R()*7.5;
+    drops.push({p:el('path', {d:blobPath(cx, cy, r, r*1.25, W.seed*31+i, 8, 0.35), fill:C.crimson}, g3), cy:cy});
+  }
+  return {W:W, g:g, blocks:blocks, g2:g2, crim:crim, g3:g3, drops:drops};
+});
+
+function drawWipe(o, t){
+  const W = o.W;
+  const alive = t >= W.y0-0.02 && t <= W.r1+0.12;
+  o.g.style.display = (t>=W.y0-0.02 && t<=W.c1+0.1) ? '' : 'none';
+  o.g2.style.display = (t>=W.c0-0.01 && t<=W.r1+0.02) ? '' : 'none';
+  o.g3.style.display = (t>=W.r0+0.10 && t<=W.r1+0.14) ? '' : 'none';
+  if (!alive) return;
+  o.blocks.forEach(function(b){
+    const k = eo(pr(t, b.t0, b.t1));
+    b.p.setAttribute('opacity', k<=0?0:1);
+    setT(b.p, T(b.cx, b.cy, Math.max(0.001, k*1.02)));
+  });
+  // 玫红：铺满用缩放，退走用上移 + 收窄
+  const kin = eo(pr(t, W.c0, W.c1));
+  const kout = pr(t, W.r0, W.r1);
+  const s = lerp(0.42, 2.6, kin);
+  const dy = -1000*Math.pow(kout, 0.55);
+  setT(o.crim, 'translate(320 180) translate(0 '+fx(dy)+') scale('+fx(s)+') translate(-320 -180)');
+  o.crim.setAttribute('opacity', 1);
+  o.drops.forEach(function(d){
+    d.p.setAttribute('opacity', fx(cl(pr(t, W.r0+0.10, W.r0+0.16))*cl(1-pr(t, W.r1, W.r1+0.14))*0.95));
+    setT(d.p, T(0, -6*pr(t, W.r0, W.r1+0.14), 1));
+  });
+}
+
+/* ------------------------------------------------------------------ 开场碎点 */
+const burstG = el('g', {}, stage);
+const burst = (function(){
+  const R = mulberry32(77), a = [];
+  for (let i=0;i<8;i++){
+    const ang = R()*Math.PI*2, len = 8+R()*34, w = 3+R()*7;
+    const p = el('path', {d:'M 0 0 L '+fx(w/2)+' '+fx(-len*0.35)+' L 0 '+fx(-len)+' L '+fx(-w/2)+' '+fx(-len*0.35)+' Z',
+                          fill:C.yellow}, burstG);
+    a.push({p:p, ang:ang, len:len, d:2*i, r:8+R()*16});
+  }
+  return a;
+})();
+function drawBurst(t){
+  const on = t>=0.98 && t<=1.36;
+  burstG.style.display = on ? '' : 'none';
+  if (!on) return;
+  burst.forEach(function(b){
+    const k = eo(pr(t, 0.98+b.d*0.012, 1.22+b.d*0.012));
+    const fade = 1-pr(t, 1.24, 1.36);
+    b.p.setAttribute('opacity', fx(cl(k*1.2)*cl(fade)));
+    setT(b.p, 'translate(320 176) rotate('+fx(b.ang*180/Math.PI)+') translate(0 '+fx(-(b.r+lerp(0,1,k)*b.len*0.55))+')');
+  });
+}
+
+/* ------------------------------------------------------------------ 第一行词 */
+function makeTitle(txt, opt){
+  const h = opt.size*1.12, left = opt.cx-opt.w/2, top = opt.cy-h/2;
+  const g = el('g', {}, stage);
+  const t = el('text', {'font-family':'HEAVY', 'font-size':opt.size, 'letter-spacing':opt.track,
+                        'text-anchor':'middle', fill:opt.fill, 'xml:space':'preserve'}, g);
+  t.textContent = txt;
+  // 字内飞溅缺口
+  const mid = 'gap'+opt.id;
+  const m = el('mask', {id:mid, maskUnits:'userSpaceOnUse', x:left-40, y:top-20, width:opt.w+80, height:h+40}, defs);
+  el('rect', {x:left-40, y:top-20, width:opt.w+80, height:h+40, fill:'#fff'}, m);
+  const R = mulberry32(opt.seed);
+  for (let i=0;i<7;i++){
+    const cx = left+R()*opt.w, cy = opt.cy-h*0.34+R()*h*0.68, r = 0.9+R()*2.4;
+    el('path', {d:blobPath(cx, cy, r, r, opt.seed*3+i, 7, 0.45), fill:'#000'}, m);
+  }
+  g.setAttribute('mask', 'url(#'+mid+')');
+  // 扫过式裁切：矩形宽度控制进/出，前沿跟一个有机颜料块
+  const cid = 'clip'+opt.id;
+  const cp = el('clipPath', {id:cid, clipPathUnits:'userSpaceOnUse'}, defs);
+  const rect = el('rect', {x:left-6, y:top-10, width:opt.w+12, height:h+20}, cp);
+  const edge = el('path', {d:blobPath(0, 0, 22, h*0.62, opt.seed+17, 9, 0.34)}, cp);
+  g.setAttribute('clip-path', 'url(#'+cid+')');
+  return {g:g, txt:t, rect:rect, edge:edge, opt:opt, left:left, top:top, h:h, w:opt.w};
+}
+function sweep(o, x){                       // x: 0..1 已显示比例（左端对齐）
+  o.rect.setAttribute('width', fx(Math.max(0.001, (o.w+12)*x)));
+  o.rect.setAttribute('x', fx(o.left-6));
+  setT(o.edge, 'translate('+fx(o.left-6+(o.w+12)*x)+' '+fx(o.opt.cy)+')');
+}
+
+const W1 = makeTitle('你的', {id:'1', cx:321, cy:198, size:82, track:0, fill:'#FCC224', w:160, seed:31});
+const W2 = makeTitle('社媒封面', {id:'2', cx:321, cy:185, size:52, track:34, fill:'#C8375C', w:300, seed:57});
+
+function drawW1(t){
+  const on = t>=1.24 && t<=2.36;
+  W1.g.style.display = on ? '' : 'none';
+  if (!on) return;
+  const kin = eo(pr(t, 1.25, 1.45));
+  const eat = Math.pow(pr(t, 2.03, 2.30), 0.75);
+  const s = lerp(0.46, 1, kin);
+  const jx = (t>1.45? Math.sin((t-1.45)*23)*1.5 : 0), jy = (t>1.45? Math.cos((t-1.45)*17)*1.1 : 0);
+  sweep(W1, 1 - 0.95*eat);
+  setT(W1.txt, T(W1.opt.cx+jx, W1.opt.cy+14+jy, s));
+  W1.txt.setAttribute('opacity', fx(cl(kin*1.6)));
+}
+
+function drawW2(t){
+  const on = t>=2.34 && t<=3.44;
+  W2.g.style.display = on ? '' : 'none';
+  if (!on) return;
+  const kin = pr(t, 2.35, 2.80);
+  const out = pr(t, 3.25, 3.42);
+  sweep(W2, Math.pow(kin, 0.72));
+  const s = lerp(1, 0.08, ei(out));
+  setT(W2.txt, T(lerp(W2.opt.cx, 306, ei(out)), lerp(W2.opt.cy+14, 152, ei(out)), s));
+  W2.txt.setAttribute('opacity', fx(cl(1-out*0.4)));
+}
+
+/* ------------------------------------------------------------------ 第二块版式：左侧说明 + 卡片 + 光条 + 云块 */
+const plate2 = el('g', {}, stage);
+
+/* 左侧小标题 */
+const lblTitle = el('text', {'font-family':'HEAVY', 'font-size':23, 'letter-spacing':7, fill:C.crimson,
+                             x:48, y:162}, plate2);
+lblTitle.textContent = '字体混排';
+/* 左侧玫红底块 + 两行反白小字 */
+const lblBoxG = el('g', {}, plate2);
+const lblBox = el('rect', {x:48, y:172, width:140, height:46, rx:3, fill:C.crimson}, lblBoxG);
+el('path', {d:blobPath(50, 214, 9, 7, 611, 7, 0.4), fill:C.crimson}, lblBoxG);
+el('path', {d:blobPath(185, 176, 7, 6, 613, 7, 0.4), fill:C.crimson}, lblBoxG);
+const lblL1 = el('text', {'font-family':'BOLD', 'font-size':12, 'letter-spacing':0.2, fill:'#F4F2F3', x:54, y:189}, lblBoxG);
+lblL1.textContent = '两种字体拼一句';
+const lblL2 = el('text', {'font-family':'BOLD', 'font-size':12, 'letter-spacing':0.2, fill:'#F4F2F3', x:54, y:208}, lblBoxG);
+lblL2.textContent = '想怎么换都行';
+
+/* 中心卡片（原片照片位 → 代码画的封面卡片，不含任何商品） */
+const cardG = el('g', {}, plate2);
+const CX = 272, CY = 143, CW = 104, CH = 104;
+el('rect', {x:CX, y:CY, width:CW, height:CH, rx:5, fill:C.cardbg, stroke:'#D8D4D6', 'stroke-width':0.8}, cardG);
+el('rect', {x:CX, y:CY, width:CW, height:22, rx:5, fill:C.crimson}, cardG);
+el('rect', {x:CX, y:CY+14, width:CW, height:8, fill:C.crimson}, cardG);
+el('circle', {cx:CX+22, cy:CY+58, r:14, fill:C.yellow}, cardG);
+el('rect', {x:CX+42, y:CY+46, width:50, height:6, rx:3, fill:C.crimson, opacity:0.92}, cardG);
+el('rect', {x:CX+42, y:CY+58, width:38, height:5, rx:2.5, fill:C.rule}, cardG);
+el('rect', {x:CX+42, y:CY+68, width:44, height:5, rx:2.5, fill:C.rule}, cardG);
+el('rect', {x:CX+12, y:CY+86, width:80, height:5, rx:2.5, fill:C.rule}, cardG);
+
+/* 光条 */
+function makeRays(opt){
+  const g = el('g', {}, plate2);
+  const R = mulberry32(opt.seed), arr = [];
+  for (let i=0;i<opt.n;i++){
+    const a = (i/opt.n)*Math.PI*2 + (R()-0.5)*0.3;
+    const r0 = opt.r0 + R()*22, len = opt.len0 + R()*(opt.len1-opt.len0);
+    const w = opt.w0 + R()*(opt.w1-opt.w0);
+    const p1 = polar(a, r0, opt.cx, opt.cy), p2 = polar(a, r0+len, opt.cx, opt.cy);
+    const nx = Math.cos(a+Math.PI/2), ny = Math.sin(a+Math.PI/2);
+    const d = 'M '+fx(p1[0]+nx*w)+' '+fx(p1[1]+ny*w)+
+              ' L '+fx(p2[0]+nx*w*0.42)+' '+fx(p2[1]+ny*w*0.42)+
+              ' L '+fx(p2[0]-nx*w*0.42)+' '+fx(p2[1]-ny*w*0.42)+
+              ' L '+fx(p1[0]-nx*w)+' '+fx(p1[1]-ny*w)+' Z';
+    const p = el('path', {d:d, fill:C.yellow}, g);
+    arr.push({p:p, t0:opt.t0 + R()*(opt.t1-opt.t0)});
+  }
+  return {g:g, arr:arr, opt:opt};
+}
+const rays2 = makeRays({cx:320, cy:180, r0:62, len0:60, len1:250, t0:4.86, t1:5.62, seed:811, n:16, w0:6, w1:16});
+const rays5 = makeRays({cx:320, cy:179, r0:70, len0:45, len1:215, t0:16.60, t1:17.30, seed:913, n:16, w0:5, w1:14});
+
+function drawRays(o, t, tOn, tOff){
+  const on = t>=tOn-0.05 && t<=tOff;
+  o.g.style.display = on ? '' : 'none';
+  if (!on) return;
+  const breathe = 1 + 0.045*Math.sin((t-tOn)*1.35);
+  o.arr.forEach(function(r){
+    const k = eo(pr(t, r.t0, r.t0+0.26));
+    r.p.setAttribute('opacity', fx(cl(k*1.2)));
+    setT(r.p, 'translate('+o.opt.cx+' '+o.opt.cy+') scale('+fx(Math.max(0.001,k*breathe))+') translate('+(-o.opt.cx)+' '+(-o.opt.cy)+')');
+  });
+}
+
+/* 云块 */
+const cloudG = el('g', {}, plate2);
+const cloudTop = el('path', {d:blobPath(320, -40, 470, 104, 31, 15, 0.34), fill:C.crimson}, cloudG);
+const cloudBot = el('path', {d:blobPath(320, 402, 480, 108, 43, 15, 0.34), fill:C.crimson}, cloudG);
+
+function drawPlate2(t){
+  const on = t>=4.46 && t<=9.73;
+  plate2.style.display = on ? '' : 'none';
+  if (!on) return;
+  // 小标题
+  const kt = eo(pr(t, 4.50, 4.74));
+  lblTitle.setAttribute('opacity', fx(cl(kt)));
+  setT(lblTitle, T(lerp(-14, 0, kt), 0, 1));
+  // 底块展开 + 两行字
+  const kb = eo(pr(t, 4.58, 4.86));
+  const k1 = cl(pr(t, 4.74, 4.92)), k2 = cl(pr(t, 4.88, 5.06));
+  lblBox.setAttribute('opacity', fx(cl(kb)));
+  setT(lblBoxG, 'translate(118 195) scale('+fx(lerp(0.55,1,kb))+') translate(-118 -195)');
+  lblL1.setAttribute('opacity', fx(k1)); lblL2.setAttribute('opacity', fx(k2));
+  lblBoxG.setAttribute('opacity', fx(cl(kb)));
+  // 卡片：弹出 + 缓慢放大
+  const kc = pr(t, 5.25, 5.55);
+  const sc = t<5.55 ? Math.max(0.001, back(kc, 2.0)) : lerp(1, 1.10, pr(t, 5.55, 9.40));
+  setT(cardG, 'translate('+(CX+CW/2)+' '+(CY+CH/2)+') scale('+fx(t<5.25?0.001:sc)+') translate('+(-(CX+CW/2))+' '+(-(CY+CH/2))+')');
+  // 云块缓慢起伏
+  const kcl = eo(pr(t, 4.95, 5.45));
+  const d = Math.sin(t*0.9)*4;
+  cloudG.setAttribute('opacity', fx(cl(kcl)));
+  setT(cloudTop, 'translate(0 '+fx(d)+') translate(0 '+fx(-70*(1-kcl))+')');
+  setT(cloudBot, 'translate(0 '+fx(-d)+') translate(0 '+fx(70*(1-kcl))+')');
+  drawRays(rays2, t, 4.86, 9.55);
+}
+
+/* ------------------------------------------------------------------ 第三块版式：颜料滴 + 一行口号 + 黄块 */
+const plate3 = el('g', {}, stage);
+const dropG = el('g', {}, plate3);
+const drops3 = (function(){
+  const R = mulberry32(1207), a = [];
+  for (let i=0;i<7;i++){
+    const cx = 60+R()*520, cy = 60+R()*240, r = 3.5+R()*9;
+    a.push({p:el('path', {d:blobPath(cx, cy, r, r*1.3, 300+i, 8, 0.34), fill:C.crimson}, dropG),
+            cx:cx, cy:cy, x:R(), y:R()});
+  }
+  return a;
+})();
+const flyG = el('g', {}, plate3);
+const flies = (function(){
+  const R = mulberry32(1313), a = [];
+  for (let i=0;i<12;i++){
+    const cx = 120+R()*400, cy = 110+R()*140, r = 1.8+R()*4.5;
+    a.push({p:el('path', {d:blobPath(cx, cy, r, r, 400+i, 7, 0.4), fill:C.crimson}, flyG),
+            cx:cx, cy:cy, dx:(R()-0.5)*2, dy:(R()-0.5)*2});
+  }
+  return a;
+})();
+const SLOGAN = makeTitle('一句口号', {id:'3', cx:330, cy:191, size:60, track:34, fill:'#C3375B', w:330, seed:701});
+const blobG = el('g', {}, plate3);
+const blobs3 = (function(){
+  const R = mulberry32(1515), a = [];
+  for (let i=0;i<5;i++){
+    const cx = 100+R()*450, cy = i<2 ? 40+R()*40 : 290+R()*45;
+    const rx = 60+R()*110, ry = 22+R()*40;
+    a.push({p:el('path', {d:blobPath(cx, cy, rx, ry, 500+i, 10, 0.32), fill:C.yellow}, blobG),
+            cx:cx, cy:cy, ph:R()*6.28});
+  }
+  return a;
+})();
+
+function drawPlate3(t){
+  const on = t>=10.28 && t<=15.64;
+  plate3.style.display = on ? '' : 'none';
+  SLOGAN.g.style.display = (on && t>=12.94) ? '' : 'none';
+  blobG.style.display = (on && t>=13.16) ? '' : 'none';
+  flyG.style.display  = (on && t>=12.90) ? '' : 'none';
+  dropG.style.display = (on && t<=13.40) ? '' : 'none';
+  if (!on) return;
+  const kd = pr(t, 10.45, 13.10);
+  drops3.forEach(function(d){
+    d.p.setAttribute('opacity', fx(cl(pr(t, 10.45+d.x*0.35, 10.75+d.x*0.35))*0.92));
+    setT(d.p, T(0, -12*kd - 4*Math.sin(t*1.7+d.y*6), 1));
+  });
+  // 颜料滴飘散
+  const kf = pr(t, 12.96, 13.55);
+  flies.forEach(function(f){
+    f.p.setAttribute('opacity', fx(cl(kf*0.85)*(1-cl(pr(t, 13.5, 13.9)))));
+    setT(f.p, T(f.dx*46*kf, f.dy*40*kf - 8*kf, 1));
+  });
+  // 口号
+  if (t>=12.94){
+    const kin = eio(pr(t, 12.96, 13.50));
+    const out = pr(t, 15.42, 15.60);
+    sweep(SLOGAN, Math.min(1, 0.06+0.94*eio(kin)));
+    const s = lerp(1.14, 1, kin) * lerp(1, 0.05, ei(out));
+    setT(SLOGAN.txt, T(SLOGAN.opt.cx, SLOGAN.opt.cy+14 + 3*Math.sin(t*1.2), s));
+  }
+  // 黄块漂移
+  if (t>=13.16){
+    const kb = eo(pr(t, 13.16, 13.60));
+    blobs3.forEach(function(b){
+      b.p.setAttribute('opacity', fx(cl(kb)));
+      setT(b.p, T(14*Math.sin(t*0.8+b.ph), 9*Math.cos(t*0.7+b.ph), lerp(0.85, 1, kb)));
+    });
+  }
+}
+
+/* ------------------------------------------------------------------ 第四块版式：斜压颜料 + 徽章 */
+const plate4 = el('g', {}, stage);
+const diagG = el('g', {}, plate4);
+const diagA = el('path', {d:blobPath(52, 6, 215, 158, 1701, 13, 0.3), fill:C.crimson}, diagG);
+const diagB = el('path', {d:blobPath(614, 358, 225, 165, 1702, 13, 0.3), fill:C.crimson}, diagG);
+const badgeG = el('g', {}, plate4);
+const BC = {x:320, y:179, r:62};
+el('circle', {cx:BC.x, cy:BC.y, r:BC.r, fill:C.crimson}, badgeG);
+function badgeTxt(txt, y, size){
+  const t = el('text', {'font-family':'HEAVY', 'font-size':size, 'letter-spacing':1.5, fill:'#F5F1F2',
+                        'text-anchor':'middle', x:BC.x, y:y}, badgeG);
+  t.textContent = txt; return t;
+}
+badgeTxt('你的', 162, 27);
+badgeTxt('标识', 188, 27);
+badgeTxt('在这', 214, 27);
+badgeTxt('2048×2048', 233, 11);
+// 光条压在卡片/徽章后面
+plate2.insertBefore(rays2.g, cardG);
+plate4.insertBefore(rays5.g, diagG);
+
+function drawPlate4(t){
+  const on = t>=16.60 && t<=20.32;
+  plate4.style.display = on ? '' : 'none';
+  if (!on) return;
+  drawRays(rays5, t, 16.60, 20.28);
+  // 斜压
+  const ka = eo(pr(t, 17.20, 17.52));
+  diagG.style.display = (t>=17.18)? '' : 'none';
+  setT(diagA, T(lerp(-120, 0, ka), lerp(-90, 0, ka), lerp(0.85, 1, ka)));
+  setT(diagB, T(lerp(120, 0, ka), lerp(90, 0, ka), lerp(0.85, 1, ka)));
+  // 徽章
+  const kb = pr(t, 17.35, 17.62);
+  const kOut = cl(pr(t, 20.10, 20.32));
+  const sc = t<17.35 ? 0.001 : back(kb, 2.4) * lerp(1, 1.12, pr(t, 17.62, 20.05)) * lerp(1, 0.001, ei(kOut));
+  setT(badgeG, 'translate('+BC.x+' '+BC.y+') scale('+fx(sc)+') translate('+(-BC.x)+' '+(-BC.y)+')');
+}
+
+/* ------------------------------------------------------------------ 帧驱动 */
+
+stage.appendChild(wipeRoot);   // 甩墨层压在所有版式之上
+
+function renderAt(t){
+  t = Math.max(0, t);
+  wipes.forEach(function(o){ drawWipe(o, t); });
+  drawBurst(t);
+  drawW1(t);
+  drawW2(t);
+  drawPlate2(t);
+  drawPlate3(t);
+  drawPlate4(t);
+  return t;
+}
+
+window.DEMO = {width:1920, height:1080, fps:24, duration:506/24};
+window.renderAt = renderAt;
+renderAt(0);
+window.__ready = false;
+(document.fonts ? document.fonts.load('400 54px HEAVY').then(function(){
+  return document.fonts.load('400 14px BOLD');
+}) : Promise.resolve()).then(function(){
+  renderAt(0);
+  window.__ready = true;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>C01 第一张版式（0.00–9.54）</title>
+<style>
+@font-face{font-family:'HST';src:url('../../assets/fonts/SourceHanSansSC-Heavy.otf') format('opentype');font-weight:900;font-display:block}
+@font-face{font-family:'NSC';src:url('../../assets/fonts/NotoSansSC.ttf') format('truetype');font-weight:400;font-display:block}
+html,body{margin:0;padding:0;background:#000;overflow:hidden}
+#stage{display:block;width:1920px;height:1080px}
+</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script>
+<script>
+const K = window.KIT;
+const W = 1920, H = 1080, FPS = 24, FRAMES = 229, DUR = FRAMES / FPS;
+window.DEMO = {width: W, height: H, fps: FPS, duration: (FRAMES - 0.02) / FPS};
+
+const stage = document.getElementById('stage');
+const ctx = stage.getContext('2d');
+const off = document.createElement('canvas'); off.width = W; off.height = H;
+const octx = off.getContext('2d');
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+const bctx = bg.getContext('2d');
+const small = document.createElement('canvas'); small.width = W / 2; small.height = H / 2;
+const smctx = small.getContext('2d');
+
+/* 第一张版式的散景：蓝、红、黄绿，暗底，缓慢漂移并微微推近 */
+const DISCS = [
+  {x: 0.09, y: 0.02, r: 0.26, color: [96, 156, 226], a: 1.0, dx: 0.0016, dy: 0.0020, tw: 0.42, ph: 0.3},
+  {x: 0.33, y: -0.04, r: 0.22, color: [120, 176, 236], a: 1.0, dx: 0.0010, dy: 0.0016, tw: 0.55, ph: 1.7},
+  {x: 0.64, y: 0.50, r: 0.26, color: [238, 92, 82], a: 1.0, dx: -0.0012, dy: 0.0018, tw: 0.36, ph: 2.4},
+  {x: 0.53, y: 0.38, r: 0.215, color: [255, 228, 132], a: 1.0, dx: 0.0018, dy: -0.0012, tw: 0.30, ph: 0.9},
+  {x: 0.42, y: 0.48, r: 0.18, color: [255, 186, 106], a: 1.0, dx: 0.0014, dy: 0.0022, tw: 0.46, ph: 3.1},
+  {x: 0.84, y: 0.62, r: 0.30, color: [196, 74, 82], a: 0.85, dx: -0.0008, dy: 0.0010, tw: 0.5, ph: 1.2},
+  {x: 0.94, y: 0.14, r: 0.26, color: [86, 148, 176], a: 0.9, dx: -0.0016, dy: 0.0006, tw: 0.4, ph: 4.0},
+  {x: 0.02, y: 0.72, r: 0.28, color: [92, 138, 206], a: 0.85, dx: 0.0010, dy: -0.0010, tw: 0.62, ph: 2.0},
+  {x: 0.74, y: 0.90, r: 0.15, color: [244, 248, 252], a: 0.9, dx: -0.0010, dy: -0.0022, tw: 0.44, ph: 0.5, rg: 0.016},
+  {x: 0.19, y: 0.56, r: 0.09, color: [226, 238, 248], a: 0.7, dx: 0.0006, dy: 0.0008, tw: 0.7, ph: 3.6}
+];
+
+const TXT = {
+  x: Math.round(W * 0.115),
+  title1: {text: '把照片做成', size: 78, family: 'HST', weight: 900, color: '#ffffff', base: 372},
+  title2: {text: '会动的幻灯片', size: 78, family: 'HST', weight: 900, color: '#f3d7a0', base: 470},
+  sub1: {text: '几十种入场动效与转场任你挑', size: 42, family: 'NSC', weight: 400, color: '#ffffff', base: 642},
+  sub2: {text: '选一个直接套用，几十秒改完', size: 42, family: 'NSC', weight: 400, color: '#ffffff', base: 706}
+};
+
+const S01 = 0.0, S02 = 2.751, S03 = 3.084, END = 9.544;
+
+function ghostWeight(t) {
+  if (t < S02 || t > S03 + 0.02) return 0;
+  const a = K.seg(t, S02, S02 + 0.05);
+  const b = 1 - K.seg(t, S02 + 0.10, S02 + 0.17);
+  const c = K.seg(t, S02 + 0.19, S02 + 0.25);
+  const d = 1 - K.seg(t, S02 + 0.27, S03);
+  return 0.55 * (a * b + c * d);
+}
+
+function drawText(c, t, opts) {
+  const o = opts || {};
+  const gk = o.ghost || 0;
+  const pass = gk > 0 ? 2 : 1;
+  for (let p = 0; p < pass; p++) {
+    const ghost = p === 0 && gk > 0;
+    const ox = ghost ? 9 : 0, oy = ghost ? 14 : 0;
+    const ga = ghost ? gk : 1;
+
+    let r = K.reveal(t, 0.22, 5, 0.055, 0.18, 30, 2, K.ease.out2);
+    K.line(c, {text: TXT.title1.text, x: TXT.x, baselineY: TXT.title1.base, size: TXT.title1.size,
+      family: TXT.title1.family, weight: TXT.title1.weight, color: TXT.title1.color,
+      tracking: K.lerp(30, 2, K.ease.out2(K.seg(t, 0.22, 0.95))), alpha: ga,
+      charAlpha: r.charAlpha, offsetX: ox, offsetY: oy});
+
+    K.line(c, {text: TXT.title2.text, x: TXT.x, baselineY: TXT.title2.base, size: TXT.title2.size,
+      family: TXT.title2.family, weight: TXT.title2.weight, color: TXT.title2.color,
+      tracking: K.lerp(26, 2, K.ease.out2(K.seg(t, 0.30, 1.02))), alpha: ga,
+      charAlpha: K.reveal(t, 0.30, 6, 0.050, 0.18).charAlpha, offsetX: ox, offsetY: oy});
+
+    K.line(c, {text: TXT.sub1.text, x: TXT.x, baselineY: TXT.sub1.base, size: TXT.sub1.size,
+      family: TXT.sub1.family, weight: TXT.sub1.weight, color: TXT.sub1.color,
+      tracking: K.lerp(30, 14, K.ease.out2(K.seg(t, 0.55, 1.20))), alpha: 0.86 * ga,
+      charAlpha: K.reveal(t, 0.55, 13, 0.024, 0.20).charAlpha, offsetX: ox, offsetY: oy});
+
+    K.line(c, {text: TXT.sub2.text, x: TXT.x, baselineY: TXT.sub2.base, size: TXT.sub2.size,
+      family: TXT.sub2.family, weight: TXT.sub2.weight, color: TXT.sub2.color,
+      tracking: K.lerp(30, 14, K.ease.out2(K.seg(t, 0.64, 1.29))), alpha: 0.86 * ga,
+      charAlpha: K.reveal(t, 0.64, 13, 0.024, 0.20).charAlpha, offsetX: ox, offsetY: oy});
+  }
+}
+
+function scene(t) {
+  const p = K.clamp(t / END, 0, 1);
+  const scale = K.lerp(1.0, 1.075, K.ease.smooth(p));
+  const bright = K.lerp(0.28, 1.0, K.ease.out(K.clamp(t / 0.30, 0, 1)));
+
+  bctx.setTransform(1, 0, 0, 1, 0, 0);
+  bctx.clearRect(0, 0, W, H);
+  let vg = bctx.createLinearGradient(0, 0, 0, H);
+  vg.addColorStop(0, '#16233a');
+  vg.addColorStop(0.55, '#101a2a');
+  vg.addColorStop(1, '#0a1220');
+  bctx.fillStyle = vg;
+  bctx.fillRect(0, 0, W, H);
+  K.bokehLayer(bctx, W, H, DISCS, t, {scale, bright});
+
+  smctx.clearRect(0, 0, small.width, small.height);
+  smctx.drawImage(bg, 0, 0, small.width, small.height);
+
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.globalCompositeOperation = 'source-over';
+  octx.globalAlpha = 1;
+  octx.filter = 'none';
+  octx.clearRect(0, 0, W, H);
+  octx.drawImage(bg, 0, 0);
+  octx.save();
+  octx.globalCompositeOperation = 'lighter';
+  octx.globalAlpha = 0.32;
+  octx.filter = 'blur(20px)';
+  octx.drawImage(small, 0, 0, W, H);
+  octx.restore();
+  K.vignette(octx, W, H, 0.55);
+  drawText(octx, t, {ghost: ghostWeight(t)});
+}
+
+window.renderAt = async t => {
+  scene(t);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.filter = 'none';
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(off, 0, 0);
+  const sm = K.ease.in(K.seg(t, 9.28, END));
+  if (sm > 0.002) {
+    K.smear(ctx, off, W, H, {
+      amount: sm, dx: 1, dy: -0.24, dist: 1100, zoom: 0.4,
+      gain: 1.0, flash: 0.0, blur: 12, copies: 22, background: '#0d1826'
+    });
+  }
+};
+
+(async () => {
+  await document.fonts.load('900 78px HST', '把照片做成会动的幻灯片');
+  await document.fonts.load('400 42px NSC', '几十种入场动效与转场任你挑选一个直接套用几十秒改完');
+  await document.fonts.ready;
+  await renderAt(0);
+  window.__ready = true;
+})().catch(e => {window.__error = String(e)});
+</script>
+</html>
