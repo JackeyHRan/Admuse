@@ -9,7 +9,7 @@
   <a href="../../LICENSE"><img height="20" alt="代码基于 Apache 2.0 许可" src="https://img.shields.io/badge/Code-Apache--2.0-2878BA?style=flat-square"></a>
   <a href="https://huggingface.co/rakowang089/AdMuse-Video"><img height="20" alt="Hugging Face 上的 AdMuse Video" src="https://img.shields.io/badge/Hugging_Face-24292F?style=flat-square&amp;logo=huggingface&amp;logoColor=FFD21E"></a>
   <a href="../../admuse-video/SKILL.md"><img height="20" alt="Agent 技能" src="https://img.shields.io/badge/Agent-Skill-8455DC?style=flat-square&amp;logo=github&amp;logoColor=white"></a>
-  <a href="https://tencent.github.io/Admuse/assets/downloads/main.pdf"><img height="20" alt="AdMuse 论文（PDF）" src="https://img.shields.io/badge/Paper-PDF-B31B1B?style=flat-square"></a>
+  <a href="https://arxiv.org/pdf/2612.28881"><img height="20" alt="技术报告" src="https://img.shields.io/badge/arXiv-2612.28881-B31B1B?style=flat-square&amp;logo=arxiv&amp;logoColor=white"></a>
 </p>
 
 <p align="center">
