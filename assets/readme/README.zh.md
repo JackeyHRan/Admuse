@@ -116,66 +116,12 @@ npx skills add tencent/admuse
 
 左侧为参考广告，右侧为 AdMuse 翻拍版本。在我们针对翻拍与参考广告贴合度的对比研究中，AdMuse 获得 **62.3%** 的票数，HeyGen HyperFrames 获得 **37.7%**。
 
-#### 青提软糖
-
-<table>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/f9348c8f-aacf-4d70-aa7e-849da5944d59" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/f0bc5554-a828-4308-a002-469b7a1019bd" controls muted></video></td>
-</tr>
-</table>
-
 #### 头戴式降噪耳机
 
 <table>
 <tr>
 <td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/4babe1ae-35e6-4068-a496-5898686c7e5d" controls muted></video></td>
 <td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/0d79c0c0-7ef6-45d1-8001-e7fc71a97c59" controls muted></video></td>
-</tr>
-</table>
-
-#### 云川气泡矿泉水
-
-<table>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/95b2c06a-e360-4634-a3dd-056caa38c6d4" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/f1ee2946-638f-4707-a73f-588df6334910" controls muted></video></td>
-</tr>
-</table>
-
-#### 青语青提气泡水
-
-<table>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/3fcd30a4-fe9c-42f7-ad71-a99fd36b9783" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/0ff7b757-9646-4e51-ad95-c2bdcdef547e" controls muted></video></td>
-</tr>
-</table>
-
-#### SEROVAL Tideline 腕表
-
-<table>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/77db6fea-316d-4d3a-80dc-8e062328c38c" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/dbd2e413-723b-4b92-904f-570126abdbcb" controls muted></video></td>
-</tr>
-</table>
-
-#### 概念车品牌短片
-
-<table>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/f6ac73ed-533f-454e-bdfd-1a5c62f26138" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/71d6336e-c405-4b3d-8f43-d47260c3c961" controls muted></video></td>
-</tr>
-</table>
-
-#### 旅游广告 113
-
-<table>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/8d3a42ee-5dae-49b6-954b-c9ab29b081e8" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/b4be9a24-69ad-4d73-86a6-11f769b60884" controls muted></video></td>
 </tr>
 </table>
 
@@ -209,12 +155,6 @@ npx skills add tencent/admuse
 | 短剧 | [经期喜剧](../../admuse-video/samples/canvas/vk-261012-1909-3efc/vk-261012-1909-3efc.py) | 让洁面产品成为角色困境的解决之道。 |
 | 动态图形 | [代码生成视频](#代码生成视频) | 用代码在本地为字体、版式和转场制作动画。 |
 | 3D 产品演示 | [耳机](#头戴式降噪耳机) | 将耳机拆解，展示其工作原理。 |
-| 社交广告 | [青提软糖](#青提软糖) | 让视觉特效与产品揭晓同步。 |
-| 纪录片 | [矿泉水](#云川气泡矿泉水) | 用风景镜头和旁白追溯水源。 |
-| 微距产品广告 | [气泡水](#青语青提气泡水) | 用水果和气泡特写暗示口味。 |
-| 奢华广告 | [Tideline 腕表](#seroval-tideline-腕表) | 配合音乐节奏，缓缓揭晓腕表。 |
-| 品牌短片 | [概念车](#概念车品牌短片) | 将生成的素材镜头与代码渲染的图形结合。 |
-| 旅游广告 | [旅游广告 #113](#旅游广告-113) | 将参考短片的剪辑节奏套用到新的演员和产品上。 |
 
 ## 如何制作第二个版本？
 
