@@ -125,6 +125,15 @@ npx skills add tencent/admuse
 </tr>
 </table>
 
+#### LV Monogram 130
+
+<table>
+<tr>
+<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/7b43b6e8-b4f3-4fa3-a14b-70edf05ccc16" controls muted></video></td>
+<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/6320260b-369f-40e6-b4e9-038733aec8a9" controls muted></video></td>
+</tr>
+</table>
+
 ## 即将推出
 
 我们计划再开源两个用于广告创作的项目。

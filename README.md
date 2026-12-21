@@ -125,6 +125,15 @@ The reference ad is on the left; the AdMuse remake is on the right. In our head-
 </tr>
 </table>
 
+#### LV Monogram 130
+
+<table>
+<tr>
+<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/7b43b6e8-b4f3-4fa3-a14b-70edf05ccc16" controls muted></video></td>
+<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/6320260b-369f-40e6-b4e9-038733aec8a9" controls muted></video></td>
+</tr>
+</table>
+
 ## Coming soon
 
 We plan to open-source two more projects for ad creation.
